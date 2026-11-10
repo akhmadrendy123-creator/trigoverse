@@ -18,39 +18,51 @@ import { calculateTrigRadar } from '../utils/trigoverse';
 
 /**
  * 1. ConfirmationScreen (/confirmation)
- * Layar konfirmasi sesuai desain PDF (Hitam, minimalis, tulisan menyala)
+ * Layar konfirmasi dengan desain Hologram Sci-Fi & Background Pangkalan
  */
 export const ConfirmationScreen: React.FC = () => {
   const navigate = useNavigate();
 
   return (
-    <div className="w-screen h-screen bg-black flex flex-col items-center justify-center overflow-hidden select-none">
+    <div 
+      className="w-screen h-screen bg-black bg-cover bg-center flex items-center justify-center overflow-hidden select-none relative"
+      style={{ backgroundImage: "url('/assets/bg-pangkalan.jpg')" }}
+    >
+      {/* Overlay gelap blur agar kotak hologram lebih menonjol */}
+      <div className="absolute inset-0 bg-slate-950/70 backdrop-blur-sm z-0"></div>
       
-      <div className="flex flex-col items-center gap-16 md:gap-24 px-6 w-full max-w-5xl">
+      {/* ELEMEN KOTAK HOLOGRAM */}
+      <div className="relative z-10 w-[90%] max-w-4xl p-10 md:p-16 border border-cyan-500/50 rounded-2xl bg-cyan-950/30 backdrop-blur-md shadow-[0_0_40px_rgba(6,182,212,0.3)] flex flex-col items-center gap-12 md:gap-16">
         
-        {/* TEKS JUDUL MISI (Sesuai persis dengan PDF) */}
-        <h1 className="text-white font-mono text-xl md:text-4xl lg:text-5xl tracking-[0.2em] md:tracking-[0.3em] font-bold text-center drop-shadow-[0_0_15px_rgba(255,255,255,0.4)] animate-[fadeIn_2s_ease-out]">
-          [ MISI ULTRA OCEANIC-X: AMBIL ALIH KILANG ]
+        {/* Ornamen Sudut Hologram (Kiri Atas, Kanan Atas, dll) */}
+        <div className="absolute top-0 left-0 w-10 h-10 border-t-4 border-l-4 border-cyan-400 rounded-tl-2xl"></div>
+        <div className="absolute top-0 right-0 w-10 h-10 border-t-4 border-r-4 border-cyan-400 rounded-tr-2xl"></div>
+        <div className="absolute bottom-0 left-0 w-10 h-10 border-b-4 border-l-4 border-cyan-400 rounded-bl-2xl"></div>
+        <div className="absolute bottom-0 right-0 w-10 h-10 border-b-4 border-r-4 border-cyan-400 rounded-br-2xl"></div>
+
+        {/* Efek Garis Scanline Hologram di dalam kotak */}
+        <div className="absolute inset-0 bg-[linear-gradient(transparent_50%,rgba(6,182,212,0.05)_50%)] bg-[length:100%_4px] rounded-2xl pointer-events-none"></div>
+
+        {/* TEKS JUDUL MISI */}
+        <h1 className="relative z-20 text-white font-mono text-2xl md:text-4xl lg:text-5xl tracking-[0.15em] md:tracking-[0.25em] font-bold text-center leading-relaxed drop-shadow-[0_0_15px_rgba(255,255,255,0.6)] animate-[fadeIn_1.5s_ease-out]">
+          [ MISI ULTRA OCEANIC-X :<br/>AMBIL ALIH KILANG ]
         </h1>
 
-        {/* TOMBOL START MISSION (Sesuai persis dengan PDF) */}
+        {/* TOMBOL START MISSION */}
         <button 
           onClick={() => navigate('/map')} 
-          className="group relative text-cyan-500 font-mono text-lg md:text-3xl lg:text-4xl tracking-[0.3em] font-bold hover:text-white transition-all duration-300 animate-pulse hover:animate-none cursor-pointer"
+          className="relative z-20 group text-cyan-400 font-mono text-xl md:text-3xl lg:text-4xl tracking-[0.3em] font-bold hover:text-white transition-all duration-300 animate-pulse hover:animate-none cursor-pointer px-8 py-4 border-2 border-transparent hover:border-cyan-400 hover:bg-cyan-500/20 rounded-xl"
         >
           <span className="relative z-10 drop-shadow-[0_0_10px_rgba(6,182,212,0.8)] group-hover:drop-shadow-[0_0_20px_rgba(255,255,255,1)]">
-            [ START MISSION ]
+            ▶ START MISSION
           </span>
-          
-          {/* Efek cahaya berpendar saat tombol disorot mouse */}
-          <div className="absolute inset-0 bg-cyan-400/20 blur-xl rounded-full scale-0 group-hover:scale-150 transition-transform duration-500 z-0"></div>
         </button>
 
       </div>
-
     </div>
   );
 };
+
 /**
  * 2. LevelMap (/map)
  * Menampilkan gambar layar utuh dari PDF beserta titik tombol interaktif
