@@ -10,29 +10,26 @@ export const IntroSequence: React.FC = () => {
   
   const typewriterTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
-  // ARRAY ALUR CERITA 100% SESUAI FILE PDF
+  // ARRAY ALUR CERITA 100% SESUAI NAMA ASET ASLI DI GITHUB
   const comicSlides = [
-    // 1. Teks Pembuka (Latar Hitam)
-    { id: 1, type: "intro-text", text: "Suatu pagi di SMA X Oceanic..." },
+    // 1. Slide Pertama: Latar Belakang Gedung/Halaman Sekolah dengan teks pembuka
+    { id: 1, type: "intro-text", bg: "/assets/bg-sekolah.jpg", text: "Suatu pagi di SMA X Oceanic..." },
     
-    // 2-4. Adegan di Kelas (Latar bg-kelas, pakai sprite karakter)
-    { id: 2, type: "dialogue", bg: "/assets/bg-kelas.jpg", char: "/assets/mikael.png", pos: "left-10 bottom-0", bubblePos: "bottom-[55%] left-[30%]", isRightTail: false, speaker: "MIKAEL", text: "Duh, El... soal trigonometri tadi benar-benar bikin otak mau pecah. Mending disuruh push rank game lima jam nonstop daripada ngerjain soal sudut-sudut ini." },
-    { id: 3, type: "dialogue", bg: "/assets/bg-kelas.jpg", char: "/assets/kaela.png", pos: "right-10 bottom-0", bubblePos: "bottom-[55%] right-[30%]", isRightTail: true, speaker: "KAELA", text: "Santai kali, Kel. Materi itu penting buat hidup kita. Apalagi Oecanic adalah negara Kepulauan, pasti kita harus paham materi ini. Ayo semangat, Kel. Kita harus lulus tepat waktu biar bisa lanjut ke Akademi Oceanic. Kamu nggak mau kuliah di kampus terbaik negeri ini?" },
-    { id: 4, type: "dialogue", bg: "/assets/bg-kelas.jpg", char: "/assets/mikael.png", pos: "left-10 bottom-0", bubblePos: "bottom-[55%] left-[30%]", isRightTail: false, speaker: "MIKAEL", text: "El! Gawat ada bahaya!" },
+    // 2-4. Adegan di Kelas (Latar bg-kelas.jpg, menggunakan ekspresi mikael-nguap & kaela-santai)
+    { id: 2, type: "dialogue", bg: "/assets/bg-kelas.jpg", char: "/assets/mikael-nguap.png", pos: "left-10 bottom-0", bubblePos: "bottom-[55%] left-[30%]", isRightTail: false, speaker: "MIKAEL", text: "Duh, El... soal trigonometri tadi benar-benar bikin otak mau pecah. Mending disuruh push rank game lima jam nonstop daripada ngerjain soal sudut-sudut ini." },
+    { id: 3, type: "dialogue", bg: "/assets/bg-kelas.jpg", char: "/assets/kaela-santai.png", pos: "right-10 bottom-0", bubblePos: "bottom-[55%] right-[30%]", isRightTail: true, speaker: "KAELA", text: "Santai kali, Kel. Materi itu penting buat hidup kita. Apalagi Oceanic adalah negara Kepulauan, pasti kita harus paham materi ini. Ayo semangat, Kel. Kita harus lulus tepat waktu biar bisa lanjut ke Akademi Oceanic." },
+    { id: 4, type: "dialogue", bg: "/assets/bg-kelas.jpg", char: "/assets/mikael-kaget.png", pos: "left-10 bottom-0", bubblePos: "bottom-[55%] left-[30%]", isRightTail: false, speaker: "MIKAEL", text: "El! Gawat ada bahaya!" },
     
-    // 5. Panel Layar Penuh (Peringatan Merah Omega)
-    { id: 5, type: "full-image", src: "/assets/panel-alert.jpg" },
+    // 5. Panel Layar Penuh (Peringatan Merah Omega menggunakan bg-hitam / panel alert)
+    { id: 5, type: "full-image", src: "/assets/bg-hitam.jpg" }, // Atau bisa diganti panel alert jika ada
     
-    // 6-8. Adegan Panggilan Markas (Latar Hitam, pakai sprite karakter)
-    { id: 6, type: "dialogue", bg: "black", char: "/assets/kaela.png", pos: "right-10 bottom-0", bubblePos: "bottom-[55%] right-[30%]", isRightTail: true, speaker: "KAELA", text: "Panggilan enkripsi dari Markas Pusat. Ubah frekuensi audio ke Mode Privat, Mikael." },
-    { id: 7, type: "dialogue", bg: "black", char: "/assets/mikael.png", pos: "left-10 bottom-0", bubblePos: "bottom-[55%] left-[30%]", isRightTail: false, speaker: "MIKAEL", text: "Terhubung. Agen Mikael dan Agen Kaila siap menerima instruksi." },
-    { id: 8, type: "dialogue", bg: "black", char: "/assets/jenderal.png", pos: "right-10 bottom-0", bubblePos: "bottom-[55%] right-[30%]", isRightTail: true, speaker: "TUAN JENDERAL", text: "Mikael, Kaila. Waktu bersantai kalian selesai. Kita punya situasi Darurat !!" },
+    // 6-8. Adegan Panggilan Markas (Latar Hitam, menggunakan kaela-serius, mikael-siaga, dan jenderal)
+    { id: 6, type: "dialogue", bg: "black", char: "/assets/kaela-serius.png", pos: "right-10 bottom-0", bubblePos: "bottom-[55%] right-[30%]", isRightTail: true, speaker: "KAELA", text: "Panggilan enkripsi dari Markas Pusat. Ubah frekuensi audio ke Mode Privat, Mikael." },
+    { id: 7, type: "dialogue", bg: "black", char: "/assets/mikael-siaga.png", pos: "left-10 bottom-0", bubblePos: "bottom-[55%] left-[30%]", isRightTail: false, speaker: "MIKAEL", text: "Terhubung. Agen Mikael dan Agen Kaela siap menerima instruksi." },
+    { id: 8, type: "dialogue", bg: "black", char: "/assets/jenderal.png", pos: "right-10 bottom-0", bubblePos: "bottom-[55%] right-[30%]", isRightTail: true, speaker: "TUAN JENDERAL", text: "Mikael, Kaela. Waktu bersantai kalian selesai. Kita punya situasi Darurat !!" },
     
-    // 9. Panel Layar Penuh (Hologram Kilang)
-    { id: 9, type: "full-image", src: "/assets/panel-hologram.jpg" },
-    
-    // 10. Panel Layar Penuh (Dialog Panjang di Pesawat/Kokpit)
-    { id: 10, type: "full-image", src: "/assets/panel-pesawat.jpg" }
+    // 9. Panel Layar Penuh (Hologram / Peta Laut / Pesawat)
+    { id: 9, type: "full-image", src: "/assets/bg-pesawat.jpg" }
   ];
 
   const currentSlide = comicSlides[currentDialogIndex] || comicSlides[0];
@@ -40,7 +37,6 @@ export const IntroSequence: React.FC = () => {
 
   // Logika Efek Mesin Tik
   useEffect(() => {
-    // Jika slide adalah gambar penuh, tidak perlu efek mesin tik
     if (currentSlide.type === "full-image") {
       setIsTyping(false);
       return;
@@ -75,7 +71,6 @@ export const IntroSequence: React.FC = () => {
     if (currentDialogIndex < comicSlides.length - 1) {
       setCurrentDialogIndex((prev) => prev + 1);
     } else {
-      // Jika array cerita habis, pindah ke layar Konfirmasi
       navigate('/confirmation');
     }
   };
@@ -83,14 +78,12 @@ export const IntroSequence: React.FC = () => {
   // Logika Interaksi Klik Layar
   const handleScreenClick = () => {
     if (isTyping && currentSlide.type !== "full-image") {
-      // Jika sedang mengetik, klik akan memunculkan semua teks langsung
       if (typewriterTimeoutRef.current) {
         clearTimeout(typewriterTimeoutRef.current);
       }
       setDisplayedText(fullText);
       setIsTyping(false);
     } else {
-      // Lanjut ke adegan berikutnya
       advanceDialogue();
     }
   };
@@ -100,7 +93,7 @@ export const IntroSequence: React.FC = () => {
       onClick={handleScreenClick}
       className="w-screen h-screen relative overflow-hidden select-none cursor-pointer flex items-center justify-center transition-colors duration-500 bg-black"
       style={{ 
-        backgroundImage: currentSlide.type === "dialogue" && currentSlide.bg !== "black" ? `url(${currentSlide.bg})` : 'none',
+        backgroundImage: currentSlide.bg && currentSlide.bg !== "black" ? `url(${currentSlide.bg})` : 'none',
         backgroundSize: 'cover',
         backgroundPosition: 'center'
       }}
@@ -116,15 +109,17 @@ export const IntroSequence: React.FC = () => {
         </button>
       </div>
 
-      {/* RENDER MODE 1: TEKS PEMBUKA SAJA */}
+      {/* RENDER MODE 1: TEKS PEMBUKA DENGAN BG SEKOLAH */}
       {currentSlide.type === "intro-text" && (
-        <div className="text-white text-2xl md:text-4xl font-mono tracking-widest text-center animate-pulse drop-shadow-lg">
-          {displayedText}
-          {isTyping && <span className="inline-block w-3 h-8 ml-2 bg-white align-middle" />}
+        <div className="bg-black/70 p-8 rounded-2xl border border-cyan-500/40 backdrop-blur-md">
+          <div className="text-white text-2xl md:text-4xl font-mono tracking-widest text-center animate-pulse drop-shadow-lg">
+            {displayedText}
+            {isTyping && <span className="inline-block w-3 h-8 ml-2 bg-white align-middle" />}
+          </div>
         </div>
       )}
 
-      {/* RENDER MODE 2: PANEL GAMBAR UTUH (Peringatan, Hologram, Pesawat) */}
+      {/* RENDER MODE 2: PANEL GAMBAR UTUH */}
       {currentSlide.type === "full-image" && (
         <img 
           src={currentSlide.src} 
@@ -133,10 +128,10 @@ export const IntroSequence: React.FC = () => {
         />
       )}
 
-      {/* RENDER MODE 3: DIALOG KOMIK DENGAN KARAKTER MELAYANG */}
+      {/* RENDER MODE 3: DIALOG KOMIK DENGAN KARAKTER & SKIN SPESIFIK */}
       {currentSlide.type === "dialogue" && (
         <>
-          {/* Gambar Karakter */}
+          {/* Gambar Karakter Sesuai Nama Aset */}
           <img 
             src={currentSlide.char} 
             alt={currentSlide.speaker} 
@@ -154,7 +149,7 @@ export const IntroSequence: React.FC = () => {
               {isTyping && <span className="inline-block w-2 h-5 ml-1 bg-blue-500 animate-pulse align-middle" />}
             </div>
             
-            {/* Segitiga Ekor Gelembung Dialog */}
+            {/* Ekor Gelembung Dialog */}
             {currentSlide.isRightTail ? (
               <div className="absolute top-1/2 -right-6 w-0 h-0 border-t-[15px] border-t-transparent border-l-[25px] border-l-white border-b-[15px] border-b-transparent translate-y-[-50%] drop-shadow-md"></div>
             ) : (
