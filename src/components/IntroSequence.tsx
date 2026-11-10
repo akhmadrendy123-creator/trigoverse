@@ -10,32 +10,93 @@ export const IntroSequence: React.FC = () => {
   
   const typewriterTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
-  // ARRAY ALUR CERITA 100% SESUAI NAMA ASET ASLI DI GITHUB
+  // PEMETAAN SLIDE KOMIK 100% SESUAI ASET TERHUBUNG
   const comicSlides = [
-    // 1. Slide Pertama: Latar Belakang Gedung/Halaman Sekolah dengan teks pembuka
-    { id: 1, type: "intro-text", bg: "/assets/bg-sekolah.jpg", text: "Suatu pagi di SMA X Oceanic..." },
+    // 1. Panel Pembuka Sekolah
+    { id: 1, type: "full-image", src: "/assets/bg-sekolah.jpg" },
     
-    // 2-4. Adegan di Kelas (Latar bg-kelas.jpg, menggunakan ekspresi mikael-nguap & kaela-santai)
-    { id: 2, type: "dialogue", bg: "/assets/bg-kelas.jpg", char: "/assets/mikael-nguap.png", pos: "left-10 bottom-0", bubblePos: "bottom-[55%] left-[30%]", isRightTail: false, speaker: "MIKAEL", text: "Duh, El... soal trigonometri tadi benar-benar bikin otak mau pecah. Mending disuruh push rank game lima jam nonstop daripada ngerjain soal sudut-sudut ini." },
-    { id: 3, type: "dialogue", bg: "/assets/bg-kelas.jpg", char: "/assets/kaela-santai.png", pos: "right-10 bottom-0", bubblePos: "bottom-[55%] right-[30%]", isRightTail: true, speaker: "KAELA", text: "Santai kali, Kel. Materi itu penting buat hidup kita. Apalagi Oceanic adalah negara Kepulauan, pasti kita harus paham materi ini. Ayo semangat, Kel. Kita harus lulus tepat waktu biar bisa lanjut ke Akademi Oceanic." },
-    { id: 4, type: "dialogue", bg: "/assets/bg-kelas.jpg", char: "/assets/mikael-kaget.png", pos: "left-10 bottom-0", bubblePos: "bottom-[55%] left-[30%]", isRightTail: false, speaker: "MIKAEL", text: "El! Gawat ada bahaya!" },
+    // 2-4. Adegan di Kelas (Menggunakan sprite ekspresi spesifik)
+    { 
+      id: 2, 
+      type: "dialogue", 
+      bg: "/assets/bg-kelas.jpg", 
+      char: "/assets/mikael-nguap.png", 
+      pos: "left-5 md:left-20 bottom-0", 
+      bubblePos: "bottom-[52%] left-[5%] md:left-[22%]", 
+      isRightTail: false, 
+      speaker: "MIKAEL", 
+      text: "Duh, El... soal trigonometri tadi benar-benar bikin otak mau pecah. Mending disuruh push rank game lima jam nonstop daripada ngerjain soal sudut-sudut ini." 
+    },
+    { 
+      id: 3, 
+      type: "dialogue", 
+      bg: "/assets/bg-kelas.jpg", 
+      char: "/assets/kaela-santai.png", 
+      pos: "right-5 md:right-20 bottom-0", 
+      bubblePos: "bottom-[52%] right-[5%] md:right-[22%]", 
+      isRightTail: true, 
+      speaker: "KAELA", 
+      text: "Santai kali, Kel. Materi itu penting buat hidup kita. Apalagi Oecanic adalah negara Kepulauan, pasti kita harus paham materi ini. Ayo semangat, Kel. Kita harus lulus tepat waktu biar bisa lanjut ke Akademi Oceanic." 
+    },
+    { 
+      id: 4, 
+      type: "dialogue", 
+      bg: "/assets/bg-kelas.jpg", 
+      char: "/assets/mikael-kaget.png", 
+      pos: "left-5 md:left-20 bottom-0", 
+      bubblePos: "bottom-[52%] left-[5%] md:left-[22%]", 
+      isRightTail: false, 
+      speaker: "MIKAEL", 
+      text: "El! Gawat ada bahaya!" 
+    },
     
-    // 5. Panel Layar Penuh (Peringatan Merah Omega menggunakan bg-hitam / panel alert)
-    { id: 5, type: "full-image", src: "/assets/bg-hitam.jpg" }, // Atau bisa diganti panel alert jika ada
+    // 5. Panel Layar Penuh (Alert Peringatan Merah)
+    { id: 5, type: "full-image", src: "/assets/panel-alert.jpg" },
     
-    // 6-8. Adegan Panggilan Markas (Latar Hitam, menggunakan kaela-serius, mikael-siaga, dan jenderal)
-    { id: 6, type: "dialogue", bg: "black", char: "/assets/kaela-serius.png", pos: "right-10 bottom-0", bubblePos: "bottom-[55%] right-[30%]", isRightTail: true, speaker: "KAELA", text: "Panggilan enkripsi dari Markas Pusat. Ubah frekuensi audio ke Mode Privat, Mikael." },
-    { id: 7, type: "dialogue", bg: "black", char: "/assets/mikael-siaga.png", pos: "left-10 bottom-0", bubblePos: "bottom-[55%] left-[30%]", isRightTail: false, speaker: "MIKAEL", text: "Terhubung. Agen Mikael dan Agen Kaela siap menerima instruksi." },
-    { id: 8, type: "dialogue", bg: "black", char: "/assets/jenderal.png", pos: "right-10 bottom-0", bubblePos: "bottom-[55%] right-[30%]", isRightTail: true, speaker: "TUAN JENDERAL", text: "Mikael, Kaela. Waktu bersantai kalian selesai. Kita punya situasi Darurat !!" },
+    // 6-8. Panggilan Enkripsi Mode Agen (Latar Gelap & Sprite Mode Tempur)
+    { 
+      id: 6, 
+      type: "dialogue", 
+      bg: "black", 
+      char: "/assets/kaela-serius.png", 
+      pos: "right-5 md:right-20 bottom-0", 
+      bubblePos: "bottom-[52%] right-[5%] md:right-[22%]", 
+      isRightTail: true, 
+      speaker: "KAELA", 
+      text: "Panggilan enkripsi dari Markas Pusat. Ubah frekuensi audio ke Mode Privat, Mikael." 
+    },
+    { 
+      id: 7, 
+      type: "dialogue", 
+      bg: "black", 
+      char: "/assets/mikael-siaga.png", 
+      pos: "left-5 md:left-20 bottom-0", 
+      bubblePos: "bottom-[52%] left-[5%] md:left-[22%]", 
+      isRightTail: false, 
+      speaker: "MIKAEL", 
+      text: "Terhubung. Agen Mikael dan Agen Kaila siap menerima instruksi." 
+    },
+    { 
+      id: 8, 
+      type: "dialogue", 
+      bg: "black", 
+      char: "/assets/jenderal.png", 
+      pos: "right-5 md:right-20 bottom-0", 
+      bubblePos: "bottom-[52%] right-[5%] md:right-[22%]", 
+      isRightTail: true, 
+      speaker: "TUAN JENDERAL", 
+      text: "Mikael, Kaila. Waktu bersantai kalian selesai. Kita punya situasi Darurat !!" 
+    },
     
-    // 9. Panel Layar Penuh (Hologram / Peta Laut / Pesawat)
-    { id: 9, type: "full-image", src: "/assets/bg-pesawat.jpg" }
+    // 9-10. Panel Layar Penuh Briefing Misi
+    { id: 9, type: "full-image", src: "/assets/panel-hologram.jpg" },
+    { id: 10, type: "full-image", src: "/assets/panel-pesawat.jpg" }
   ];
 
   const currentSlide = comicSlides[currentDialogIndex] || comicSlides[0];
   const fullText = currentSlide.text || "";
 
-  // Logika Efek Mesin Tik
+  // Logika Efek Ketikan (Typewriter)
   useEffect(() => {
     if (currentSlide.type === "full-image") {
       setIsTyping(false);
@@ -45,7 +106,7 @@ export const IntroSequence: React.FC = () => {
     setIsTyping(true);
     setDisplayedText('');
     let charIndex = 0;
-    const speed = 25; // Kecepatan ketikan (ms)
+    const speed = 25;
 
     const typeNextChar = () => {
       if (charIndex < fullText.length) {
@@ -60,13 +121,10 @@ export const IntroSequence: React.FC = () => {
     typewriterTimeoutRef.current = setTimeout(typeNextChar, speed);
 
     return () => {
-      if (typewriterTimeoutRef.current) {
-        clearTimeout(typewriterTimeoutRef.current);
-      }
+      if (typewriterTimeoutRef.current) clearTimeout(typewriterTimeoutRef.current);
     };
   }, [currentDialogIndex, fullText, currentSlide.type]);
 
-  // Logika Navigasi Lanjut
   const advanceDialogue = () => {
     if (currentDialogIndex < comicSlides.length - 1) {
       setCurrentDialogIndex((prev) => prev + 1);
@@ -75,12 +133,9 @@ export const IntroSequence: React.FC = () => {
     }
   };
 
-  // Logika Interaksi Klik Layar
   const handleScreenClick = () => {
     if (isTyping && currentSlide.type !== "full-image") {
-      if (typewriterTimeoutRef.current) {
-        clearTimeout(typewriterTimeoutRef.current);
-      }
+      if (typewriterTimeoutRef.current) clearTimeout(typewriterTimeoutRef.current);
       setDisplayedText(fullText);
       setIsTyping(false);
     } else {
@@ -91,76 +146,70 @@ export const IntroSequence: React.FC = () => {
   return (
     <div
       onClick={handleScreenClick}
-      className="w-screen h-screen relative overflow-hidden select-none cursor-pointer flex items-center justify-center transition-colors duration-500 bg-black"
-      style={{ 
-        backgroundImage: currentSlide.bg && currentSlide.bg !== "black" ? `url(${currentSlide.bg})` : 'none',
-        backgroundSize: 'cover',
-        backgroundPosition: 'center'
-      }}
+      className="w-screen h-screen relative overflow-hidden select-none cursor-pointer flex items-center justify-center bg-black"
     >
-      {/* TOMBOL SKIP DI POJOK KANAN ATAS */}
-      <div className="absolute top-6 right-6 z-50 pointer-events-auto">
+      {/* TOMBOL SKIP INTRO */}
+      <div className="absolute top-4 right-4 md:top-6 md:right-6 z-50 pointer-events-auto">
         <button
           onClick={(e) => { e.stopPropagation(); navigate('/confirmation'); }}
-          className="px-4 py-2 rounded-lg bg-black/60 border border-slate-600 text-white text-xs font-bold tracking-widest uppercase flex items-center gap-2 hover:bg-white hover:text-black transition-all"
+          className="px-4 py-2 rounded-lg bg-black/60 border border-slate-600 text-white text-xs font-bold tracking-widest uppercase flex items-center gap-2 hover:bg-white hover:text-black transition-all cursor-pointer"
         >
           <span>Skip Intro</span>
           <FastForward className="w-4 h-4" />
         </button>
       </div>
 
-      {/* RENDER MODE 1: TEKS PEMBUKA DENGAN BG SEKOLAH */}
-      {currentSlide.type === "intro-text" && (
-        <div className="bg-black/70 p-8 rounded-2xl border border-cyan-500/40 backdrop-blur-md">
-          <div className="text-white text-2xl md:text-4xl font-mono tracking-widest text-center animate-pulse drop-shadow-lg">
-            {displayedText}
-            {isTyping && <span className="inline-block w-3 h-8 ml-2 bg-white align-middle" />}
-          </div>
-        </div>
+      {/* RENDER BACKGROUND RUANGAN */}
+      {currentSlide.type === "dialogue" && currentSlide.bg !== "black" && (
+        <img 
+          src={currentSlide.bg} 
+          alt="Latar Ruangan"
+          className="absolute inset-0 w-full h-full object-cover opacity-80 pointer-events-none"
+        />
       )}
 
-      {/* RENDER MODE 2: PANEL GAMBAR UTUH */}
+      {/* RENDER PANEL UTUH (Bebas Terpotong/Zoom) */}
       {currentSlide.type === "full-image" && (
         <img 
           src={currentSlide.src} 
           alt="Panel Komik" 
-          className="w-full h-full object-contain bg-black z-10" 
+          className="absolute inset-0 w-full h-full object-contain z-10 pointer-events-none" 
         />
       )}
 
-      {/* RENDER MODE 3: DIALOG KOMIK DENGAN KARAKTER & SKIN SPESIFIK */}
+      {/* RENDER KARAKTER & GELEMBUNG KOMIK */}
       {currentSlide.type === "dialogue" && (
         <>
-          {/* Gambar Karakter Sesuai Nama Aset */}
+          {/* Sprite Karakter */}
           <img 
             src={currentSlide.char} 
             alt={currentSlide.speaker} 
-            className={`absolute h-[80vh] max-w-none object-contain ${currentSlide.pos} drop-shadow-[0_0_30px_rgba(0,0,0,0.8)] z-10 animate-[fadeIn_0.3s_ease-out]`}
+            className={`absolute h-[65vh] md:h-[80vh] max-w-none object-contain ${currentSlide.pos} drop-shadow-[0_0_25px_rgba(0,0,0,0.85)] z-20 animate-[fadeIn_0.3s_ease-out] pointer-events-none`}
             onError={(e) => { (e.target as HTMLElement).style.display = 'none'; }}
           />
           
           {/* Gelembung Dialog */}
-          <div className={`absolute w-[90%] max-w-lg bg-white text-black p-6 rounded-3xl shadow-2xl border-4 border-gray-300 z-20 ${currentSlide.bubblePos}`}>
-            <div className="font-bold text-xl text-blue-900 border-b-2 border-gray-200 pb-2 mb-3 tracking-widest">
+          <div className={`absolute w-[85%] md:w-[90%] max-w-lg bg-white text-black p-5 md:p-6 rounded-2xl md:rounded-3xl shadow-2xl border-4 border-gray-300 z-30 ${currentSlide.bubblePos}`}>
+            <div className="font-bold text-lg md:text-xl text-blue-900 border-b-2 border-gray-200 pb-2 mb-2 md:mb-3 tracking-widest">
               {currentSlide.speaker}
             </div>
-            <div className="text-xl leading-relaxed font-medium">
+            <div className="text-base md:text-xl leading-relaxed font-medium">
               {displayedText}
-              {isTyping && <span className="inline-block w-2 h-5 ml-1 bg-blue-500 animate-pulse align-middle" />}
+              {isTyping && <span className="inline-block w-2 h-4 md:h-5 ml-1 bg-blue-500 animate-pulse align-middle" />}
             </div>
             
-            {/* Ekor Gelembung Dialog */}
+            {/* Ekor Segitiga Dialog */}
             {currentSlide.isRightTail ? (
-              <div className="absolute top-1/2 -right-6 w-0 h-0 border-t-[15px] border-t-transparent border-l-[25px] border-l-white border-b-[15px] border-b-transparent translate-y-[-50%] drop-shadow-md"></div>
+              <div className="absolute top-1/2 -right-4 md:-right-6 w-0 h-0 border-t-[10px] md:border-t-[15px] border-t-transparent border-l-[15px] md:border-l-[25px] border-l-white border-b-[10px] md:border-b-[15px] border-b-transparent translate-y-[-50%] drop-shadow-md"></div>
             ) : (
-              <div className="absolute top-1/2 -left-6 w-0 h-0 border-t-[15px] border-t-transparent border-r-[25px] border-r-white border-b-[15px] border-b-transparent translate-y-[-50%] drop-shadow-md"></div>
+              <div className="absolute top-1/2 -left-4 md:-left-6 w-0 h-0 border-t-[10px] md:border-t-[15px] border-t-transparent border-r-[15px] md:border-r-[25px] border-r-white border-b-[10px] md:border-b-[15px] border-b-transparent translate-y-[-50%] drop-shadow-md"></div>
             )}
           </div>
         </>
       )}
 
-      {/* INDIKATOR KLIK */}
-      <div className="absolute bottom-6 text-white/50 text-xs font-mono tracking-widest pointer-events-none animate-pulse z-40">
+      {/* FOOTER INFORMASI KLIK */}
+      <div className="absolute bottom-4 md:bottom-6 text-white/60 text-[10px] md:text-xs font-mono tracking-widest pointer-events-none animate-pulse z-40">
         KLIK LAYAR UNTUK MELANJUTKAN
       </div>
     </div>
