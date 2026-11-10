@@ -8,27 +8,23 @@ export const IntroSequence: React.FC = () => {
   const [isTyping, setIsTyping] = useState<boolean>(true);
   const [displayedText, setDisplayedText] = useState<string>('');
   
-  // Menggunakan 'any' agar tidak kena error NodeJS.Timeout
   const typewriterTimeoutRef = useRef<any>(null);
 
-  // PEMETAAN SLIDE KOMIK
+  // ARRAY ALUR CERITA
   const comicSlides = [
-    // 1. Panel Pembuka Sekolah (Video Animasi + Teks via Kode)
     { 
       id: 1, 
       type: "intro-video", 
       src: "/assets/bg-sekolah.mp4", 
       text: "Suatu pagi di SMA X Oceanic..." 
     },
-    
-    // 2-4. Adegan di Kelas
     { 
       id: 2, 
       type: "dialogue", 
       bg: "/assets/bg-kelas.jpg", 
       char: "/assets/mikael-nguap.png", 
-      pos: "left-5 md:left-20 bottom-0", 
-      bubblePos: "bottom-[52%] left-[5%] md:left-[22%]", 
+      pos: "left-0 md:left-10", // Posisi digeser agak ke pinggir
+      bubblePos: "bottom-[55%] left-[5%] md:left-[28%]", 
       isRightTail: false, 
       speaker: "MIKAEL", 
       text: "Duh, El... soal trigonometri tadi benar-benar bikin otak mau pecah. Mending disuruh push rank game lima jam nonstop daripada ngerjain soal sudut-sudut ini." 
@@ -38,8 +34,8 @@ export const IntroSequence: React.FC = () => {
       type: "dialogue", 
       bg: "/assets/bg-kelas.jpg", 
       char: "/assets/kaela-santai.png", 
-      pos: "right-5 md:right-20 bottom-0", 
-      bubblePos: "bottom-[52%] right-[5%] md:right-[22%]", 
+      pos: "right-0 md:right-10", 
+      bubblePos: "bottom-[55%] right-[5%] md:right-[28%]", 
       isRightTail: true, 
       speaker: "KAELA", 
       text: "Santai kali, Kel. Materi itu penting buat hidup kita. Apalagi Oecanic adalah negara Kepulauan, pasti kita harus paham materi ini. Ayo semangat, Kel. Kita harus lulus tepat waktu biar bisa lanjut ke Akademi Oceanic." 
@@ -49,24 +45,28 @@ export const IntroSequence: React.FC = () => {
       type: "dialogue", 
       bg: "/assets/bg-kelas.jpg", 
       char: "/assets/mikael-kaget.png", 
-      pos: "left-5 md:left-20 bottom-0", 
-      bubblePos: "bottom-[52%] left-[5%] md:left-[22%]", 
+      pos: "left-0 md:left-10", 
+      bubblePos: "bottom-[55%] left-[5%] md:left-[28%]", 
       isRightTail: false, 
       speaker: "MIKAEL", 
       text: "El! Gawat ada bahaya!" 
     },
     
-    // 5. Panel Layar Penuh (Alert Peringatan Merah)
-    { id: 5, type: "full-image", src: "/assets/panel-alert.jpg" },
+    // Panel Alert dengan efek bahaya ekstrem
+    { 
+      id: 5, 
+      type: "full-image", 
+      src: "/assets/panel-alert.jpg",
+      isAlert: true 
+    },
     
-    // 6-8. Panggilan Enkripsi Mode Agen
     { 
       id: 6, 
       type: "dialogue", 
       bg: "black", 
       char: "/assets/kaela-serius.png", 
-      pos: "right-5 md:right-20 bottom-0", 
-      bubblePos: "bottom-[52%] right-[5%] md:right-[22%]", 
+      pos: "right-0 md:right-10", 
+      bubblePos: "bottom-[55%] right-[5%] md:right-[28%]", 
       isRightTail: true, 
       speaker: "KAELA", 
       text: "Panggilan enkripsi dari Markas Pusat. Ubah frekuensi audio ke Mode Privat, Mikael." 
@@ -76,8 +76,8 @@ export const IntroSequence: React.FC = () => {
       type: "dialogue", 
       bg: "black", 
       char: "/assets/mikael-siaga.png", 
-      pos: "left-5 md:left-20 bottom-0", 
-      bubblePos: "bottom-[52%] left-[5%] md:left-[22%]", 
+      pos: "left-0 md:left-10", 
+      bubblePos: "bottom-[55%] left-[5%] md:left-[28%]", 
       isRightTail: false, 
       speaker: "MIKAEL", 
       text: "Terhubung. Agen Mikael dan Agen Kaila siap menerima instruksi." 
@@ -87,14 +87,13 @@ export const IntroSequence: React.FC = () => {
       type: "dialogue", 
       bg: "black", 
       char: "/assets/jenderal.png", 
-      pos: "right-5 md:right-20 bottom-0", 
-      bubblePos: "bottom-[52%] right-[5%] md:right-[22%]", 
+      pos: "right-0 md:right-10", 
+      bubblePos: "bottom-[55%] right-[5%] md:right-[28%]", 
       isRightTail: true, 
       speaker: "TUAN JENDERAL", 
       text: "Mikael, Kaila. Waktu bersantai kalian selesai. Kita punya situasi Darurat !!" 
     },
     
-    // 9-10. Panel Layar Penuh Briefing Misi
     { id: 9, type: "full-image", src: "/assets/panel-hologram.jpg" },
     { id: 10, type: "full-image", src: "/assets/panel-pesawat.jpg" }
   ];
@@ -163,6 +162,7 @@ export const IntroSequence: React.FC = () => {
         </button>
       </div>
 
+      {/* RENDER VIDEO PEMBUKA */}
       {currentSlide.type === "intro-video" && (
         <>
           <video 
@@ -180,6 +180,7 @@ export const IntroSequence: React.FC = () => {
         </>
       )}
 
+      {/* RENDER BACKGROUND KELAS */}
       {currentSlide.type === "dialogue" && currentSlide.bg !== "black" && (
         <img 
           src={currentSlide.bg} 
@@ -188,20 +189,34 @@ export const IntroSequence: React.FC = () => {
         />
       )}
 
+      {/* RENDER PANEL UTUH & EFEK BAHAYA MERAH */}
       {currentSlide.type === "full-image" && (
-        <img 
-          src={currentSlide.src} 
-          alt="Panel Komik" 
-          className="absolute inset-0 w-full h-full object-cover z-10 pointer-events-none" 
-        />
+        <div className="absolute inset-0 w-full h-full z-10 pointer-events-none">
+          <img 
+            src={currentSlide.src} 
+            alt="Panel Komik" 
+            className="absolute inset-0 w-full h-full object-cover" 
+          />
+          
+          {/* Efek Kedip Merah & Bingkai Darurat */}
+          {currentSlide.isAlert && (
+            <div className="absolute inset-0 z-20 pointer-events-none">
+              <div className="absolute inset-0 bg-red-600/50 mix-blend-color-burn animate-pulse" />
+              <div className="absolute inset-0 border-[12px] md:border-[24px] border-red-600/70 animate-pulse" />
+            </div>
+          )}
+        </div>
       )}
 
+      {/* RENDER KARAKTER (Trik CSS agar terlihat setengah badan & dekat) */}
       {currentSlide.type === "dialogue" && (
         <>
           <img 
             src={currentSlide.char} 
             alt={currentSlide.speaker} 
-            className={`absolute h-[65vh] md:h-[80vh] max-w-none object-contain ${currentSlide.pos} drop-shadow-[0_0_25px_rgba(0,0,0,0.85)] z-20 animate-[fadeIn_0.3s_ease-out] pointer-events-none`}
+            // h-[90vh] md:h-[130vh] membuat gambar sengaja dibesarkan
+            // translate-y-[20%] md:translate-y-[35%] menekan gambar ke bawah layar untuk menyembunyikan kaki
+            className={`absolute h-[90vh] md:h-[130vh] max-w-none object-contain object-bottom translate-y-[20%] md:translate-y-[35%] ${currentSlide.pos} drop-shadow-[0_0_25px_rgba(0,0,0,0.85)] z-20 animate-[fadeIn_0.3s_ease-out] pointer-events-none`}
             onError={(e) => { (e.target as HTMLElement).style.display = 'none'; }}
           />
           
