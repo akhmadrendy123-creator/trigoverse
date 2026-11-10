@@ -85,11 +85,11 @@ export const IntroSequence: React.FC = () => {
       text: "Hologram peta yang sudah kujelaskan tadi sudah kukirim ke kalian. Segeralah kembali setelah menyelesaikan misi!" 
     },
     { 
-      id: 18, type: "dialogue", bg: "/assets/bg-peta-laut.jpg", char: "/assets/kaela-serius.png", pos: "right-[-10%] md:right-0", bubblePos: "top-[10%] md:top-[15%] right-[10%] md:right-[32%]", tailPosition: "right", speaker: "KAELA", 
+      id: 18, type: "dialogue", bg: "/assets/bg-peta-laut.jpg", char: "/assets/kaela-terbang.png", pos: "right-[-10%] md:right-0", bubblePos: "top-[10%] md:top-[15%] right-[10%] md:right-[32%]", tailPosition: "right", speaker: "KAELA", 
       text: "Siap, Jenderal. Terimakasih atas arahannya, kami tidak akan mengecewakanmu!" 
     },
     { 
-      id: 19, type: "dialogue", bg: "/assets/bg-peta-laut.jpg", char: "/assets/mikael-siaga.png", pos: "left-[-10%] md:left-0", bubblePos: "top-[10%] md:top-[15%] left-[10%] md:left-[32%]", tailPosition: "left", speaker: "MIKAEL", 
+      id: 19, type: "dialogue", bg: "/assets/bg-peta-laut.jpg", char: "/assets/mikael-terbang.png", pos: "left-[-10%] md:left-0", bubblePos: "top-[10%] md:top-[15%] left-[10%] md:left-[32%]", tailPosition: "left", speaker: "MIKAEL", 
       text: "Ayo kita siapkan kapal kita, El!" 
     }
   ];
