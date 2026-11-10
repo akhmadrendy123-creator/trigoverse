@@ -47,7 +47,7 @@ export const ConfirmationScreen: React.FC = () => {
 
 /**
  * 2. LevelMap (/map)
- * Menampilkan peta laut/sketsa PDF secara utuh beserta titik tombol interaktif
+ * Menampilkan gambar layar utuh dari PDF beserta titik tombol interaktif
  */
 export const LevelMap: React.FC = () => {
   const navigate = useNavigate();
@@ -57,7 +57,6 @@ export const LevelMap: React.FC = () => {
       className="w-screen h-screen relative bg-cover bg-center overflow-hidden bg-black select-none"
       style={{ backgroundImage: "url('/assets/panel-peta-akhir.jpg')" }}
     >
-      {/* Tombol titik interaktif menuju materi tahap 1 */}
       <button 
         onClick={() => navigate('/story/1')}
         className="absolute top-[40%] left-[30%] w-10 h-10 md:w-14 md:h-14 bg-cyan-400 rounded-full animate-pulse border-4 border-white shadow-[0_0_20px_#22d3ee] hover:scale-125 transition-transform cursor-pointer group"
@@ -121,8 +120,10 @@ export const StoryLevel: React.FC = () => {
 
   return (
     <div className="w-screen h-screen relative overflow-hidden bg-slate-950 text-white flex flex-col justify-between p-6 select-none">
+      {/* Background Radar Line */}
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_#0369a1_0%,_#020617_75%)] opacity-30 pointer-events-none" />
 
+      {/* Header */}
       <header className="relative z-10 flex items-center justify-between border-b border-slate-800 pb-3">
         <div className="flex items-center gap-3">
           <button
@@ -142,7 +143,9 @@ export const StoryLevel: React.FC = () => {
         </span>
       </header>
 
+      {/* Main Content: Story & Math Interactive Console */}
       <main className="relative z-10 max-w-4xl mx-auto w-full grid grid-cols-1 md:grid-cols-2 gap-6 my-auto items-center">
+        {/* Left: Tactical Brief & Mikael Dialog */}
         <div className="bg-slate-900/80 border border-cyan-500/30 rounded-xl p-6 backdrop-blur-md">
           <div className="flex items-center gap-2 text-cyan-400 font-mono text-xs mb-2">
             <Radio className="w-4 h-4" />
@@ -170,15 +173,19 @@ export const StoryLevel: React.FC = () => {
           )}
         </div>
 
+        {/* Right: Radar Simulator & Angle Controls */}
         <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-6 backdrop-blur-md flex flex-col items-center">
           <h4 className="font-orbitron text-xs text-slate-400 uppercase tracking-wider mb-4">
             SIMULATOR KALIBRASI SUDUT RADAR
           </h4>
 
+          {/* Radar Dial Graphic */}
           <div className="relative w-48 h-48 rounded-full border-2 border-cyan-500/50 bg-slate-950 flex items-center justify-center mb-4">
+            {/* Crosshairs */}
             <div className="absolute inset-0 border-t border-b border-cyan-500/20 top-1/2 -translate-y-1/2" />
             <div className="absolute inset-0 border-l border-r border-cyan-500/20 left-1/2 -translate-x-1/2" />
             
+            {/* Angle Indicator Line */}
             <div
               style={{ transform: `rotate(-${angle}deg)` }}
               className="absolute w-24 h-0.5 bg-gradient-to-r from-transparent to-red-400 left-1/2 origin-left transition-transform duration-200"
@@ -192,6 +199,7 @@ export const StoryLevel: React.FC = () => {
             </div>
           </div>
 
+          {/* Calculated Output Values */}
           <div className="grid grid-cols-2 gap-2 w-full text-xs font-mono mb-4 text-center">
             <div className="p-2 bg-black/50 border border-slate-800 rounded">
               <span className="text-slate-400">sin({angle}°): </span>
@@ -203,6 +211,7 @@ export const StoryLevel: React.FC = () => {
             </div>
           </div>
 
+          {/* Angle Slider */}
           <div className="w-full mb-4">
             <label className="text-xs font-mono text-slate-400 mb-1 block">
               Atur Sudut Radar: {angle}°
@@ -216,8 +225,16 @@ export const StoryLevel: React.FC = () => {
               onChange={(e) => setAngle(Number(e.target.value))}
               className="w-full accent-cyan-400 cursor-pointer"
             />
+            <div className="flex justify-between text-[10px] font-mono text-slate-500 mt-1">
+              <span>0°</span>
+              <span>30°</span>
+              <span>45°</span>
+              <span>60°</span>
+              <span>90°</span>
+            </div>
           </div>
 
+          {/* Action Button */}
           {!solved ? (
             <button
               onClick={handleVerify}
@@ -237,6 +254,7 @@ export const StoryLevel: React.FC = () => {
         </div>
       </main>
 
+      {/* Footer */}
       <footer className="relative z-10 flex items-center justify-between text-xs font-mono text-slate-500 border-t border-slate-800 pt-3">
         <span>SISTEM NAVIGASI: KILANG AEGIS OCEAN-X</span>
         <button
@@ -252,6 +270,7 @@ export const StoryLevel: React.FC = () => {
 
 /**
  * 4. BossStage (/boss)
+ * Climactic boss fight against the cyber terrorist AI
  */
 export const BossStage: React.FC = () => {
   const navigate = useNavigate();
@@ -282,6 +301,10 @@ export const BossStage: React.FC = () => {
 
   return (
     <div className="w-screen h-screen relative overflow-hidden bg-gradient-to-b from-red-950/40 via-black to-black text-white flex flex-col justify-between p-6 select-none">
+      {/* Background Threat Effect */}
+      <div className="absolute inset-0 bg-[radial-gradient(#ef4444_1px,transparent_1px)] [background-size:24px_24px] opacity-20 pointer-events-none" />
+
+      {/* Header */}
       <header className="relative z-10 flex items-center justify-between border-b border-red-900/60 pb-3">
         <div className="flex items-center gap-3">
           <ShieldAlert className="w-6 h-6 text-red-500 animate-pulse" />
@@ -289,6 +312,7 @@ export const BossStage: React.FC = () => {
             RUANG KONTROL INTI: KASTOLAN MAIN FRAME
           </h1>
         </div>
+
         <button
           onClick={() => navigate('/map')}
           className="px-3.5 py-1.5 rounded-lg border border-slate-700 hover:border-slate-500 text-xs font-mono text-slate-300 transition-colors cursor-pointer"
@@ -297,8 +321,10 @@ export const BossStage: React.FC = () => {
         </button>
       </header>
 
+      {/* Boss Health Bar & Core Status */}
       <main className="relative z-10 max-w-3xl mx-auto w-full my-auto space-y-6">
         <div className="bg-black/70 border border-red-500/50 rounded-2xl p-6 backdrop-blur-md shadow-[0_0_40px_rgba(239,68,68,0.3)]">
+          {/* Boss Header */}
           <div className="flex items-center justify-between mb-2">
             <div className="flex items-center gap-2">
               <span className="w-3 h-3 rounded-full bg-red-500 animate-ping" />
@@ -309,13 +335,21 @@ export const BossStage: React.FC = () => {
             <span className="font-mono text-sm text-red-400 font-bold">HP: {bossHp}%</span>
           </div>
 
+          {/* Health Bar */}
           <div className="w-full h-4 bg-slate-900 rounded-full overflow-hidden border border-red-900 mb-6">
-            <div style={{ width: `${bossHp}%` }} className="h-full bg-gradient-to-r from-red-600 via-rose-500 to-amber-500 transition-all duration-500" />
+            <div
+              style={{ width: `${bossHp}%` }}
+              className="h-full bg-gradient-to-r from-red-600 via-rose-500 to-amber-500 transition-all duration-500"
+            />
           </div>
 
           {bossHp > 0 ? (
             <div>
-              <p className="font-rajdhani text-lg text-slate-200 mb-4 leading-relaxed">{question.prompt}</p>
+              <p className="font-rajdhani text-lg text-slate-200 mb-4 leading-relaxed">
+                {question.prompt}
+              </p>
+
+              {/* Options */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
                 {question.options.map((opt) => (
                   <button
@@ -331,11 +365,15 @@ export const BossStage: React.FC = () => {
                   </button>
                 ))}
               </div>
+
               {feedback && (
-                <div className={`p-3 rounded-lg text-sm font-mono mb-4 ${feedback.includes('BERHASIL') ? 'bg-emerald-950 text-emerald-300' : 'bg-red-950 text-red-300'}`}>
+                <div className={`p-3 rounded-lg text-sm font-mono mb-4 ${
+                  feedback.includes('BERHASIL') ? 'bg-emerald-950 text-emerald-300' : 'bg-red-950 text-red-300'
+                }`}>
                   {feedback}
                 </div>
               )}
+
               <button
                 onClick={handleAttack}
                 disabled={selectedAnswer === null}
@@ -349,9 +387,11 @@ export const BossStage: React.FC = () => {
               <div className="w-16 h-16 rounded-full bg-emerald-500/20 border-2 border-emerald-400 flex items-center justify-center mx-auto text-emerald-400">
                 <Award className="w-8 h-8" />
               </div>
-              <h3 className="font-orbitron font-bold text-2xl text-emerald-300">KASTOLAN MALWARE DIBERSIHKAN!</h3>
+              <h3 className="font-orbitron font-bold text-2xl text-emerald-300">
+                KASTOLAN MALWARE DIBERSIHKAN!
+              </h3>
               <p className="text-slate-300 font-rajdhani text-base max-w-md mx-auto">
-                Kilang minyak Aegis Ocean-X berhasil diselamatkan oleh Agen Mikael dan Agen Kaela.
+                Kilang minyak Aegis Ocean-X berhasil diselamatkan oleh Agen Mikael dan Agen Kaela. Pasokan energi negara aman!
               </p>
               <button
                 onClick={() => navigate('/quotes')}
@@ -365,8 +405,9 @@ export const BossStage: React.FC = () => {
         </div>
       </main>
 
+      {/* Footer */}
       <footer className="relative z-10 text-center text-xs font-mono text-slate-500">
-        RUANG BRANKAS SENTRAL AEGIS OCEAN-X
+        RUANG BRANKAS SENTRAL AEGIS OCEAN-X // PROTOKOL PENYELESAIAN TINGKAT OMEGA
       </footer>
     </div>
   );
@@ -374,12 +415,17 @@ export const BossStage: React.FC = () => {
 
 /**
  * 5. EndQuotes (/quotes)
+ * Closing victory quotes celebrating mathematics
  */
 export const EndQuotes: React.FC = () => {
   const navigate = useNavigate();
 
   return (
     <div className="w-screen h-screen relative overflow-hidden bg-[radial-gradient(ellipse_at_center,_#1e1b4b_0%,_#090d16_60%,_#020617_100%)] text-white flex flex-col justify-between p-6 select-none">
+      {/* Background Starfield Grid */}
+      <div className="absolute inset-0 bg-[radial-gradient(#38bdf8_1px,transparent_1px)] [background-size:32px_32px] opacity-20 pointer-events-none" />
+
+      {/* Header */}
       <header className="relative z-10 flex items-center justify-between border-b border-indigo-900/60 pb-3">
         <div className="flex items-center gap-2 text-cyan-400 font-orbitron text-sm">
           <Sparkles className="w-4 h-4" />
@@ -393,18 +439,23 @@ export const EndQuotes: React.FC = () => {
         </button>
       </header>
 
+      {/* Quote Card */}
       <main className="relative z-10 max-w-2xl mx-auto w-full text-center my-auto bg-slate-950/80 border border-indigo-500/40 rounded-3xl p-8 md:p-12 backdrop-blur-md shadow-[0_0_50px_rgba(99,102,241,0.25)]">
         <div className="w-14 h-14 rounded-full bg-cyan-500/10 border border-cyan-400/50 flex items-center justify-center mx-auto mb-6 text-cyan-300">
           <Award className="w-7 h-7" />
         </div>
 
-        <blockquote className="font-orbitron text-xl sm:text-2xl md:text-3xl font-bold text-slate-100 leading-snug mb-6">
+        <blockquote className="font-orbitron text-xl sm:text-2xl md:text-3xl font-bold text-slate-100 leading-snug mb-6 neon-glow-cyan">
           &ldquo;Matematika bukanlah tentang angka, rumus, atau komputasi; matematika adalah tentang pemahaman.&rdquo;
         </blockquote>
 
         <cite className="block font-rajdhani text-base md:text-lg text-cyan-300 font-semibold mb-6 not-italic">
           — William Paul Thurston (Peraih Fields Medal)
         </cite>
+
+        <p className="font-rajdhani text-sm sm:text-base text-slate-400 max-w-lg mx-auto leading-relaxed mb-8">
+          Dengan menguasai trigonometri, kamu tidak hanya memecahkan soal ujian sekolah—kamu menguasai bahasa yang digunakan para insinyur, navigator maritim, dan penjelajah antariksa untuk mengubah dunia.
+        </p>
 
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
           <button
@@ -422,8 +473,9 @@ export const EndQuotes: React.FC = () => {
         </div>
       </main>
 
+      {/* Footer */}
       <footer className="relative z-10 text-center text-xs font-mono text-slate-500">
-        TRIGOVERSE 2026
+        TRIGOVERSE 2026 // MEDIA PEMBELAJARAN MATEMATIKA BERBASIS CERITA VISUAL NOVEL
       </footer>
     </div>
   );
@@ -431,23 +483,29 @@ export const EndQuotes: React.FC = () => {
 
 /**
  * 6. MainMenu (/menu)
+ * Main navigational hub for Trigoverse
  */
 export const MainMenu: React.FC = () => {
   const navigate = useNavigate();
 
   return (
     <div className="w-screen h-screen relative overflow-hidden bg-[radial-gradient(ellipse_at_center,_#0b132b_0%,_#020617_100%)] text-white flex flex-col justify-between p-6 select-none">
+      {/* Background Cyber Grid */}
+      <div className="absolute inset-0 bg-[linear-gradient(to_right,#0ea5e915_1px,transparent_1px),linear-gradient(to_bottom,#0ea5e915_1px,transparent_1px)] bg-[size:4rem_4rem] pointer-events-none" />
+
+      {/* Header */}
       <header className="relative z-10 flex items-center justify-between border-b border-slate-800 pb-3">
         <div className="flex items-center gap-2">
           <span className="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-ping" />
           <span className="font-orbitron font-bold text-white text-base tracking-wider">TRIGOVERSE HUB</span>
         </div>
-        <span className="font-mono text-xs text-slate-400">AKADEMI OCEANIC</span>
+        <span className="font-mono text-xs text-slate-400">AKADEMI OCEANIC // PUSAT KONTROL</span>
       </header>
 
+      {/* Center Navigation Options */}
       <main className="relative z-10 max-w-md mx-auto w-full my-auto space-y-3">
         <div className="text-center mb-6">
-          <h1 className="font-orbitron font-black text-3xl sm:text-4xl text-white uppercase mb-1">
+          <h1 className="font-orbitron font-black text-3xl sm:text-4xl text-white neon-glow-cyan uppercase mb-1">
             MENU UTAMA
           </h1>
           <p className="font-rajdhani text-sm text-cyan-300">Pilih modul operasional Trigoverse</p>
@@ -455,62 +513,63 @@ export const MainMenu: React.FC = () => {
 
         <button
           onClick={() => navigate('/')}
-          className="w-full p-4 rounded-xl bg-slate-900/90 hover:bg-cyan-950/80 border border-cyan-500/40 text-left font-orbitron text-sm font-bold flex items-center justify-between transition-all cursor-pointer group"
+          className="w-full p-4 rounded-xl bg-slate-900/90 hover:bg-cyan-950/80 border border-cyan-500/40 hover:border-cyan-400 text-left font-orbitron text-sm font-bold flex items-center justify-between shadow-lg transition-all cursor-pointer group"
         >
           <div className="flex items-center gap-3">
-            <Play className="w-5 h-5 text-cyan-400" />
+            <Play className="w-5 h-5 text-cyan-400 group-hover:scale-110 transition-transform" />
             <span>HALAMAN DEPAN (SPLASH SCREEN)</span>
           </div>
-          <ChevronRight className="w-4 h-4 text-slate-400" />
+          <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-cyan-400" />
         </button>
 
         <button
           onClick={() => navigate('/intro')}
-          className="w-full p-4 rounded-xl bg-slate-900/90 hover:bg-cyan-950/80 border border-cyan-500/40 text-left font-orbitron text-sm font-bold flex items-center justify-between transition-all cursor-pointer group"
+          className="w-full p-4 rounded-xl bg-slate-900/90 hover:bg-cyan-950/80 border border-cyan-500/40 hover:border-cyan-400 text-left font-orbitron text-sm font-bold flex items-center justify-between shadow-lg transition-all cursor-pointer group"
         >
           <div className="flex items-center gap-3">
-            <Terminal className="w-5 h-5 text-cyan-400" />
+            <Terminal className="w-5 h-5 text-cyan-400 group-hover:scale-110 transition-transform" />
             <span>INTRO CERITA VISUAL NOVEL (/intro)</span>
           </div>
-          <ChevronRight className="w-4 h-4 text-slate-400" />
+          <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-cyan-400" />
         </button>
 
         <button
           onClick={() => navigate('/confirmation')}
-          className="w-full p-4 rounded-xl bg-slate-900/90 hover:bg-cyan-950/80 border border-cyan-500/40 text-left font-orbitron text-sm font-bold flex items-center justify-between transition-all cursor-pointer group"
+          className="w-full p-4 rounded-xl bg-slate-900/90 hover:bg-cyan-950/80 border border-cyan-500/40 hover:border-cyan-400 text-left font-orbitron text-sm font-bold flex items-center justify-between shadow-lg transition-all cursor-pointer group"
         >
           <div className="flex items-center gap-3">
-            <ShieldAlert className="w-5 h-5 text-cyan-400" />
+            <ShieldAlert className="w-5 h-5 text-cyan-400 group-hover:scale-110 transition-transform" />
             <span>KONFIRMASI MISI (/confirmation)</span>
           </div>
-          <ChevronRight className="w-4 h-4 text-slate-400" />
+          <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-cyan-400" />
         </button>
 
         <button
           onClick={() => navigate('/map')}
-          className="w-full p-4 rounded-xl bg-slate-900/90 hover:bg-cyan-950/80 border border-cyan-500/40 text-left font-orbitron text-sm font-bold flex items-center justify-between transition-all cursor-pointer group"
+          className="w-full p-4 rounded-xl bg-slate-900/90 hover:bg-cyan-950/80 border border-cyan-500/40 hover:border-cyan-400 text-left font-orbitron text-sm font-bold flex items-center justify-between shadow-lg transition-all cursor-pointer group"
         >
           <div className="flex items-center gap-3">
-            <MapPin className="w-5 h-5 text-cyan-400" />
+            <MapPin className="w-5 h-5 text-cyan-400 group-hover:scale-110 transition-transform" />
             <span>PETA SEKTOR KILANG (/map)</span>
           </div>
-          <ChevronRight className="w-4 h-4 text-slate-400" />
+          <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-cyan-400" />
         </button>
 
         <button
           onClick={() => navigate('/boss')}
-          className="w-full p-4 rounded-xl bg-red-950/40 hover:bg-red-950/70 border border-red-500/40 text-left font-orbitron text-sm font-bold flex items-center justify-between transition-all cursor-pointer group"
+          className="w-full p-4 rounded-xl bg-red-950/40 hover:bg-red-950/70 border border-red-500/40 hover:border-red-400 text-left font-orbitron text-sm font-bold flex items-center justify-between shadow-lg transition-all cursor-pointer group"
         >
           <div className="flex items-center gap-3">
-            <Cpu className="w-5 h-5 text-red-400" />
+            <Cpu className="w-5 h-5 text-red-400 group-hover:scale-110 transition-transform" />
             <span className="text-red-300">BOSS STAGE: KASTOLAN (/boss)</span>
           </div>
           <ChevronRight className="w-4 h-4 text-red-400" />
         </button>
       </main>
 
+      {/* Footer */}
       <footer className="relative z-10 text-center text-xs font-mono text-slate-500">
-        TRIGOVERSE 2026
+        TRIGOVERSE 2026 // DIBANGUN DENGAN REACT, VITE, TAILWIND &amp; REACT-ROUTER-DOM
       </footer>
     </div>
   );
