@@ -86,15 +86,17 @@ export const IntroSequence: React.FC = () => {
       text: "Terhubung. Agen Mikael dan Agen Kaila siap menerima instruksi." 
     },
     
-    // Panggilan Jenderal (Hanya render background yang sudah berisi Jenderal, dengan Gelembung Dialog Kode)
+    // Panggilan Jenderal (Latar hitam dengan Jenderal, Gelembung di Kanan, Ekor di Kiri)
     { 
       id: 8, 
       type: "dialogue", 
-      bg: "/assets/bg-jenderal.jpg", // Latar belakang yang sudah termasuk Tuan Jenderal
-      char: null, // Dikosongkan agar tidak merender karakter bertumpuk
+      bg: "/assets/bg-jenderal.jpg",
+      char: null, 
       pos: "", 
-      bubblePos: "top-[15%] md:top-[20%] right-[30%] md:right-[35%]", // Posisi gelembung ditaruh di sisi kiri atas Tuan Jenderal
-      tailPosition: "right", // Ekor menunjuk ke Tuan Jenderal di sebelah kanan
+      // Posisi gelembung didorong ke sebelah kanan layar
+      bubblePos: "top-[15%] md:top-[20%] right-[5%] md:right-[10%]", 
+      // Ekor gelembung menunjuk ke kiri (ke arah mulut Tuan Jenderal)
+      tailPosition: "left", 
       speaker: "TUAN JENDERAL", 
       text: "Mikael, Kaila. Waktu bersantai kalian selesai. Kita punya situasi Darurat !!" 
     },
@@ -251,7 +253,6 @@ export const IntroSequence: React.FC = () => {
               />
             )}
             
-            {/* Gelembung Dialog tetap dirender seperti biasa */}
             <div className={`absolute w-[80%] md:max-w-xl bg-white text-slate-900 p-6 md:p-8 rounded-[2rem] shadow-[0_15px_40px_rgba(0,0,0,0.5)] border-[3px] border-slate-200 z-30 ${currentSlide.bubblePos}`}>
               <div className="font-black text-lg md:text-xl text-blue-800 border-b-2 border-slate-200 pb-2 mb-3 tracking-widest uppercase">
                 {currentSlide.speaker}
