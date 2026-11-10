@@ -18,228 +18,53 @@ import { calculateTrigRadar } from '../utils/trigoverse';
 
 /**
  * 1. ConfirmationScreen (/confirmation)
- * Mission briefing confirmation after the intro sequence
+ * Layar konfirmasi sesuai desain PDF
  */
 export const ConfirmationScreen: React.FC = () => {
   const navigate = useNavigate();
 
   return (
-    <div className="w-screen h-screen relative overflow-hidden bg-[radial-gradient(ellipse_at_center,_#0f172a_0%,_#090d16_60%,_#020617_100%)] text-white flex flex-col justify-between p-6 select-none">
-      {/* Background Grid */}
-      <div className="absolute inset-0 bg-[linear-gradient(to_right,#0ea5e910_1px,transparent_1px),linear-gradient(to_bottom,#0ea5e910_1px,transparent_1px)] bg-[size:3rem_3rem] pointer-events-none" />
+    <div className="w-screen h-screen bg-black flex items-center justify-center overflow-hidden relative select-none">
+      <div className="bg-black/80 border-2 border-cyan-500 rounded-xl p-8 md:p-12 max-w-3xl text-center shadow-[0_0_40px_rgba(6,182,212,0.4)] backdrop-blur-md z-10 mx-4">
+        <h1 className="text-cyan-400 text-2xl md:text-5xl font-black tracking-widest mb-6 md:mb-8 uppercase drop-shadow-[0_0_10px_rgba(6,182,212,0.8)]">
+          [ MISI ULTRA OCEANIC-X :<br/>AMBIL ALIH KILANG ]
+        </h1>
+        
+        <p className="text-gray-200 text-xl md:text-3xl mb-10 md:mb-12 font-medium font-mono">
+          Apakah Anda sudah siap memulai misi?
+        </p>
 
-      {/* Header */}
-      <header className="relative z-10 flex items-center justify-between border-b border-slate-800 pb-4">
-        <div className="flex items-center gap-3">
-          <ShieldAlert className="w-6 h-6 text-red-500" />
-          <h1 className="font-orbitron font-bold text-lg md:text-xl text-red-400 tracking-wider">
-            KONFIRMASI PENUGASAN OPERASI
-          </h1>
-        </div>
-        <span className="font-mono text-xs text-slate-400 bg-red-950/60 border border-red-500/40 px-3 py-1 rounded">
-          STATUS: MENUNGGU PERSETUJUAN AGEN
-        </span>
-      </header>
-
-      {/* Main Dossier Content */}
-      <main className="relative z-10 max-w-3xl mx-auto w-full bg-slate-900/80 border border-cyan-500/30 rounded-2xl p-6 md:p-8 backdrop-blur-md shadow-[0_0_40px_rgba(6,182,212,0.15)]">
-        <div className="flex items-center gap-2 text-cyan-400 font-mono text-xs mb-3">
-          <Terminal className="w-4 h-4" />
-          <span>DIREKTORAT OPERASI KHUSUS // OCEANIC INTEL</span>
-        </div>
-
-        <h2 className="text-2xl md:text-3xl font-orbitron font-bold text-white mb-4">
-          MISI: REKAYASA SISTEM KILANG AEGIS-X
-        </h2>
-
-        <div className="space-y-4 text-slate-300 font-rajdhani text-base md:text-lg leading-relaxed mb-6">
-          <p>
-            Kelompok siber <strong className="text-red-400">Kastolan Network</strong> telah menyusup ke kilang minyak strategis Aegis Ocean-X. Seluruh pertahanan laser, pemindai radar maritim, dan brankas kontrol energi terkunci oleh sandi persamaan trigonometri.
-          </p>
-          <div className="bg-black/50 border border-slate-800 rounded-lg p-4 font-mono text-xs md:text-sm text-cyan-300 space-y-1">
-            <div>▸ TARGET 1: Kalibrasi Sudut Radar Kapal Selam (SOH CAH TOA)</div>
-            <div>▸ TARGET 2: Sinkronisasi Frekuensi Laser Pertahanan (Grafik Sin &amp; Cos)</div>
-            <div>▸ TARGET 3: Buka Brankas Kontrol Utama (Identitas sin²θ + cos²θ = 1)</div>
-            <div>▸ TARGET 4: Netralkan Malware Kastolan AI di Ruang Inti</div>
-          </div>
-          <p className="text-sm text-slate-400">
-            Apakah Anda bersama Agen Mikael &amp; Kaela siap diberangkatkan menuju koordinat Laut Selatan?
-          </p>
-        </div>
-
-        {/* Action Buttons */}
-        <div className="flex flex-col sm:flex-row items-center justify-end gap-4 pt-4 border-t border-slate-800">
-          <button
-            onClick={() => navigate('/intro')}
-            className="w-full sm:w-auto px-5 py-2.5 rounded-lg border border-slate-700 hover:border-slate-500 text-slate-300 text-sm font-orbitron transition-all cursor-pointer flex items-center justify-center gap-2"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            <span>ULANGI INTRO</span>
-          </button>
-
-          <button
-            onClick={() => navigate('/menu')}
-            className="w-full sm:w-auto px-5 py-2.5 rounded-lg border border-slate-700 hover:border-cyan-500 text-slate-300 text-sm font-orbitron transition-all cursor-pointer"
-          >
-            MENU UTAMA
-          </button>
-
-          <button
-            onClick={() => navigate('/map')}
-            className="w-full sm:w-auto px-8 py-3 rounded-lg bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-orbitron font-bold text-sm tracking-wider uppercase shadow-[0_0_20px_rgba(6,182,212,0.4)] transition-all cursor-pointer flex items-center justify-center gap-2"
-          >
-            <span>TERIMA MISI &amp; BUKA PETA</span>
-            <ChevronRight className="w-4 h-4" />
-          </button>
-        </div>
-      </main>
-
-      {/* Footer info */}
-      <footer className="relative z-10 text-center text-xs font-mono text-slate-500">
-        OCEANIC STRATEGIC DEFENSE // HELIPAD VTOL BERANGKAT DALAM T-MINUS 2 MENIT
-      </footer>
+        <button 
+          onClick={() => navigate('/map')} 
+          className="px-8 py-4 md:px-12 md:py-5 bg-transparent border-4 border-cyan-400 text-cyan-400 font-bold text-xl md:text-2xl tracking-widest uppercase rounded-lg hover:bg-cyan-400 hover:text-black hover:shadow-[0_0_25px_#22d3ee] transition-all duration-300 active:scale-95 cursor-pointer"
+        >
+          ▶ START MISSION
+        </button>
+      </div>
     </div>
   );
 };
 
 /**
  * 2. LevelMap (/map)
- * Visual tactical map showing the sectors of Aegis Ocean-X
+ * Menampilkan gambar layar utuh dari PDF beserta titik tombol interaktif
  */
 export const LevelMap: React.FC = () => {
   const navigate = useNavigate();
 
-  const sectors = [
-    {
-      id: 1,
-      title: 'SEKTOR 1: RADAR MARITIM',
-      concept: 'Perbandingan Trigonometri Dasar (SOH CAH TOA)',
-      difficulty: 'Pemula',
-      status: 'TERSEDIA',
-      icon: Radio,
-      path: '/story/1'
-    },
-    {
-      id: 2,
-      title: 'SEKTOR 2: LASER PERTAHANAN',
-      concept: 'Grafik Fungsi Sinus & Cosinus',
-      difficulty: 'Menengah',
-      status: 'TERSEDIA',
-      icon: Crosshair,
-      path: '/story/2'
-    },
-    {
-      id: 3,
-      title: 'SEKTOR 3: BRANKAS ENERGI PUSAT',
-      concept: 'Identitas & Pembuktian Trigonometri',
-      difficulty: 'Tinggi',
-      status: 'TERSEDIA',
-      icon: Cpu,
-      path: '/story/3'
-    },
-    {
-      id: 4,
-      title: 'RUANG INTI: BOSS KASTOLAN',
-      concept: 'Pertempuran Kode Terakhir: Persamaan Trigonometri',
-      difficulty: 'Kritis',
-      status: 'BOSS',
-      icon: ShieldAlert,
-      path: '/boss'
-    }
-  ];
-
   return (
-    <div className="w-screen h-screen relative overflow-hidden bg-slate-950 text-white flex flex-col justify-between p-6 select-none">
-      {/* Background Rig Blueprint / Map Hologram */}
-      <div className="absolute inset-0 bg-[radial-gradient(#0284c7_1px,transparent_1px)] [background-size:24px_24px] opacity-15" />
-      
-      {/* Header */}
-      <header className="relative z-10 flex items-center justify-between border-b border-slate-800 pb-3">
-        <div className="flex items-center gap-3">
-          <MapPin className="w-6 h-6 text-cyan-400" />
-          <div>
-            <h1 className="font-orbitron font-bold text-lg md:text-xl text-white">
-              PETA TAKTIS KILANG MINYAK &quot;AEGIS OCEAN-X&quot;
-            </h1>
-            <p className="text-xs text-slate-400 font-mono">PILIH SEKTOR UNTUK MENJALANKAN MISI PERETASAN</p>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <button
-            onClick={() => navigate('/menu')}
-            className="px-3.5 py-1.5 rounded-lg border border-slate-700 hover:border-cyan-400 text-xs font-mono text-slate-300 transition-colors cursor-pointer"
-          >
-            MENU UTAMA
-          </button>
-          <button
-            onClick={() => navigate('/')}
-            className="px-3.5 py-1.5 rounded-lg border border-slate-700 hover:border-slate-500 text-xs font-mono text-slate-300 transition-colors cursor-pointer"
-          >
-            HALAMAN DEPAN
-          </button>
-        </div>
-      </header>
-
-      {/* Sector Selection Grid */}
-      <main className="relative z-10 max-w-5xl mx-auto w-full grid grid-cols-1 md:grid-cols-2 gap-4 my-auto">
-        {sectors.map((sec) => {
-          const Icon = sec.icon;
-          const isBoss = sec.status === 'BOSS';
-
-          return (
-            <div
-              key={sec.id}
-              onClick={() => navigate(sec.path)}
-              className={`group relative p-5 rounded-xl border backdrop-blur-md transition-all duration-300 cursor-pointer ${
-                isBoss 
-                  ? 'bg-red-950/30 border-red-500/40 hover:border-red-400 hover:shadow-[0_0_25px_rgba(239,68,68,0.3)]'
-                  : 'bg-slate-900/60 border-cyan-500/30 hover:border-cyan-400 hover:shadow-[0_0_25px_rgba(6,182,212,0.3)]'
-              }`}
-            >
-              <div className="flex items-start justify-between mb-3">
-                <div className="flex items-center gap-3">
-                  <div className={`p-2.5 rounded-lg ${isBoss ? 'bg-red-900/50 text-red-400' : 'bg-cyan-950 text-cyan-400'}`}>
-                    <Icon className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <h3 className="font-orbitron font-bold text-sm sm:text-base text-white group-hover:text-cyan-300 transition-colors">
-                      {sec.title}
-                    </h3>
-                    <span className="text-xs font-mono text-slate-400">Tingkat: {sec.difficulty}</span>
-                  </div>
-                </div>
-
-                <span className={`text-[11px] font-mono px-2 py-0.5 rounded border ${
-                  isBoss ? 'border-red-500 text-red-400 bg-red-950/80' : 'border-cyan-500 text-cyan-300 bg-cyan-950/80'
-                }`}>
-                  {sec.status}
-                </span>
-              </div>
-
-              <p className="text-sm text-slate-300 font-rajdhani mb-4">
-                {sec.concept}
-              </p>
-
-              <div className="flex items-center justify-between text-xs font-mono text-slate-400 pt-2 border-t border-slate-800">
-                <span className="group-hover:text-cyan-300 transition-colors">MULAI SEKTOR</span>
-                <ChevronRight className="w-4 h-4 text-cyan-400 group-hover:translate-x-1 transition-transform" />
-              </div>
-            </div>
-          );
-        })}
-      </main>
-
-      {/* Footer */}
-      <footer className="relative z-10 flex items-center justify-between text-xs font-mono text-slate-500 border-t border-slate-800/80 pt-3">
-        <span>KILANG AEGIS-X: 4 DARI 4 SEKTOR TERBACA</span>
-        <button
-          onClick={() => navigate('/boss')}
-          className="text-red-400 hover:text-red-300 underline underline-offset-4 cursor-pointer"
-        >
-          LANGSUNG MENUJU BOSS STAGE ➔
-        </button>
-      </footer>
+    <div 
+      className="w-screen h-screen relative bg-cover bg-center overflow-hidden bg-black select-none"
+      style={{ backgroundImage: "url('/assets/panel-peta-akhir.jpg')" }}
+    >
+      <button 
+        onClick={() => navigate('/story/1')}
+        className="absolute top-[40%] left-[30%] w-10 h-10 md:w-14 md:h-14 bg-cyan-400 rounded-full animate-pulse border-4 border-white shadow-[0_0_20px_#22d3ee] hover:scale-125 transition-transform cursor-pointer group"
+      >
+        <span className="absolute -top-10 left-1/2 -translate-x-1/2 bg-black/80 text-cyan-400 font-bold px-3 py-1 rounded border border-cyan-500 opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap text-xs md:text-sm pointer-events-none">
+          Mulai Tahap 1
+        </span>
+      </button>
     </div>
   );
 };
@@ -650,7 +475,7 @@ export const EndQuotes: React.FC = () => {
 
       {/* Footer */}
       <footer className="relative z-10 text-center text-xs font-mono text-slate-500">
-        TRIGOVERSE: MEDIA PEMBELAJARAN MATEMATIKA BERBASIS CERITA VISUAL NOVEL
+        TRIGOVERSE 2026 // MEDIA PEMBELAJARAN MATEMATIKA BERBASIS CERITA VISUAL NOVEL
       </footer>
     </div>
   );
