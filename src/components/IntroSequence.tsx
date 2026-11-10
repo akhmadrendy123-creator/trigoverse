@@ -51,7 +51,7 @@ export const IntroSequence: React.FC = () => {
 
     // ---- MASUK KE HALAMAN 11 (Di Dalam Pesawat/Kapal) ----
     { 
-      id: 10, type: "dialogue", bg: "/assets/bg-pesawat.jpg", char: "/assets/mikael-kaget.png", pos: "left-[-10%] md:left-0", bubblePos: "top-[10%] md:top-[15%] left-[10%] md:left-[32%]", tailPosition: "left", speaker: "MIKAEL", 
+      id: 10, type: "dialogue", bg: "/assets/bg-pesawat.jpg", char: "/assets/mikael-terbang.png", pos: "left-[-10%] md:left-0", bubblePos: "top-[10%] md:top-[15%] left-[10%] md:left-[32%]", tailPosition: "left", speaker: "MIKAEL", 
       text: "Kilang 'Ultra Oceanic-X'? Bukankah itu penopang 60% pasokan energi negara kita, Jenderal?" 
     },
     { 
@@ -63,11 +63,11 @@ export const IntroSequence: React.FC = () => {
       text: "Tugas kalian berdua adalah menyusup ke kilang tersebut dan ambil alih sistemnya diam-diam. Hati-hati! Jika penyusupan ketahuan dan kilang meledak, hanya dalam hitungan minggu negara kita lumpuh." 
     },
     { 
-      id: 13, type: "dialogue", bg: "/assets/bg-pesawat.jpg", char: "/assets/mikael-siaga.png", pos: "left-[-10%] md:left-0", bubblePos: "top-[10%] md:top-[15%] left-[10%] md:left-[32%]", tailPosition: "left", speaker: "MIKAEL", 
+      id: 13, type: "dialogue", bg: "/assets/bg-pesawat.jpg", char: "/assets/mikael-terbang.png", pos: "left-[-10%] md:left-0", bubblePos: "top-[10%] md:top-[15%] left-[10%] md:left-[32%]", tailPosition: "left", speaker: "MIKAEL", 
       text: "Siap laksanakan, Jenderal! Kami akan berusaha sebaik mungkin." 
     },
     { 
-      id: 14, type: "dialogue", bg: "/assets/bg-pesawat.jpg", char: "/assets/kaela-serius.png", pos: "right-[-10%] md:right-0", bubblePos: "top-[10%] md:top-[15%] right-[10%] md:right-[32%]", tailPosition: "right", speaker: "KAELA", 
+      id: 14, type: "dialogue", bg: "/assets/bg-pesawat.jpg", char: "/assets/kaela-terbang.png", pos: "right-[-10%] md:right-0", bubblePos: "top-[10%] md:top-[15%] right-[10%] md:right-[32%]", tailPosition: "right", speaker: "KAELA", 
       text: "Ayo berangkat, Mikael! Kita lewat jalur rahasia menuju dermaga. Kita harus bergerak lewat laut untuk menghindari kecurigaan mereka." 
     },
 
