@@ -18,33 +18,39 @@ import { calculateTrigRadar } from '../utils/trigoverse';
 
 /**
  * 1. ConfirmationScreen (/confirmation)
- * Layar konfirmasi sesuai desain PDF
+ * Layar konfirmasi sesuai desain PDF (Hitam, minimalis, tulisan menyala)
  */
 export const ConfirmationScreen: React.FC = () => {
   const navigate = useNavigate();
 
   return (
-    <div className="w-screen h-screen bg-black flex items-center justify-center overflow-hidden relative select-none">
-      <div className="bg-black/80 border-2 border-cyan-500 rounded-xl p-8 md:p-12 max-w-3xl text-center shadow-[0_0_40px_rgba(6,182,212,0.4)] backdrop-blur-md z-10 mx-4">
-        <h1 className="text-cyan-400 text-2xl md:text-5xl font-black tracking-widest mb-6 md:mb-8 uppercase drop-shadow-[0_0_10px_rgba(6,182,212,0.8)]">
-          [ MISI ULTRA OCEANIC-X :<br/>AMBIL ALIH KILANG ]
-        </h1>
+    <div className="w-screen h-screen bg-black flex flex-col items-center justify-center overflow-hidden select-none">
+      
+      <div className="flex flex-col items-center gap-16 md:gap-24 px-6 w-full max-w-5xl">
         
-        <p className="text-gray-200 text-xl md:text-3xl mb-10 md:mb-12 font-medium font-mono">
-          Apakah Anda sudah siap memulai misi?
-        </p>
+        {/* TEKS JUDUL MISI (Sesuai persis dengan PDF) */}
+        <h1 className="text-white font-mono text-xl md:text-4xl lg:text-5xl tracking-[0.2em] md:tracking-[0.3em] font-bold text-center drop-shadow-[0_0_15px_rgba(255,255,255,0.4)] animate-[fadeIn_2s_ease-out]">
+          [ MISI ULTRA OCEANIC-X: AMBIL ALIH KILANG ]
+        </h1>
 
+        {/* TOMBOL START MISSION (Sesuai persis dengan PDF) */}
         <button 
           onClick={() => navigate('/map')} 
-          className="px-8 py-4 md:px-12 md:py-5 bg-transparent border-4 border-cyan-400 text-cyan-400 font-bold text-xl md:text-2xl tracking-widest uppercase rounded-lg hover:bg-cyan-400 hover:text-black hover:shadow-[0_0_25px_#22d3ee] transition-all duration-300 active:scale-95 cursor-pointer"
+          className="group relative text-cyan-500 font-mono text-lg md:text-3xl lg:text-4xl tracking-[0.3em] font-bold hover:text-white transition-all duration-300 animate-pulse hover:animate-none cursor-pointer"
         >
-          ▶ START MISSION
+          <span className="relative z-10 drop-shadow-[0_0_10px_rgba(6,182,212,0.8)] group-hover:drop-shadow-[0_0_20px_rgba(255,255,255,1)]">
+            [ START MISSION ]
+          </span>
+          
+          {/* Efek cahaya berpendar saat tombol disorot mouse */}
+          <div className="absolute inset-0 bg-cyan-400/20 blur-xl rounded-full scale-0 group-hover:scale-150 transition-transform duration-500 z-0"></div>
         </button>
+
       </div>
+
     </div>
   );
 };
-
 /**
  * 2. LevelMap (/map)
  * Menampilkan gambar layar utuh dari PDF beserta titik tombol interaktif
