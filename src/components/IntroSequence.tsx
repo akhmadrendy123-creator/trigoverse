@@ -10,99 +10,88 @@ export const IntroSequence: React.FC = () => {
   
   const typewriterTimeoutRef = useRef<any>(null);
 
-  // ARRAY ALUR CERITA
+  // ARRAY ALUR CERITA LENGKAP (Sesuai Halaman PDF 1 - 12)
   const comicSlides = [
     { 
-      id: 1, 
-      type: "intro-video", 
-      src: "/assets/bg-sekolah.mp4", 
-      text: "Suatu pagi di SMA X Oceanic..." 
+      id: 1, type: "intro-video", src: "/assets/bg-sekolah.mp4", text: "Suatu pagi di SMA X Oceanic..." 
     },
     { 
-      id: 2, 
-      type: "dialogue", 
-      bg: "/assets/bg-kelas.jpg", 
-      char: "/assets/mikael-nguap.png", 
-      pos: "left-[-10%] md:left-0", 
-      bubblePos: "top-[10%] md:top-[15%] left-[10%] md:left-[32%]", 
-      tailPosition: "left", 
-      speaker: "MIKAEL", 
+      id: 2, type: "dialogue", bg: "/assets/bg-kelas.jpg", char: "/assets/mikael-nguap.png", pos: "left-[-10%] md:left-0", bubblePos: "top-[10%] md:top-[15%] left-[10%] md:left-[32%]", tailPosition: "left", speaker: "MIKAEL", 
       text: "Duh, El... soal trigonometri tadi benar-benar bikin otak mau pecah. Mending disuruh push rank game lima jam nonstop daripada ngerjain soal sudut-sudut ini." 
     },
     { 
-      id: 3, 
-      type: "dialogue", 
-      bg: "/assets/bg-kelas.jpg", 
-      char: "/assets/kaela-santai.png", 
-      pos: "right-[-10%] md:right-0", 
-      bubblePos: "top-[10%] md:top-[15%] right-[10%] md:right-[32%]", 
-      tailPosition: "right", 
-      speaker: "KAELA", 
+      id: 3, type: "dialogue", bg: "/assets/bg-kelas.jpg", char: "/assets/kaela-santai.png", pos: "right-[-10%] md:right-0", bubblePos: "top-[10%] md:top-[15%] right-[10%] md:right-[32%]", tailPosition: "right", speaker: "KAELA", 
       text: "Santai kali, Kel. Materi itu penting buat hidup kita. Apalagi Oecanic adalah negara Kepulauan, pasti kita harus paham materi ini. Ayo semangat, Kel. Kita harus lulus tepat waktu biar bisa lanjut ke Akademi Oceanic." 
     },
     { 
-      id: 4, 
-      type: "dialogue", 
-      bg: "/assets/bg-kelas.jpg", 
-      char: "/assets/mikael-kaget.png", 
-      pos: "left-[-10%] md:left-0", 
-      bubblePos: "top-[10%] md:top-[15%] left-[10%] md:left-[32%]", 
-      tailPosition: "left", 
-      speaker: "MIKAEL", 
+      id: 4, type: "dialogue", bg: "/assets/bg-kelas.jpg", char: "/assets/mikael-kaget.png", pos: "left-[-10%] md:left-0", bubblePos: "top-[10%] md:top-[15%] left-[10%] md:left-[32%]", tailPosition: "left", speaker: "MIKAEL", 
       text: "El! Gawat ada bahaya!" 
     },
-    
-    // Panel Alert dengan efek getar
     { 
-      id: 5, 
-      type: "full-image", 
-      src: "/assets/panel-alert.jpg",
-      isAlert: true 
+      id: 5, type: "full-image", src: "/assets/panel-alert.jpg", isAlert: true 
     },
-    
-    // Mode Privat Di Kelas (Latar kelas digelapkan)
     { 
-      id: 6, 
-      type: "dialogue", 
-      bg: "/assets/bg-kelas.jpg", 
-      isDark: true, 
-      char: "/assets/kaela-serius.png", 
-      pos: "right-[-10%] md:right-0", 
-      bubblePos: "top-[10%] md:top-[15%] right-[10%] md:right-[32%]", 
-      tailPosition: "right", 
-      speaker: "KAELA", 
+      id: 6, type: "dialogue", bg: "/assets/bg-kelas.jpg", isDark: true, char: "/assets/kaela-serius.png", pos: "right-[-10%] md:right-0", bubblePos: "top-[10%] md:top-[15%] right-[10%] md:right-[32%]", tailPosition: "right", speaker: "KAELA", 
       text: "Panggilan enkripsi dari Markas Pusat. Ubah frekuensi audio ke Mode Privat, Mikael." 
     },
     { 
-      id: 7, 
-      type: "dialogue", 
-      bg: "/assets/bg-kelas.jpg", 
-      isDark: true,
-      char: "/assets/mikael-siaga.png", 
-      pos: "left-[-10%] md:left-0", 
-      bubblePos: "top-[10%] md:top-[15%] left-[10%] md:left-[32%]", 
-      tailPosition: "left", 
-      speaker: "MIKAEL", 
+      id: 7, type: "dialogue", bg: "/assets/bg-kelas.jpg", isDark: true, char: "/assets/mikael-siaga.png", pos: "left-[-10%] md:left-0", bubblePos: "top-[10%] md:top-[15%] left-[10%] md:left-[32%]", tailPosition: "left", speaker: "MIKAEL", 
       text: "Terhubung. Agen Mikael dan Agen Kaila siap menerima instruksi." 
     },
-    
-    // Panggilan Jenderal (Latar hitam dengan Jenderal, Gelembung di Kanan, Ekor di Kiri)
     { 
-      id: 8, 
-      type: "dialogue", 
-      bg: "/assets/bg-jenderal.jpg",
-      char: null, 
-      pos: "", 
-      // Posisi gelembung didorong ke sebelah kanan layar
-      bubblePos: "top-[15%] md:top-[20%] right-[5%] md:right-[10%]", 
-      // Ekor gelembung menunjuk ke kiri (ke arah mulut Tuan Jenderal)
-      tailPosition: "left", 
-      speaker: "TUAN JENDERAL", 
+      id: 8, type: "dialogue", bg: "/assets/bg-jenderal.jpg", char: null, pos: "", bubblePos: "top-[15%] md:top-[20%] right-[5%] md:right-[10%]", tailPosition: "left", speaker: "TUAN JENDERAL", 
       text: "Mikael, Kaila. Waktu bersantai kalian selesai. Kita punya situasi Darurat !!" 
     },
     
-    { id: 9, type: "full-image", src: "/assets/panel-hologram.jpg" },
-    { id: 10, type: "full-image", src: "/assets/panel-pesawat.jpg" }
+    // ---- MASUK KE HALAMAN 10 (Hologram Terrorist Alert) ----
+    { 
+      id: 9, type: "dialogue", bg: "/assets/bg-hologram.jpg", char: "/assets/jenderal.png", pos: "left-[-10%] md:left-0", bubblePos: "top-[10%] md:top-[15%] left-[10%] md:left-[32%]", tailPosition: "left", speaker: "TUAN JENDERAL", 
+      text: "Tiga puluh menit yang lalu, Kilang Minyak Raksasa 'Ultra Oceanic-X' milik negara di Laut Selatan disusupi dan dikuasai sepenuhnya oleh kelompok teroris 'Phoenix Network'." 
+    },
+
+    // ---- MASUK KE HALAMAN 11 (Di Dalam Pesawat/Kapal) ----
+    { 
+      id: 10, type: "dialogue", bg: "/assets/bg-pesawat.jpg", char: "/assets/mikael-kaget.png", pos: "left-[-10%] md:left-0", bubblePos: "top-[10%] md:top-[15%] left-[10%] md:left-[32%]", tailPosition: "left", speaker: "MIKAEL", 
+      text: "Kilang 'Ultra Oceanic-X'? Bukankah itu penopang 60% pasokan energi negara kita, Jenderal?" 
+    },
+    { 
+      id: 11, type: "dialogue", bg: "/assets/bg-pesawat.jpg", char: "/assets/jenderal.png", pos: "right-[-10%] md:right-0", bubblePos: "top-[10%] md:top-[15%] right-[10%] md:right-[32%]", tailPosition: "right", speaker: "TUAN JENDERAL", 
+      text: "Tepat. Mereka memblokir seluruh jalur. Mereka mengunci seluruh sistem menggunakan kode khusus. Dari pengamatan mata-mata kita, kode enkripsi tersebut menggunakan Fungsi dan Persamaan Trigonometri." 
+    },
+    { 
+      id: 12, type: "dialogue", bg: "/assets/bg-pesawat.jpg", char: "/assets/jenderal.png", pos: "right-[-10%] md:right-0", bubblePos: "top-[10%] md:top-[15%] right-[10%] md:right-[32%]", tailPosition: "right", speaker: "TUAN JENDERAL", 
+      text: "Tugas kalian berdua adalah menyusup ke kilang tersebut dan ambil alih sistemnya diam-diam. Hati-hati! Jika penyusupan ketahuan dan kilang meledak, hanya dalam hitungan minggu negara kita lumpuh." 
+    },
+    { 
+      id: 13, type: "dialogue", bg: "/assets/bg-pesawat.jpg", char: "/assets/mikael-siaga.png", pos: "left-[-10%] md:left-0", bubblePos: "top-[10%] md:top-[15%] left-[10%] md:left-[32%]", tailPosition: "left", speaker: "MIKAEL", 
+      text: "Siap laksanakan, Jenderal! Kami akan berusaha sebaik mungkin." 
+    },
+    { 
+      id: 14, type: "dialogue", bg: "/assets/bg-pesawat.jpg", char: "/assets/kaela-serius.png", pos: "right-[-10%] md:right-0", bubblePos: "top-[10%] md:top-[15%] right-[10%] md:right-[32%]", tailPosition: "right", speaker: "KAELA", 
+      text: "Ayo berangkat, Mikael! Kita lewat jalur rahasia menuju dermaga. Kita harus bergerak lewat laut untuk menghindari kecurigaan mereka." 
+    },
+
+    // ---- MASUK KE HALAMAN 12 (Peta Laut Briefing) ----
+    { 
+      id: 15, type: "dialogue", bg: "/assets/bg-peta-laut.jpg", char: "/assets/jenderal.png", pos: "left-[-10%] md:left-0", bubblePos: "top-[10%] md:top-[15%] left-[10%] md:left-[32%]", tailPosition: "left", speaker: "TUAN JENDERAL", 
+      text: "Misi utama kalian adalah mengambil alih kilang. Tapi hati-hati! Kalian akan menggunakan radar sudut istimewa untuk berjaga-jaga jika ada jebakan di tengah laut." 
+    },
+    { 
+      id: 16, type: "dialogue", bg: "/assets/bg-peta-laut.jpg", char: "/assets/jenderal.png", pos: "left-[-10%] md:left-0", bubblePos: "top-[10%] md:top-[15%] left-[10%] md:left-[32%]", tailPosition: "left", speaker: "TUAN JENDERAL", 
+      text: "Lalu, ketika masuk ke dalam kilang, kalian harus memecahkan kode masuk menggunakan identitas trigonometri. Kita belum tahu pasti, tapi jebakan itu pasti tentang fungsi trigonometri." 
+    },
+    { 
+      id: 17, type: "dialogue", bg: "/assets/bg-peta-laut.jpg", char: "/assets/jenderal.png", pos: "left-[-10%] md:left-0", bubblePos: "top-[10%] md:top-[15%] left-[10%] md:left-[32%]", tailPosition: "left", speaker: "TUAN JENDERAL", 
+      text: "Hologram peta yang sudah kujelaskan tadi sudah kukirim ke kalian. Segeralah kembali setelah menyelesaikan misi!" 
+    },
+    { 
+      id: 18, type: "dialogue", bg: "/assets/bg-peta-laut.jpg", char: "/assets/kaela-serius.png", pos: "right-[-10%] md:right-0", bubblePos: "top-[10%] md:top-[15%] right-[10%] md:right-[32%]", tailPosition: "right", speaker: "KAELA", 
+      text: "Siap, Jenderal. Terimakasih atas arahannya, kami tidak akan mengecewakanmu!" 
+    },
+    { 
+      id: 19, type: "dialogue", bg: "/assets/bg-peta-laut.jpg", char: "/assets/mikael-siaga.png", pos: "left-[-10%] md:left-0", bubblePos: "top-[10%] md:top-[15%] left-[10%] md:left-[32%]", tailPosition: "left", speaker: "MIKAEL", 
+      text: "Ayo kita siapkan kapal kita, El!" 
+    }
   ];
 
   const currentSlide = comicSlides[currentDialogIndex] || comicSlides[0];
@@ -209,7 +198,7 @@ export const IntroSequence: React.FC = () => {
           </>
         )}
 
-        {/* RENDER BACKGROUND KELAS & MODE PRIVAT & PANEL JENDERAL */}
+        {/* RENDER BACKGROUND RUANGAN */}
         {currentSlide.type === "dialogue" && (
           <div className="absolute inset-0 w-full h-full z-0 pointer-events-none">
             <img 
@@ -243,7 +232,6 @@ export const IntroSequence: React.FC = () => {
         {/* RENDER KARAKTER & GELEMBUNG KOMIK */}
         {currentSlide.type === "dialogue" && (
           <>
-            {/* Render gambar karakter HANYA JIKA 'char' tidak null */}
             {currentSlide.char && (
               <img 
                 src={currentSlide.char} 
