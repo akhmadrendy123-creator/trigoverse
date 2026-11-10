@@ -10,16 +10,14 @@ export const IntroSequence: React.FC = () => {
   
   const typewriterTimeoutRef = useRef<any>(null);
 
-  // PEMETAAN SLIDE KOMIK (PRESISI SESUAI URUTAN PDF)
+  // ARRAY ALUR CERITA
   const comicSlides = [
-    // Slide 1: Pembuka Sekolah (Video Animasi + Teks Kode)
     { 
       id: 1, 
       type: "intro-video", 
       src: "/assets/bg-sekolah.mp4", 
       text: "Suatu pagi di SMA X Oceanic..." 
     },
-    // Slide 2: Obrolan Mikael di Kelas
     { 
       id: 2, 
       type: "dialogue", 
@@ -31,7 +29,6 @@ export const IntroSequence: React.FC = () => {
       speaker: "MIKAEL", 
       text: "Duh, El... soal trigonometri tadi benar-benar bikin otak mau pecah. Mending disuruh push rank game lima jam nonstop daripada ngerjain soal sudut-sudut ini." 
     },
-    // Slide 3: Tanggapan Kaela di Kelas
     { 
       id: 3, 
       type: "dialogue", 
@@ -43,7 +40,6 @@ export const IntroSequence: React.FC = () => {
       speaker: "KAELA", 
       text: "Santai kali, Kel. Materi itu penting buat hidup kita. Apalagi Oecanic adalah negara Kepulauan, pasti kita harus paham materi ini. Ayo semangat, Kel. Kita harus lulus tepat waktu biar bisa lanjut ke Akademi Oceanic." 
     },
-    // Slide 4: Mikael Kaget
     { 
       id: 4, 
       type: "dialogue", 
@@ -55,18 +51,21 @@ export const IntroSequence: React.FC = () => {
       speaker: "MIKAEL", 
       text: "El! Gawat ada bahaya!" 
     },
-    // Slide 5: Peringatan Merah (Warning Level Omega dengan Efek Getar)
+    
+    // Panel Alert dengan efek getar
     { 
       id: 5, 
       type: "full-image", 
       src: "/assets/panel-alert.jpg",
       isAlert: true 
     },
-    // Slide 6: Kaela Mode Privat (Di Kelas)
+    
+    // Mode Privat Di Kelas (Latar kelas digelapkan)
     { 
       id: 6, 
       type: "dialogue", 
       bg: "/assets/bg-kelas.jpg", 
+      isDark: true, 
       char: "/assets/kaela-serius.png", 
       pos: "right-[-10%] md:right-0", 
       bubblePos: "top-[10%] md:top-[15%] right-[10%] md:right-[32%]", 
@@ -74,11 +73,11 @@ export const IntroSequence: React.FC = () => {
       speaker: "KAELA", 
       text: "Panggilan enkripsi dari Markas Pusat. Ubah frekuensi audio ke Mode Privat, Mikael." 
     },
-    // Slide 7: Mikael Mode Siaga (Di Kelas)
     { 
       id: 7, 
       type: "dialogue", 
       bg: "/assets/bg-kelas.jpg", 
+      isDark: true,
       char: "/assets/mikael-siaga.png", 
       pos: "left-[-10%] md:left-0", 
       bubblePos: "top-[10%] md:top-[15%] left-[10%] md:left-[32%]", 
@@ -86,24 +85,22 @@ export const IntroSequence: React.FC = () => {
       speaker: "MIKAEL", 
       text: "Terhubung. Agen Mikael dan Agen Kaila siap menerima instruksi." 
     },
-    // Slide 8: Panel Transmisi Panggilan Tuan Jenderal (Layar Penuh Utuh)
+    
+    // Panggilan Jenderal (Hanya render background yang sudah berisi Jenderal, dengan Gelembung Dialog Kode)
     { 
       id: 8, 
-      type: "full-image", 
-      src: "/assets/panel-panggilan-jenderal.jpg" 
+      type: "dialogue", 
+      bg: "/assets/bg-jenderal.jpg", // Latar belakang yang sudah termasuk Tuan Jenderal
+      char: null, // Dikosongkan agar tidak merender karakter bertumpuk
+      pos: "", 
+      bubblePos: "top-[15%] md:top-[20%] right-[30%] md:right-[35%]", // Posisi gelembung ditaruh di sisi kiri atas Tuan Jenderal
+      tailPosition: "right", // Ekor menunjuk ke Tuan Jenderal di sebelah kanan
+      speaker: "TUAN JENDERAL", 
+      text: "Mikael, Kaila. Waktu bersantai kalian selesai. Kita punya situasi Darurat !!" 
     },
-    // Slide 9: Panel Hologram Kilang Delta-9
-    { 
-      id: 9, 
-      type: "full-image", 
-      src: "/assets/panel-hologram.jpg" 
-    },
-    // Slide 10: Panel Briefing Pesawat
-    { 
-      id: 10, 
-      type: "full-image", 
-      src: "/assets/panel-pesawat.jpg" 
-    }
+    
+    { id: 9, type: "full-image", src: "/assets/panel-hologram.jpg" },
+    { id: 10, type: "full-image", src: "/assets/panel-pesawat.jpg" }
   ];
 
   const currentSlide = comicSlides[currentDialogIndex] || comicSlides[0];
@@ -157,7 +154,6 @@ export const IntroSequence: React.FC = () => {
 
   return (
     <>
-      {/* ANIMASI GETAR UNTUK SLIDE PERINGATAN */}
       <style>
         {`
           @keyframes customShake {
@@ -183,7 +179,6 @@ export const IntroSequence: React.FC = () => {
         onClick={handleScreenClick}
         className="w-screen h-screen relative overflow-hidden select-none cursor-pointer flex items-center justify-center bg-black"
       >
-        {/* TOMBOL SKIP INTRO */}
         <div className="absolute top-4 right-4 md:top-6 md:right-6 z-50 pointer-events-auto">
           <button
             onClick={(e) => { e.stopPropagation(); navigate('/confirmation'); }}
@@ -212,16 +207,21 @@ export const IntroSequence: React.FC = () => {
           </>
         )}
 
-        {/* RENDER BACKGROUND RUANGAN */}
+        {/* RENDER BACKGROUND KELAS & MODE PRIVAT & PANEL JENDERAL */}
         {currentSlide.type === "dialogue" && (
-          <img 
-            src={currentSlide.bg} 
-            alt="Latar Ruangan"
-            className="absolute inset-0 w-full h-full object-cover opacity-80 pointer-events-none"
-          />
+          <div className="absolute inset-0 w-full h-full z-0 pointer-events-none">
+            <img 
+              src={currentSlide.bg} 
+              alt="Latar Ruangan"
+              className={`absolute inset-0 w-full h-full object-cover ${currentSlide.isDark ? 'opacity-80' : ''}`}
+            />
+            {currentSlide.isDark && (
+              <div className="absolute inset-0 bg-black/75 mix-blend-multiply" />
+            )}
+          </div>
         )}
 
-        {/* RENDER PANEL UTUH */}
+        {/* RENDER PANEL UTUH & EFEK BAHAYA MERAH */}
         {currentSlide.type === "full-image" && (
           <div className={`absolute inset-0 w-full h-full z-10 pointer-events-none ${currentSlide.isAlert ? 'animate-custom-shake' : ''}`}>
             <img 
@@ -229,7 +229,6 @@ export const IntroSequence: React.FC = () => {
               alt="Panel Komik" 
               className="absolute inset-0 w-full h-full object-cover" 
             />
-            
             {currentSlide.isAlert && (
               <div className="absolute inset-0 z-20 pointer-events-none">
                 <div className="absolute inset-0 bg-red-900/30" />
@@ -242,13 +241,17 @@ export const IntroSequence: React.FC = () => {
         {/* RENDER KARAKTER & GELEMBUNG KOMIK */}
         {currentSlide.type === "dialogue" && (
           <>
-            <img 
-              src={currentSlide.char} 
-              alt={currentSlide.speaker} 
-              className={`absolute h-[90vh] md:h-[130vh] max-w-none object-contain object-bottom translate-y-[20%] md:translate-y-[35%] ${currentSlide.pos} drop-shadow-[0_0_25px_rgba(0,0,0,0.85)] z-20 animate-[fadeIn_0.3s_ease-out] pointer-events-none`}
-              onError={(e) => { (e.target as HTMLElement).style.display = 'none'; }}
-            />
+            {/* Render gambar karakter HANYA JIKA 'char' tidak null */}
+            {currentSlide.char && (
+              <img 
+                src={currentSlide.char} 
+                alt={currentSlide.speaker} 
+                className={`absolute h-[90vh] md:h-[130vh] max-w-none object-contain object-bottom translate-y-[20%] md:translate-y-[35%] ${currentSlide.pos} drop-shadow-[0_0_25px_rgba(0,0,0,0.85)] z-20 animate-[fadeIn_0.3s_ease-out] pointer-events-none`}
+                onError={(e) => { (e.target as HTMLElement).style.display = 'none'; }}
+              />
+            )}
             
+            {/* Gelembung Dialog tetap dirender seperti biasa */}
             <div className={`absolute w-[80%] md:max-w-xl bg-white text-slate-900 p-6 md:p-8 rounded-[2rem] shadow-[0_15px_40px_rgba(0,0,0,0.5)] border-[3px] border-slate-200 z-30 ${currentSlide.bubblePos}`}>
               <div className="font-black text-lg md:text-xl text-blue-800 border-b-2 border-slate-200 pb-2 mb-3 tracking-widest uppercase">
                 {currentSlide.speaker}
