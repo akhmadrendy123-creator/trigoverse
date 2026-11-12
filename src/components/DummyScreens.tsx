@@ -1,23 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, Link } from 'react-router-dom';
 import { 
-  ShieldAlert, 
-  MapPin, 
-  Award, 
-  ArrowLeft, 
-  Play, 
-  Cpu, 
-  CheckCircle2, 
-  ChevronRight,
-  Terminal,
-  Radio,
-  Sparkles,
-  Target,
-  Activity,
-  Lock,
-  User,
-  TrendingUp,
-  Factory
+  ShieldAlert, MapPin, Award, ArrowLeft, Play, Cpu, CheckCircle2, 
+  ChevronRight, Terminal, Radio, Sparkles, Target, Activity, 
+  Lock, User, TrendingUp, Factory, ScanFace, LineChart // <- Tambahan ikon baru
 } from 'lucide-react';
 import { calculateTrigRadar } from '../utils/trigoverse';
 
@@ -102,11 +88,10 @@ export const ConfirmationScreen: React.FC = () => {
 
 /**
  * 2. LevelMap (/map)
- * Redesign: Horizontal Tactical Map (Membaca Progres)
+ * Redesign: ULTRA SCI-FI TACTICAL HUD (Hologram Interaktif)
  */
 export const LevelMap: React.FC = () => {
   const navigate = useNavigate();
-  // Membaca level progres (default 1 jika belum main)
   const [progress, setProgress] = useState<number>(1);
 
   useEffect(() => {
@@ -119,95 +104,169 @@ export const LevelMap: React.FC = () => {
     setProgress(1);
   };
 
-  // Data Lokasi Sesuai Referensi Gambar PDF
+  // Data Lokasi Diperbarui dengan Ikon yang Lebih Mirip Referensi
   const nodes = [
-    { id: 1, route: '/story/1', title: 'Radar sudut istimewa', icon: Target, isRed: false },
-    { id: 2, route: '/story/2', title: 'kode identitas', icon: User, isRed: false },
-    { id: 3, route: '/story/3', title: 'jebakan fungsi trigonometri', icon: TrendingUp, isRed: false },
-    { id: 4, route: '/boss', title: 'ambil alih kilang!', icon: Factory, isRed: true }, // Menggunakan warna merah
+    { id: 1, route: '/story/1', title: 'RADAR SUDUT ISTIMEWA', icon: Target, isRed: false, code: 'RDR-01' },
+    { id: 2, route: '/story/2', title: 'KODE IDENTITAS', icon: ScanFace, isRed: false, code: 'ID-AUTH' },
+    { id: 3, route: '/story/3', title: 'JEBAKAN TRIGONOMETRI', icon: LineChart, isRed: false, code: 'TRG-FN' },
+    { id: 4, route: '/boss', title: 'AMBIL ALIH KILANG!', icon: Factory, isRed: true, code: 'BOSS-X' },
   ];
 
   const handleNodeClick = (nodeId: number, route: string) => {
-    if (nodeId <= progress) {
-      navigate(route);
-    }
+    if (nodeId <= progress) navigate(route);
   };
 
   return (
-    <div className="w-screen h-screen bg-slate-950 relative overflow-hidden select-none flex flex-col">
+    <div className="w-screen h-screen bg-slate-950 relative overflow-hidden select-none flex flex-col font-sans text-cyan-500">
       
-      {/* Background Grid CSS Murni */}
-      <div className="absolute inset-0 z-0">
-        <div className="absolute inset-0 bg-[linear-gradient(rgba(6,182,212,0.15)_1px,transparent_1px),linear-gradient(90deg,rgba(6,182,212,0.15)_1px,transparent_1px)] bg-[size:40px_40px] pointer-events-none"></div>
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full border border-cyan-500/10 bg-[radial-gradient(circle,rgba(6,182,212,0.05)_0%,transparent_70%)] pointer-events-none"></div>
-        <div className="absolute top-1/2 left-0 right-0 h-[1px] bg-cyan-500/20 pointer-events-none"></div>
+      {/* EFEK LATAR BELAKANG: SCANNING & GRID */}
+      <div className="absolute inset-0 z-0 pointer-events-none">
+        {/* Grid Hexagonal / Kotak Halus */}
+        <div className="absolute inset-0 bg-[linear-gradient(rgba(6,182,212,0.08)_1px,transparent_1px),linear-gradient(90deg,rgba(6,182,212,0.08)_1px,transparent_1px)] bg-[size:30px_30px] opacity-70"></div>
+        {/* Pendaran Cahaya Tengah */}
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[80vw] h-[80vh] rounded-[100%] bg-[radial-gradient(ellipse,rgba(6,182,212,0.07)_0%,transparent_60%)]"></div>
+        {/* Garis Horizontal Scan */}
+        <div className="absolute top-0 left-0 w-full h-[2px] bg-cyan-500/20 animate-[slideDown_4s_linear_infinite] shadow-[0_0_20px_#06b6d4]"></div>
       </div>
 
-      <div className="absolute top-4 left-4 md:top-6 md:left-6 flex gap-4 z-20">
-        <button 
-          onClick={() => navigate('/confirmation')}
-          className="px-3 py-2 md:px-4 md:py-2.5 bg-slate-900/80 border border-cyan-500/50 text-cyan-400 text-xs md:text-sm font-bold font-orbitron tracking-widest uppercase rounded-lg hover:bg-cyan-500 hover:text-slate-900 transition-colors shadow-[0_0_15px_rgba(6,182,212,0.4)] flex items-center gap-2"
-        >
-          <ArrowLeft className="w-4 h-4" /> KEMBALI
-        </button>
+      {/* HEADER HUD KOSMETIK (Atas) */}
+      <div className="absolute top-4 left-4 right-4 md:top-8 md:left-8 md:right-8 flex justify-between items-start z-20 pointer-events-none">
+        <div className="flex flex-col gap-2">
+          <button 
+            onClick={() => navigate('/confirmation')}
+            className="pointer-events-auto px-4 py-2 bg-cyan-950/40 border-l-4 border-cyan-500 text-cyan-300 hover:text-white text-xs font-bold font-orbitron tracking-widest flex items-center gap-2 backdrop-blur-md transition-all hover:bg-cyan-500/20 hover:pl-6 cursor-pointer"
+          >
+            <ArrowLeft className="w-4 h-4" /> KEMBALI KE BRIEFING
+          </button>
+          <div className="pointer-events-auto mt-2">
+            <button onClick={resetProgress} className="px-2 py-1 bg-red-950/50 border border-red-900/50 text-red-500/50 hover:text-red-400 hover:border-red-500 text-[9px] font-mono rounded cursor-pointer transition-all">
+              [DEV: RESET PROGRESS]
+            </button>
+          </div>
+        </div>
 
-        {/* Tombol Rahasia Reset Progress (Untuk Testing) */}
-        <button onClick={resetProgress} className="px-3 py-2 bg-red-900/50 border border-red-500/50 text-red-300 text-[10px] font-mono rounded hover:bg-red-500 hover:text-white transition">
-          RESET PROGRESS
-        </button>
+        {/* Kosmetik Data Kanan Atas */}
+        <div className="text-right hidden sm:flex flex-col items-end gap-1">
+          <div className="flex gap-4 font-mono text-[9px] text-cyan-600 tracking-widest">
+            <span>DATA FITTS</span>
+            <span>MHL MAP 23.918 TM</span>
+            <span>01.08 SYNC</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <div className="h-[1px] w-20 bg-cyan-500/30"></div>
+            <span className="font-orbitron font-bold text-cyan-400 text-sm tracking-widest">OCEANIC TACTICAL</span>
+          </div>
+        </div>
       </div>
 
-      <div className="flex-1 relative z-10 flex flex-col items-center justify-center w-full max-w-6xl mx-auto px-4">
+      {/* KONTAINER UTAMA PETA */}
+      <div className="flex-1 relative z-10 flex flex-col items-center justify-center w-full px-4 md:px-12 mt-10">
         
-        {/* Kontainer Horizontal (Sesuai Referensi Gambar) */}
-        <div className="w-full flex flex-row items-center justify-between gap-2 md:gap-8 relative">
+        {/* Panel Kaca Utama */}
+        <div className="relative w-full max-w-6xl p-8 md:p-16 bg-slate-900/40 backdrop-blur-lg border border-cyan-500/20 rounded-2xl shadow-[0_0_40px_rgba(6,182,212,0.1)]">
           
+          {/* Ornamen Sudut (Bracket HUD) */}
+          <div className="absolute top-0 left-0 w-8 h-8 md:w-12 md:h-12 border-t-2 border-l-2 border-cyan-400 rounded-tl-xl"></div>
+          <div className="absolute top-0 right-0 w-8 h-8 md:w-12 md:h-12 border-t-2 border-r-2 border-cyan-400 rounded-tr-xl"></div>
+          <div className="absolute bottom-0 left-0 w-8 h-8 md:w-12 md:h-12 border-b-2 border-l-2 border-cyan-400 rounded-bl-xl"></div>
+          <div className="absolute bottom-0 right-0 w-8 h-8 md:w-12 md:h-12 border-b-2 border-r-2 border-cyan-400 rounded-br-xl"></div>
+
           {/* Garis Penyambung Tengah */}
-          <div className="absolute top-1/2 left-0 right-0 h-1 bg-slate-800 -translate-y-1/2 z-0 hidden md:block">
+          <div className="absolute top-1/2 left-[10%] right-[10%] h-0.5 md:h-1 bg-slate-800 -translate-y-1/2 z-0 hidden sm:block">
             <div 
-              className="h-full bg-cyan-400 transition-all duration-1000 shadow-[0_0_10px_#22d3ee]" 
+              className="h-full bg-gradient-to-r from-cyan-600 to-cyan-300 shadow-[0_0_15px_#22d3ee] transition-all duration-1000 ease-out relative" 
               style={{ width: `${((progress - 1) / 3) * 100}%` }}
-            ></div>
+            >
+              {/* Titik cahaya di ujung garis progress */}
+              <div className="absolute right-0 top-1/2 -translate-y-1/2 w-2 h-2 md:w-3 md:h-3 bg-white rounded-full shadow-[0_0_10px_white]"></div>
+            </div>
           </div>
 
-          {nodes.map((node) => {
-            const isUnlocked = node.id <= progress;
-            const isCurrent = node.id === progress;
-            const NodeIcon = isUnlocked ? node.icon : Lock;
+          {/* Barisan Node Peta */}
+          <div className="w-full flex flex-col sm:flex-row items-center justify-between gap-8 sm:gap-2 relative z-10">
+            {nodes.map((node) => {
+              const isUnlocked = node.id <= progress;
+              const isCurrent = node.id === progress;
+              const NodeIcon = isUnlocked ? node.icon : Lock;
+              
+              // Pewarnaan Dinamis
+              const baseColor = !isUnlocked 
+                ? 'border-slate-700 text-slate-600 bg-slate-900/50' 
+                : (node.isRed 
+                    ? 'border-red-500 text-red-500 bg-red-950/40 shadow-[0_0_30px_rgba(239,68,68,0.4)]' 
+                    : 'border-cyan-400 text-cyan-300 bg-cyan-950/40 shadow-[0_0_30px_rgba(6,182,212,0.3)]');
 
-            return (
-              <div key={node.id} className="relative z-10 flex flex-col items-center flex-1">
-                <button
-                  onClick={() => handleNodeClick(node.id, node.route)}
-                  disabled={!isUnlocked}
-                  className={`relative group flex flex-col items-center gap-4 md:gap-6 ${!isUnlocked ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'}`}
-                >
-                  {/* Lingkaran Ikon (Desain UI Peta) */}
-                  <div className={`
-                    w-16 h-16 md:w-28 md:h-28 rounded-full border-4 flex items-center justify-center transition-all duration-300
-                    ${isUnlocked && !node.isRed ? 'bg-slate-900 border-cyan-400 text-cyan-400 shadow-[0_0_20px_rgba(6,182,212,0.6)] group-hover:bg-cyan-900/50 group-hover:scale-110' : ''}
-                    ${isUnlocked && node.isRed ? 'bg-slate-900 border-red-500 text-red-500 shadow-[0_0_25px_rgba(239,68,68,0.7)] group-hover:bg-red-900/50 group-hover:scale-110' : ''}
-                    ${!isUnlocked ? 'bg-slate-800 border-slate-600 text-slate-500' : ''}
-                  `}>
-                    <NodeIcon className={`w-8 h-8 md:w-12 md:h-12 ${isCurrent ? 'animate-pulse' : ''}`} />
+              return (
+                <div key={node.id} className="relative flex flex-col items-center flex-1">
+                  
+                  {/* Label Kosmetik Atas (Kode) */}
+                  <div className={`font-mono text-[9px] md:text-[10px] mb-2 md:mb-4 tracking-widest ${isUnlocked ? (node.isRed ? 'text-red-400/70' : 'text-cyan-400/70') : 'text-slate-600'}`}>
+                    [{node.code}]
                   </div>
 
-                  {/* Teks Label (Di Bawah Ikon) */}
-                  <div className={`font-sans font-bold text-center text-[10px] md:text-sm max-w-[100px] md:max-w-[150px] leading-tight ${isUnlocked && node.isRed ? 'text-red-400' : (isUnlocked ? 'text-cyan-300' : 'text-slate-500')}`}>
+                  <button
+                    onClick={() => handleNodeClick(node.id, node.route)}
+                    disabled={!isUnlocked}
+                    className={`relative group flex flex-col items-center justify-center outline-none ${!isUnlocked ? 'cursor-not-allowed' : 'cursor-pointer'}`}
+                  >
+                    {/* Cincin Berputar (Animasi) HANYA untuk level yang sudah terbuka */}
+                    {isUnlocked && (
+                      <div className={`absolute -inset-2 md:-inset-4 rounded-full border border-dashed opacity-50 animate-[spin_8s_linear_infinite] ${node.isRed ? 'border-red-400' : 'border-cyan-400'}`}></div>
+                    )}
+                    {/* Cincin Berputar Berlawanan (Khusus Current Level) */}
+                    {isCurrent && (
+                      <div className={`absolute -inset-4 md:-inset-6 rounded-full border border-dotted opacity-30 animate-[spin_12s_linear_infinite_reverse] ${node.isRed ? 'border-red-300' : 'border-cyan-300'}`}></div>
+                    )}
+
+                    {/* Ikon Utama */}
+                    <div className={`
+                      relative w-16 h-16 md:w-24 md:h-24 rounded-full border-2 flex items-center justify-center transition-all duration-300 backdrop-blur-sm z-10
+                      ${baseColor}
+                      ${isUnlocked && !node.isRed ? 'group-hover:bg-cyan-900/80 group-hover:scale-110 group-hover:border-cyan-300' : ''}
+                      ${isUnlocked && node.isRed ? 'group-hover:bg-red-900/80 group-hover:scale-110 group-hover:border-red-300' : ''}
+                    `}>
+                      <NodeIcon className={`w-7 h-7 md:w-10 md:h-10 ${isCurrent ? 'animate-pulse' : ''}`} strokeWidth={1.5} />
+                    </div>
+                  </button>
+
+                  {/* Judul Level Bawah */}
+                  <div className={`mt-4 md:mt-6 font-orbitron font-bold text-center text-[10px] md:text-sm max-w-[120px] md:max-w-[160px] tracking-wider leading-snug
+                    ${isUnlocked && node.isRed ? 'text-red-400' : (isUnlocked ? 'text-cyan-300' : 'text-slate-600')}
+                  `}>
                     {node.title}
                   </div>
-                </button>
-              </div>
-            );
-          })}
+                </div>
+              );
+            })}
+          </div>
         </div>
       </div>
       
-      <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-20 text-center bg-slate-950/60 p-3 rounded-xl border border-cyan-500/20 backdrop-blur-sm">
-        <span className="font-mono text-xs text-cyan-400 animate-pulse">
-          STATUS SEKTOR: {progress === 4 ? 'KILANG TERBUKA, HADAPI KASTOLAN!' : 'SELESAIKAN MISI SEBELUMNYA UNTUK MEMBUKA JALUR'}
-        </span>
+      {/* STATUS BAR BAWAH */}
+      <div className="absolute bottom-0 left-0 w-full p-4 md:p-6 flex justify-between items-end z-20 pointer-events-none">
+        <div className="flex flex-col gap-1 w-1/3">
+           <div className="h-1 w-full bg-slate-800 rounded overflow-hidden">
+             <div className="h-full bg-cyan-500 transition-all duration-1000" style={{ width: `${(progress / 4) * 100}%` }}></div>
+           </div>
+           <span className="font-mono text-[9px] text-cyan-600 tracking-widest">SYSTEM DECRYPTION PROGRESS</span>
+        </div>
+
+        <div className={`font-mono text-[10px] md:text-xs px-4 py-2 border rounded backdrop-blur-md animate-pulse
+          ${progress === 4 ? 'bg-red-950/60 border-red-500/50 text-red-400' : 'bg-cyan-950/60 border-cyan-500/50 text-cyan-400'}
+        `}>
+          {progress === 4 ? 'WARNING: KASTOLAN MAINFRAME DETECTED!' : 'STATUS: MENUNGGU PENYELESAIAN SEKTOR...'}
+        </div>
       </div>
+
+      <style>
+        {`
+          @keyframes slideDown {
+            0% { transform: translateY(-100%); opacity: 0; }
+            50% { opacity: 1; }
+            100% { transform: translateY(100vh); opacity: 0; }
+          }
+        `}
+      </style>
     </div>
   );
 };
