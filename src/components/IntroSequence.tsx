@@ -44,7 +44,11 @@ export const IntroSequence: React.FC = () => {
     },
     { 
       id: 9, type: "dialogue", bg: "/assets/bg-hologram.jpg", char: "/assets/jenderal.png", pos: "left-[-10%] md:left-0", bubblePos: "top-[10%] md:top-[15%] left-[10%] md:left-[32%]", tailPosition: "left", speaker: "TUAN JENDERAL", 
-      text: "Tiga puluh menit yang lalu, Kilang Minyak Raksasa 'Ultra Oceanic-X' milik negara di Laut Selatan disusupi dan dikuasai sepenuhnya oleh kelompok teroris 'Phoenix Network'." 
+      text: "Selamat datang di Markas V-Nic..." 
+    },
+     { 
+      id: 11, type: "dialogue", avatarMode: true, bg: "/assets/bg-pesawat.jpg", char: "/assets/jenderal.png", tailPosition: "right", speaker: "TUAN JENDERAL", 
+      text: "Tiga puluh menit yang lalu, Kilang Minyak Raksasa ‘Ultra Oceanic-X' milik negara di Laut Selatan disusupi dan dikuasai sepenuhnya oleh kelompok teroris ‘Phoenix Network'." 
     },
     { 
       id: 10, type: "dialogue", avatarMode: true, bg: "/assets/bg-pesawat.jpg", char: "/assets/mikael-terbang.png", tailPosition: "left", speaker: "MIKAEL", 
