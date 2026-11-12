@@ -412,3 +412,35 @@ export const EndQuotes: React.FC = () => {
           <button onClick={() => { localStorage.setItem('trigoverse_progress', '1'); navigate('/'); }} className="px-6 py-3 bg-gradient-to-r from-cyan-600 to-blue-600 text-white font-orbitron text-xs font-bold rounded-xl shadow-lg transition-all cursor-pointer">
             MAIN LAGI DARI AWAL
           </button>
+        </div>
+      </main>
+    </div>
+  );
+};
+
+/**
+ * 6. MainMenu (/menu)
+ */
+export const MainMenu: React.FC = () => {
+  const navigate = useNavigate();
+  return (
+    <div className="w-screen h-screen relative overflow-hidden bg-[radial-gradient(ellipse_at_center,_#0b132b_0%,_#020617_100%)] text-white flex flex-col justify-between p-6">
+      <header className="relative z-10 flex items-center justify-between border-b border-slate-800 pb-3">
+        <div className="flex items-center gap-3">
+          <button onClick={() => navigate('/')} className="p-1.5 rounded-lg border border-slate-700 hover:border-cyan-400 text-slate-300 transition-colors mr-2">
+            <ArrowLeft className="w-4 h-4" />
+          </button>
+          <span className="font-orbitron font-bold text-white text-base tracking-wider">TRIGOVERSE HUB</span>
+        </div>
+      </header>
+      <main className="relative z-10 max-w-md mx-auto w-full my-auto space-y-3">
+        <div className="text-center mb-6"><h1 className="font-orbitron font-black text-3xl sm:text-4xl text-white neon-glow-cyan uppercase mb-1">MENU UTAMA</h1></div>
+        {['/', '/intro', '/confirmation', '/map', '/boss'].map((path, idx) => (
+          <button key={path} onClick={() => navigate(path)} className="w-full p-4 rounded-xl bg-slate-900/90 border border-cyan-500/40 text-left font-orbitron text-sm font-bold flex items-center justify-between hover:bg-cyan-950/80 transition-all cursor-pointer group">
+            <span>Buka Rute: {path}</span><ChevronRight className="w-4 h-4" />
+          </button>
+        ))}
+      </main>
+    </div>
+  );
+};
