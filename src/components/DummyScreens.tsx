@@ -452,27 +452,67 @@ export const BossStage: React.FC = () => {
  */
 export const EndQuotes: React.FC = () => {
   const navigate = useNavigate();
+
+  const handlePlayAgain = () => {
+    // Reset progress kembali ke 1 saat mengulang permainan
+    localStorage.setItem('trigoverse_progress', '1');
+    navigate('/');
+  };
+
   return (
-    <div className="w-screen h-screen relative overflow-hidden bg-[radial-gradient(ellipse_at_center,_#1e1b4b_0%,_#090d16_60%,_#020617_100%)] text-white flex flex-col justify-between p-6">
+    <div className="w-screen h-screen relative overflow-hidden bg-[radial-gradient(ellipse_at_center,_#1e1b4b_0%,_#090d16_60%,_#020617_100%)] text-white flex flex-col justify-between p-6 select-none">
+      {/* Background Grid */}
+      <div className="absolute inset-0 bg-[radial-gradient(#38bdf8_1px,transparent_1px)] [background-size:32px_32px] opacity-20 pointer-events-none" />
+
       <header className="relative z-10 flex items-center justify-between border-b border-indigo-900/60 pb-3">
         <div className="flex items-center gap-2 text-cyan-400 font-orbitron text-sm">
-          <Sparkles className="w-4 h-4" /><span>MISI SELESAI</span>
+          <Sparkles className="w-4 h-4" />
+          <span>DEBRIEFING AKHIR // MISI SELESAI</span>
         </div>
-        <button onClick={() => navigate('/menu')} className="px-3.5 py-1.5 rounded-lg border border-slate-700 hover:border-cyan-400 text-xs font-mono transition-colors flex items-center gap-2">
+        <button
+          onClick={() => navigate('/menu')}
+          className="px-3.5 py-1.5 rounded-lg border border-slate-700 hover:border-cyan-400 text-xs font-mono text-slate-300 transition-colors cursor-pointer flex items-center gap-2"
+        >
           <ArrowLeft className="w-4 h-4" /> MENU UTAMA
         </button>
       </header>
+
       <main className="relative z-10 max-w-2xl mx-auto w-full text-center my-auto bg-slate-950/80 border border-indigo-500/40 rounded-3xl p-8 md:p-12 backdrop-blur-md shadow-[0_0_50px_rgba(99,102,241,0.25)]">
-        <blockquote className="font-orbitron text-xl sm:text-2xl font-bold text-slate-100 leading-snug mb-6 neon-glow-cyan">
-          &ldquo;Matematika bukanlah tentang angka; matematika adalah tentang pemahaman.&rdquo;
+        <div className="w-14 h-14 rounded-full bg-cyan-500/10 border border-cyan-400/50 flex items-center justify-center mx-auto mb-6 text-cyan-300">
+          <Award className="w-7 h-7" />
+        </div>
+
+        <blockquote className="font-orbitron text-xl sm:text-2xl md:text-3xl font-bold text-slate-100 leading-snug mb-6 drop-shadow-[0_0_15px_rgba(6,182,212,0.8)]">
+          &ldquo;Matematika bukanlah tentang angka, rumus, atau komputasi; matematika adalah tentang pemahaman.&rdquo;
         </blockquote>
-        <cite className="block font-rajdhani text-base md:text-lg text-cyan-300 font-semibold mb-6 not-italic">— William Paul Thurston</cite>
+
+        <cite className="block font-rajdhani text-base md:text-lg text-cyan-300 font-semibold mb-6 not-italic">
+          — William Paul Thurston (Peraih Fields Medal)
+        </cite>
+
+        <p className="font-rajdhani text-sm sm:text-base text-slate-400 max-w-lg mx-auto leading-relaxed mb-8">
+          Dengan menguasai trigonometri, kamu tidak hanya memecahkan soal ujian sekolah—kamu menguasai bahasa yang digunakan para insinyur, navigator maritim, dan penjelajah antariksa untuk mengubah dunia.
+        </p>
+
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-          <button onClick={() => { localStorage.setItem('trigoverse_progress', '1'); navigate('/'); }} className="px-6 py-3 bg-gradient-to-r from-cyan-600 to-blue-600 text-white font-orbitron text-xs font-bold rounded-xl shadow-lg transition-all cursor-pointer">
+          <button
+            onClick={handlePlayAgain}
+            className="w-full sm:w-auto px-6 py-3 bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-orbitron text-xs font-bold tracking-wider uppercase rounded-xl shadow-[0_0_20px_rgba(6,182,212,0.4)] transition-all cursor-pointer"
+          >
             MAIN LAGI DARI AWAL
+          </button>
+          <button
+            onClick={() => navigate('/menu')}
+            className="w-full sm:w-auto px-6 py-3 bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-orbitron text-xs font-bold tracking-wider uppercase rounded-xl transition-all cursor-pointer"
+          >
+            MENU UTAMA
           </button>
         </div>
       </main>
+
+      <footer className="relative z-10 text-center text-xs font-mono text-slate-500">
+        TRIGOVERSE 2026 // MEDIA PEMBELAJARAN MATEMATIKA BERBASIS CERITA VISUAL NOVEL
+      </footer>
     </div>
   );
 };
@@ -482,24 +522,89 @@ export const EndQuotes: React.FC = () => {
  */
 export const MainMenu: React.FC = () => {
   const navigate = useNavigate();
+
   return (
-    <div className="w-screen h-screen relative overflow-hidden bg-[radial-gradient(ellipse_at_center,_#0b132b_0%,_#020617_100%)] text-white flex flex-col justify-between p-6">
+    <div className="w-screen h-screen relative overflow-hidden bg-[radial-gradient(ellipse_at_center,_#0b132b_0%,_#020617_100%)] text-white flex flex-col justify-between p-6 select-none">
+      <div className="absolute inset-0 bg-[linear-gradient(to_right,#0ea5e915_1px,transparent_1px),linear-gradient(to_bottom,#0ea5e915_1px,transparent_1px)] bg-[size:4rem_4rem] pointer-events-none" />
+
       <header className="relative z-10 flex items-center justify-between border-b border-slate-800 pb-3">
-        <div className="flex items-center gap-3">
-          <button onClick={() => navigate('/')} className="p-1.5 rounded-lg border border-slate-700 hover:border-cyan-400 text-slate-300 transition-colors mr-2">
+        <div className="flex items-center gap-2">
+          <button onClick={() => navigate('/')} className="p-1.5 rounded-lg border border-slate-700 hover:border-cyan-400 text-slate-300 transition-colors cursor-pointer mr-2">
             <ArrowLeft className="w-4 h-4" />
           </button>
+          <span className="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-ping" />
           <span className="font-orbitron font-bold text-white text-base tracking-wider">TRIGOVERSE HUB</span>
         </div>
+        <span className="font-mono text-xs text-slate-400 hidden sm:block">AKADEMI OCEANIC // PUSAT KONTROL</span>
       </header>
+
       <main className="relative z-10 max-w-md mx-auto w-full my-auto space-y-3">
-        <div className="text-center mb-6"><h1 className="font-orbitron font-black text-3xl sm:text-4xl text-white neon-glow-cyan uppercase mb-1">MENU UTAMA</h1></div>
-        {['/', '/intro', '/confirmation', '/map', '/boss'].map((path, idx) => (
-          <button key={path} onClick={() => navigate(path)} className="w-full p-4 rounded-xl bg-slate-900/90 border border-cyan-500/40 text-left font-orbitron text-sm font-bold flex items-center justify-between hover:bg-cyan-950/80 transition-all cursor-pointer group">
-            <span>Buka Rute: {path}</span><ChevronRight className="w-4 h-4" />
-          </button>
-        ))}
+        <div className="text-center mb-6">
+          <h1 className="font-orbitron font-black text-3xl sm:text-4xl text-white drop-shadow-[0_0_15px_rgba(6,182,212,0.8)] uppercase mb-1">
+            MENU UTAMA
+          </h1>
+          <p className="font-rajdhani text-sm text-cyan-300">Pilih modul operasional Trigoverse</p>
+        </div>
+
+        <button
+          onClick={() => navigate('/')}
+          className="w-full p-4 rounded-xl bg-slate-900/90 hover:bg-cyan-950/80 border border-cyan-500/40 hover:border-cyan-400 text-left font-orbitron text-sm font-bold flex items-center justify-between shadow-lg transition-all cursor-pointer group"
+        >
+          <div className="flex items-center gap-3">
+            <Play className="w-5 h-5 text-cyan-400 group-hover:scale-110 transition-transform" />
+            <span>HALAMAN DEPAN (SPLASH)</span>
+          </div>
+          <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-cyan-400" />
+        </button>
+
+        <button
+          onClick={() => navigate('/intro')}
+          className="w-full p-4 rounded-xl bg-slate-900/90 hover:bg-cyan-950/80 border border-cyan-500/40 hover:border-cyan-400 text-left font-orbitron text-sm font-bold flex items-center justify-between shadow-lg transition-all cursor-pointer group"
+        >
+          <div className="flex items-center gap-3">
+            <Terminal className="w-5 h-5 text-cyan-400 group-hover:scale-110 transition-transform" />
+            <span>INTRO CERITA VISUAL NOVEL</span>
+          </div>
+          <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-cyan-400" />
+        </button>
+
+        <button
+          onClick={() => navigate('/confirmation')}
+          className="w-full p-4 rounded-xl bg-slate-900/90 hover:bg-cyan-950/80 border border-cyan-500/40 hover:border-cyan-400 text-left font-orbitron text-sm font-bold flex items-center justify-between shadow-lg transition-all cursor-pointer group"
+        >
+          <div className="flex items-center gap-3">
+            <ShieldAlert className="w-5 h-5 text-cyan-400 group-hover:scale-110 transition-transform" />
+            <span>KONFIRMASI MISI</span>
+          </div>
+          <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-cyan-400" />
+        </button>
+
+        <button
+          onClick={() => navigate('/map')}
+          className="w-full p-4 rounded-xl bg-slate-900/90 hover:bg-cyan-950/80 border border-cyan-500/40 hover:border-cyan-400 text-left font-orbitron text-sm font-bold flex items-center justify-between shadow-lg transition-all cursor-pointer group"
+        >
+          <div className="flex items-center gap-3">
+            <MapPin className="w-5 h-5 text-cyan-400 group-hover:scale-110 transition-transform" />
+            <span>PETA SEKTOR KILANG</span>
+          </div>
+          <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-cyan-400" />
+        </button>
+
+        <button
+          onClick={() => navigate('/boss')}
+          className="w-full p-4 rounded-xl bg-red-950/40 hover:bg-red-950/70 border border-red-500/40 hover:border-red-400 text-left font-orbitron text-sm font-bold flex items-center justify-between shadow-lg transition-all cursor-pointer group"
+        >
+          <div className="flex items-center gap-3">
+            <Cpu className="w-5 h-5 text-red-400 group-hover:scale-110 transition-transform" />
+            <span className="text-red-300">BOSS STAGE: KASTOLAN</span>
+          </div>
+          <ChevronRight className="w-4 h-4 text-red-400" />
+        </button>
       </main>
+
+      <footer className="relative z-10 text-center text-xs font-mono text-slate-500">
+        TRIGOVERSE 2026 // DIBANGUN DENGAN REACT, VITE & TAILWIND
+      </footer>
     </div>
   );
 };
