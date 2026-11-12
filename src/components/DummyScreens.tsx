@@ -148,32 +148,108 @@ export const ConfirmationScreen: React.FC = () => {
 
 /**
  * 2. LevelMap (/map)
+ * Redesign: Pure CSS Tactical Hologram Map (Tanpa Gambar Latar)
  */
 export const LevelMap: React.FC = () => {
   const navigate = useNavigate();
 
   return (
-    <div 
-      className="w-screen h-screen relative bg-cover bg-center overflow-hidden bg-black select-none"
-      style={{ backgroundImage: "url('/assets/panel-peta-akhir.jpg')" }}
-    >
-      {/* TOMBOL KEMBALI KE KONFIRMASI MISI */}
-      <button 
-        onClick={() => navigate('/confirmation')}
-        className="absolute top-4 left-4 md:top-6 md:left-6 z-50 px-3 py-2 md:px-4 md:py-2.5 bg-slate-900/80 border border-cyan-500/50 text-cyan-400 text-xs md:text-sm font-bold font-orbitron tracking-widest uppercase rounded-lg hover:bg-cyan-500 hover:text-slate-900 transition-colors cursor-pointer shadow-[0_0_15px_rgba(6,182,212,0.4)] flex items-center gap-2"
-      >
-        <ArrowLeft className="w-4 h-4 md:w-5 md:h-5" />
-        <span className="hidden sm:inline">KEMBALI</span>
-      </button>
+    <div className="w-screen h-screen bg-slate-950 relative overflow-hidden select-none font-sans flex flex-col items-center justify-center">
+      
+      {/* BACKGROUND: TACTICAL GRID & RADAR GLOW */}
+      <div className="absolute inset-0 bg-slate-950 z-0">
+        {/* Garis Grid Kotak-Kotak */}
+        <div className="absolute inset-0 bg-[linear-gradient(rgba(6,182,212,0.15)_1px,transparent_1px),linear-gradient(90deg,rgba(6,182,212,0.15)_1px,transparent_1px)] bg-[size:40px_40px] md:bg-[size:60px_60px] pointer-events-none"></div>
+        
+        {/* Lingkaran Radar di Tengah */}
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[300px] h-[300px] md:w-[600px] md:h-[600px] rounded-full border border-cyan-500/20 bg-[radial-gradient(circle,rgba(6,182,212,0.05)_0%,transparent_70%)] pointer-events-none"></div>
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[150px] h-[150px] md:w-[300px] md:h-[300px] rounded-full border border-cyan-500/10 pointer-events-none"></div>
+        
+        {/* Garis Bidik (Crosshair) Layar */}
+        <div className="absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-[1px] bg-cyan-500/20 pointer-events-none"></div>
+        <div className="absolute left-0 right-0 top-1/2 -translate-y-1/2 h-[1px] bg-cyan-500/20 pointer-events-none"></div>
+      </div>
 
-      <button 
-        onClick={() => navigate('/story/1')}
-        className="absolute top-[40%] left-[30%] w-10 h-10 md:w-14 md:h-14 bg-cyan-400 rounded-full animate-pulse border-4 border-white shadow-[0_0_20px_#22d3ee] hover:scale-125 transition-transform cursor-pointer group"
-      >
-        <span className="absolute -top-10 left-1/2 -translate-x-1/2 bg-black/80 text-cyan-400 font-bold px-3 py-1 rounded border border-cyan-500 opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap text-xs md:text-sm pointer-events-none">
-          Mulai Tahap 1
+      {/* HEADER HUD (INFO PETA & TOMBOL KEMBALI) */}
+      <div className="absolute top-0 left-0 w-full p-4 md:p-6 flex justify-between items-start z-20 pointer-events-none">
+        <button 
+          onClick={() => navigate('/confirmation')}
+          className="pointer-events-auto px-3 py-2 md:px-4 md:py-2.5 bg-slate-900/80 border border-cyan-500/50 text-cyan-400 text-xs md:text-sm font-bold font-orbitron tracking-widest uppercase rounded-lg hover:bg-cyan-500 hover:text-slate-900 transition-colors cursor-pointer shadow-[0_0_15px_rgba(6,182,212,0.4)] flex items-center gap-2 backdrop-blur-sm"
+        >
+          <ArrowLeft className="w-4 h-4 md:w-5 md:h-5" />
+          <span className="hidden sm:inline">KEMBALI</span>
+        </button>
+
+        <div className="text-right backdrop-blur-sm bg-slate-950/50 p-2 md:p-3 rounded-xl border border-cyan-500/20">
+          <h2 className="font-orbitron text-cyan-400 text-sm md:text-xl font-bold tracking-widest">TACTICAL MAP</h2>
+          <p className="font-mono text-[8px] md:text-xs text-slate-400">KOORDINAT: S 08°45' E 115°10'</p>
+        </div>
+      </div>
+
+      {/* TITIK-TITIK LOKASI (NODES PETA) */}
+      <div className="relative w-full max-w-4xl h-[60vh] md:h-[70vh] z-10 mx-auto">
+        
+        {/* SEKTOR 1 (AKTIF) */}
+        <div className="absolute top-[70%] left-[20%] md:left-[25%] -translate-x-1/2 -translate-y-1/2 flex flex-col items-center">
+          <button 
+            onClick={() => navigate('/story/1')}
+            className="relative group cursor-pointer"
+          >
+            <div className="absolute inset-0 bg-cyan-400 rounded-full animate-ping opacity-75"></div>
+            <div className="relative w-12 h-12 md:w-16 md:h-16 bg-slate-900 border-2 border-cyan-400 rounded-full flex items-center justify-center text-cyan-400 shadow-[0_0_20px_#22d3ee] group-hover:bg-cyan-400 group-hover:text-slate-900 transition-all duration-300">
+              <MapPin className="w-6 h-6 md:w-8 md:h-8" />
+            </div>
+            {/* Label */}
+            <div className="absolute top-full left-1/2 -translate-x-1/2 mt-3 text-center w-32 md:w-40 bg-slate-900/80 border border-cyan-500/30 p-1 md:p-2 rounded backdrop-blur-sm">
+              <div className="font-orbitron text-cyan-300 text-xs md:text-sm font-bold">SEKTOR 1</div>
+              <div className="font-mono text-[8px] md:text-[10px] text-slate-400">RADAR MARITIM</div>
+            </div>
+          </button>
+        </div>
+
+        {/* SEKTOR 2 (TAHAP SELANJUTNYA) */}
+        <div className="absolute top-[40%] left-[50%] -translate-x-1/2 -translate-y-1/2 flex flex-col items-center">
+          <button 
+            onClick={() => navigate('/story/2')}
+            className="relative group cursor-pointer"
+          >
+            <div className="relative w-10 h-10 md:w-14 md:h-14 bg-slate-900 border-2 border-slate-600 rounded-full flex items-center justify-center text-slate-500 group-hover:border-cyan-500 group-hover:text-cyan-400 transition-all duration-300">
+              <Target className="w-5 h-5 md:w-6 md:h-6" />
+            </div>
+            {/* Label */}
+            <div className="absolute top-full left-1/2 -translate-x-1/2 mt-3 text-center w-32 md:w-40 opacity-50 group-hover:opacity-100 transition-opacity bg-slate-900/80 border border-slate-700/50 p-1 md:p-2 rounded backdrop-blur-sm">
+              <div className="font-orbitron text-slate-400 text-xs md:text-sm font-bold group-hover:text-cyan-300">SEKTOR 2</div>
+              <div className="font-mono text-[8px] md:text-[10px] text-slate-500">LASER PERTAHANAN</div>
+            </div>
+          </button>
+        </div>
+
+        {/* SEKTOR 3 (BOSS STAGE) */}
+        <div className="absolute top-[20%] left-[80%] md:left-[75%] -translate-x-1/2 -translate-y-1/2 flex flex-col items-center">
+          <button 
+            onClick={() => navigate('/boss')}
+            className="relative group cursor-pointer"
+          >
+            <div className="relative w-12 h-12 md:w-16 md:h-16 bg-slate-900 border-2 border-red-900 rounded-full flex items-center justify-center text-red-600 shadow-[0_0_15px_rgba(153,27,27,0.5)] group-hover:border-red-500 group-hover:text-red-400 group-hover:shadow-[0_0_25px_rgba(239,68,68,0.8)] transition-all duration-300">
+              <Activity className="w-6 h-6 md:w-8 md:h-8" />
+            </div>
+            {/* Label */}
+            <div className="absolute top-full left-1/2 -translate-x-1/2 mt-3 text-center w-32 md:w-40 opacity-80 bg-red-950/50 border border-red-900/50 p-1 md:p-2 rounded backdrop-blur-sm">
+              <div className="font-orbitron text-red-500 text-xs md:text-sm font-bold">SEKTOR INTI</div>
+              <div className="font-mono text-[8px] md:text-[10px] text-red-300">KASTOLAN MAINFRAME</div>
+            </div>
+          </button>
+        </div>
+
+      </div>
+      
+      {/* INDIKATOR STATUS BAWAH */}
+      <div className="absolute bottom-4 md:bottom-6 left-1/2 -translate-x-1/2 z-20 pointer-events-none text-center bg-slate-950/60 p-2 md:p-3 rounded-xl border border-cyan-500/20 backdrop-blur-sm">
+        <span className="font-mono text-[10px] md:text-xs text-cyan-400 animate-pulse block">
+          TUNGGU INSTRUKSI... PILIH SEKTOR UNTUK MENYUSUP
         </span>
-      </button>
+      </div>
+
     </div>
   );
 };
