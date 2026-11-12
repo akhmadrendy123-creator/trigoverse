@@ -43,7 +43,7 @@ export const IntroSequence: React.FC = () => {
       text: "Mikael, Kaila. Waktu bersantai kalian selesai. Kita punya situasi Darurat !!" 
     },
     { 
-      id: 9, type: "dialogue", bg: "/assets/bg-hologram.jpg", char: "/assets/jenderal.png", tailPosition: "left", speaker: "TUAN JENDERAL", 
+      id: 9, type: "dialogue", bg: "/assets/bg-hologram.jpg", char: "/assets/jenderal.png", pos: "left-[-10%] md:left-0", bubblePos: "top-[10%] md:top-[15%] left-[10%] md:left-[32%]", tailPosition: "left", speaker: "TUAN JENDERAL", 
       text: "Tiga puluh menit yang lalu, Kilang Minyak Raksasa 'Ultra Oceanic-X' milik negara di Laut Selatan disusupi dan dikuasai sepenuhnya oleh kelompok teroris 'Phoenix Network'." 
     },
     { 
