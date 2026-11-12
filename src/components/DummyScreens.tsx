@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate, useParams, Link } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { 
   ShieldAlert, MapPin, Award, ArrowLeft, Play, Cpu, CheckCircle2, 
   ChevronRight, Terminal, Radio, Sparkles, Target, Activity, 
-  Lock, User, TrendingUp, Factory, ScanFace, LineChart // <- Tambahan ikon baru
+  Lock, User, TrendingUp, Factory, ScanFace, LineChart 
 } from 'lucide-react';
 import { calculateTrigRadar } from '../utils/trigoverse';
 
@@ -16,7 +16,6 @@ export const ConfirmationScreen: React.FC = () => {
   return (
     <div className="w-screen h-screen bg-slate-950 relative overflow-hidden select-none font-sans text-slate-200 flex flex-col">
       <div className="absolute inset-0 z-0">
-        <img src="/assets/bg-pangkalan.jpg" alt="Base Background" className="w-full h-full object-cover opacity-50 mix-blend-luminosity" />
         <div className="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-900/90 to-transparent"></div>
         <div className="absolute inset-0 bg-[linear-gradient(rgba(6,182,212,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(6,182,212,0.03)_1px,transparent_1px)] bg-[size:4rem_4rem] pointer-events-none"></div>
       </div>
@@ -88,7 +87,6 @@ export const ConfirmationScreen: React.FC = () => {
 
 /**
  * 2. LevelMap (/map)
- * Redesign: ULTRA SCI-FI TACTICAL HUD (Hologram Interaktif)
  */
 export const LevelMap: React.FC = () => {
   const navigate = useNavigate();
@@ -104,7 +102,6 @@ export const LevelMap: React.FC = () => {
     setProgress(1);
   };
 
-  // Data Lokasi Diperbarui dengan Ikon yang Lebih Mirip Referensi
   const nodes = [
     { id: 1, route: '/story/1', title: 'RADAR SUDUT ISTIMEWA', icon: Target, isRed: false, code: 'RDR-01' },
     { id: 2, route: '/story/2', title: 'KODE IDENTITAS', icon: ScanFace, isRed: false, code: 'ID-AUTH' },
@@ -118,18 +115,11 @@ export const LevelMap: React.FC = () => {
 
   return (
     <div className="w-screen h-screen bg-slate-950 relative overflow-hidden select-none flex flex-col font-sans text-cyan-500">
-      
-      {/* EFEK LATAR BELAKANG: SCANNING & GRID */}
       <div className="absolute inset-0 z-0 pointer-events-none">
-        {/* Grid Hexagonal / Kotak Halus */}
         <div className="absolute inset-0 bg-[linear-gradient(rgba(6,182,212,0.08)_1px,transparent_1px),linear-gradient(90deg,rgba(6,182,212,0.08)_1px,transparent_1px)] bg-[size:30px_30px] opacity-70"></div>
-        {/* Pendaran Cahaya Tengah */}
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[80vw] h-[80vh] rounded-[100%] bg-[radial-gradient(ellipse,rgba(6,182,212,0.07)_0%,transparent_60%)]"></div>
-        {/* Garis Horizontal Scan */}
-        <div className="absolute top-0 left-0 w-full h-[2px] bg-cyan-500/20 animate-[slideDown_4s_linear_infinite] shadow-[0_0_20px_#06b6d4]"></div>
       </div>
 
-      {/* HEADER HUD KOSMETIK (Atas) */}
       <div className="absolute top-4 left-4 right-4 md:top-8 md:left-8 md:right-8 flex justify-between items-start z-20 pointer-events-none">
         <div className="flex flex-col gap-2">
           <button 
@@ -145,7 +135,6 @@ export const LevelMap: React.FC = () => {
           </div>
         </div>
 
-        {/* Kosmetik Data Kanan Atas */}
         <div className="text-right hidden sm:flex flex-col items-end gap-1">
           <div className="flex gap-4 font-mono text-[9px] text-cyan-600 tracking-widest">
             <span>DATA FITTS</span>
@@ -159,37 +148,29 @@ export const LevelMap: React.FC = () => {
         </div>
       </div>
 
-      {/* KONTAINER UTAMA PETA */}
       <div className="flex-1 relative z-10 flex flex-col items-center justify-center w-full px-4 md:px-12 mt-10">
-        
-        {/* Panel Kaca Utama */}
         <div className="relative w-full max-w-6xl p-8 md:p-16 bg-slate-900/40 backdrop-blur-lg border border-cyan-500/20 rounded-2xl shadow-[0_0_40px_rgba(6,182,212,0.1)]">
           
-          {/* Ornamen Sudut (Bracket HUD) */}
           <div className="absolute top-0 left-0 w-8 h-8 md:w-12 md:h-12 border-t-2 border-l-2 border-cyan-400 rounded-tl-xl"></div>
           <div className="absolute top-0 right-0 w-8 h-8 md:w-12 md:h-12 border-t-2 border-r-2 border-cyan-400 rounded-tr-xl"></div>
           <div className="absolute bottom-0 left-0 w-8 h-8 md:w-12 md:h-12 border-b-2 border-l-2 border-cyan-400 rounded-bl-xl"></div>
           <div className="absolute bottom-0 right-0 w-8 h-8 md:w-12 md:h-12 border-b-2 border-r-2 border-cyan-400 rounded-br-xl"></div>
 
-          {/* Garis Penyambung Tengah */}
           <div className="absolute top-1/2 left-[10%] right-[10%] h-0.5 md:h-1 bg-slate-800 -translate-y-1/2 z-0 hidden sm:block">
             <div 
               className="h-full bg-gradient-to-r from-cyan-600 to-cyan-300 shadow-[0_0_15px_#22d3ee] transition-all duration-1000 ease-out relative" 
               style={{ width: `${((progress - 1) / 3) * 100}%` }}
             >
-              {/* Titik cahaya di ujung garis progress */}
               <div className="absolute right-0 top-1/2 -translate-y-1/2 w-2 h-2 md:w-3 md:h-3 bg-white rounded-full shadow-[0_0_10px_white]"></div>
             </div>
           </div>
 
-          {/* Barisan Node Peta */}
           <div className="w-full flex flex-col sm:flex-row items-center justify-between gap-8 sm:gap-2 relative z-10">
             {nodes.map((node) => {
               const isUnlocked = node.id <= progress;
               const isCurrent = node.id === progress;
               const NodeIcon = isUnlocked ? node.icon : Lock;
               
-              // Pewarnaan Dinamis
               const baseColor = !isUnlocked 
                 ? 'border-slate-700 text-slate-600 bg-slate-900/50' 
                 : (node.isRed 
@@ -198,27 +179,20 @@ export const LevelMap: React.FC = () => {
 
               return (
                 <div key={node.id} className="relative flex flex-col items-center flex-1">
-                  
-                  {/* Label Kosmetik Atas (Kode) */}
                   <div className={`font-mono text-[9px] md:text-[10px] mb-2 md:mb-4 tracking-widest ${isUnlocked ? (node.isRed ? 'text-red-400/70' : 'text-cyan-400/70') : 'text-slate-600'}`}>
                     [{node.code}]
                   </div>
-
                   <button
                     onClick={() => handleNodeClick(node.id, node.route)}
                     disabled={!isUnlocked}
                     className={`relative group flex flex-col items-center justify-center outline-none ${!isUnlocked ? 'cursor-not-allowed' : 'cursor-pointer'}`}
                   >
-                    {/* Cincin Berputar (Animasi) HANYA untuk level yang sudah terbuka */}
                     {isUnlocked && (
                       <div className={`absolute -inset-2 md:-inset-4 rounded-full border border-dashed opacity-50 animate-[spin_8s_linear_infinite] ${node.isRed ? 'border-red-400' : 'border-cyan-400'}`}></div>
                     )}
-                    {/* Cincin Berputar Berlawanan (Khusus Current Level) */}
                     {isCurrent && (
                       <div className={`absolute -inset-4 md:-inset-6 rounded-full border border-dotted opacity-30 animate-[spin_12s_linear_infinite_reverse] ${node.isRed ? 'border-red-300' : 'border-cyan-300'}`}></div>
                     )}
-
-                    {/* Ikon Utama */}
                     <div className={`
                       relative w-16 h-16 md:w-24 md:h-24 rounded-full border-2 flex items-center justify-center transition-all duration-300 backdrop-blur-sm z-10
                       ${baseColor}
@@ -228,8 +202,6 @@ export const LevelMap: React.FC = () => {
                       <NodeIcon className={`w-7 h-7 md:w-10 md:h-10 ${isCurrent ? 'animate-pulse' : ''}`} strokeWidth={1.5} />
                     </div>
                   </button>
-
-                  {/* Judul Level Bawah */}
                   <div className={`mt-4 md:mt-6 font-orbitron font-bold text-center text-[10px] md:text-sm max-w-[120px] md:max-w-[160px] tracking-wider leading-snug
                     ${isUnlocked && node.isRed ? 'text-red-400' : (isUnlocked ? 'text-cyan-300' : 'text-slate-600')}
                   `}>
@@ -242,7 +214,6 @@ export const LevelMap: React.FC = () => {
         </div>
       </div>
       
-      {/* STATUS BAR BAWAH */}
       <div className="absolute bottom-0 left-0 w-full p-4 md:p-6 flex justify-between items-end z-20 pointer-events-none">
         <div className="flex flex-col gap-1 w-1/3">
            <div className="h-1 w-full bg-slate-800 rounded overflow-hidden">
@@ -257,16 +228,6 @@ export const LevelMap: React.FC = () => {
           {progress === 4 ? 'WARNING: KASTOLAN MAINFRAME DETECTED!' : 'STATUS: MENUNGGU PENYELESAIAN SEKTOR...'}
         </div>
       </div>
-
-      <style>
-        {`
-          @keyframes slideDown {
-            0% { transform: translateY(-100%); opacity: 0; }
-            50% { opacity: 1; }
-            100% { transform: translateY(100vh); opacity: 0; }
-          }
-        `}
-      </style>
     </div>
   );
 };
@@ -278,85 +239,329 @@ export const StoryLevel: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
 
-  const [angle, setAngle] = useState<number>(30);
+  const [phase, setPhase] = useState<'STORY' | 'MATERI' | 'SIMULATION'>('STORY');
+  const [dialogueIdx, setDialogueIdx] = useState(0);
+  const [materiIdx, setMateriIdx] = useState(0);
+
+  const [angle, setAngle] = useState<number>(0);
+  const [mode, setMode] = useState<'SIN' | 'COS'>('SIN');
   const [solved, setSolved] = useState<boolean>(false);
+  const canvasRef = React.useRef<HTMLCanvasElement>(null);
 
-  const radarData = calculateTrigRadar(angle);
-
-  const levelInfo = {
-    '1': { title: 'SEKTOR 1: RADAR MARITIM', formula: 'sin θ = Sisi Depan / Miring', mission: 'Tentukan nilai sin(30°).', targetAngle: 30, targetSin: 0.5 },
-    '2': { title: 'SEKTOR 2: KODE IDENTITAS', formula: 'tan θ = sin θ / cos θ', mission: 'Sinkronisasi identitas. Tentukan sudut 45°.', targetAngle: 45, targetSin: 0.7071 },
-    '3': { title: 'SEKTOR 3: JEBAKAN FUNGSI', formula: 'sin²θ + cos²θ = 1', mission: 'Buktikan identitas trigonometri (60°).', targetAngle: 60, targetSin: 0.866 }
-  }[id || '1'] || { title: `SEKTOR ${id}`, formula: 'sin²θ + cos²θ = 1', mission: 'Pecahkan hitungan.', targetAngle: 30, targetSin: 0.5 };
-
-  const handleVerify = () => {
-    if (angle === levelInfo.targetAngle) {
-      setSolved(true);
-      // MENYIMPAN PROGRESS KE LOKASI BERIKUTNYA
-      const currentLevel = parseInt(id || '1');
-      const savedProgress = Number(localStorage.getItem('trigoverse_progress')) || 1;
-      if (savedProgress <= currentLevel) {
-        localStorage.setItem('trigoverse_progress', (currentLevel + 1).toString());
-      }
+  // DATA CERITA (MENGGUNAKAN INISIAL KODE, BUKAN GAMBAR)
+  const storyDialogues = [
+    {
+      speaker: 'MIKAEL',
+      initials: 'MK',
+      theme: 'border-cyan-500 text-cyan-400 shadow-[0_0_20px_#06b6d4]',
+      text: 'Misi kita sangat penting untuk pasokan energi negara kita... Ada apa, El? Kenapa radarnya tiba-tiba berbunyi?',
+    },
+    {
+      speaker: 'KAELA',
+      initials: 'KL',
+      theme: 'border-fuchsia-500 text-fuchsia-400 shadow-[0_0_20px_#d946ef]',
+      text: 'Radar kita mendeteksi ada ranjau laut. Tapi kita belum tahu kedalaman pastinya. Kita harus memanfaatkan Radar Sudut Istimewa dan memasukkan sudutnya secara manual!',
+    },
+    {
+      speaker: 'MIKAEL',
+      initials: 'MK',
+      theme: 'border-cyan-500 text-cyan-400 shadow-[0_0_20px_#06b6d4]',
+      text: 'Kenapa radar baru bisa mendeteksinya secara manual? Ada apa dengan sudut-sudut tersebut?',
     }
-  };
+  ];
+
+  // DATA MATERI HOLOGRAM
+  const materiSlides = [
+    {
+      title: "SUDUT ISTIMEWA",
+      content: (
+        <div className="space-y-4">
+          <p className="text-slate-300 text-sm leading-relaxed">
+            Sudut Istimewa adalah sudut yang nilai sin, cos, dan tan-nya berupa bilangan eksak (bukan desimal acak).
+            Sudut dasar ini meliputi: <strong className="text-goldenYellow">0°, 30°, 45°, 60°, dan 90°</strong>.
+          </p>
+          <div className="grid grid-cols-6 gap-2 text-center text-xs font-mono bg-slate-900/50 p-4 rounded-xl border border-cyan-500/30">
+            <div className="font-bold text-cyan-400">Sudut (θ)</div>
+            <div>0°</div><div>30°</div><div>45°</div><div>60°</div><div>90°</div>
+            <div className="font-bold text-cyan-400">Sin</div>
+            <div>0</div><div>1/2</div><div>1/2√2</div><div>1/2√3</div><div>1</div>
+            <div className="font-bold text-cyan-400">Cos</div>
+            <div>1</div><div>1/2√3</div><div>1/2√2</div><div>1/2</div><div>0</div>
+          </div>
+        </div>
+      )
+    },
+    {
+      title: "CHEAT CODE: POLA 1/2√N",
+      content: (
+        <div className="space-y-4 text-center">
+          <p className="text-slate-300 text-sm">
+            Untuk menghafalnya dengan cepat, gunakan pola <strong className="text-neonMagenta text-lg font-orbitron">1/2√N</strong>
+          </p>
+          <div className="flex flex-col gap-2 font-mono text-xs text-slate-400 bg-slate-900/80 p-4 rounded-lg border border-neonMagenta/40">
+            <div className="flex justify-between items-center border-b border-slate-700 pb-2">
+              <span className="text-cyan-400">UNTUK SIN (N Naik)</span>
+              <span className="text-white">N = 0, 1, 2, 3, 4</span>
+            </div>
+            <div className="flex justify-between items-center pt-2">
+              <span className="text-goldenYellow">UNTUK COS (N Turun)</span>
+              <span className="text-white">N = 4, 3, 2, 1, 0</span>
+            </div>
+          </div>
+          <p className="text-xs text-slate-400 italic mt-2">
+            Contoh Sin 30°: Berada di urutan kedua (N=1). Maka 1/2√1 = 1/2.
+          </p>
+        </div>
+      )
+    },
+    {
+      title: "KUADRAN TRIGONOMETRI",
+      content: (
+        <div className="space-y-3 text-xs md:text-sm text-slate-300">
+          <p>Jika sudut lebih dari 90°, kita gunakan relasi Kuadran (I - IV):</p>
+          <div className="grid grid-cols-2 gap-3 text-center font-mono">
+            <div className="p-3 border border-cyan-500/40 rounded bg-cyan-950/30">
+              <strong className="text-cyan-300 block mb-1">KUADRAN I (0-90°)</strong>
+              SEMUA POSITIF
+            </div>
+            <div className="p-3 border border-neonMagenta/40 rounded bg-fuchsia-950/30">
+              <strong className="text-neonMagenta block mb-1">KUADRAN II (90-180°)</strong>
+              HANYA SINUS (+) <br/> Rumus: (180° - α)
+            </div>
+            <div className="p-3 border border-goldenYellow/40 rounded bg-yellow-950/30">
+              <strong className="text-goldenYellow block mb-1">KUADRAN III (180-270°)</strong>
+              HANYA TANGEN (+) <br/> Rumus: (180° + α)
+            </div>
+            <div className="p-3 border border-emerald-500/40 rounded bg-emerald-950/30">
+              <strong className="text-emerald-400 block mb-1">KUADRAN IV (270-360°)</strong>
+              HANYA KOSINUS (+) <br/> Rumus: (360° - α)
+            </div>
+          </div>
+        </div>
+      )
+    }
+  ];
+
+  // LOGIKA CANVAS GRAFIK
+  React.useEffect(() => {
+    if (phase !== 'SIMULATION' || !canvasRef.current) return;
+    const canvas = canvasRef.current;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const w = canvas.width = canvas.offsetWidth;
+    const h = canvas.height = canvas.offsetHeight;
+    const pad = 30;
+
+    ctx.clearRect(0, 0, w, h);
+
+    const targetY = h/2 - (0.5 * (h/2 - pad));
+    ctx.beginPath();
+    ctx.moveTo(pad, targetY);
+    ctx.lineTo(w - pad, targetY);
+    ctx.strokeStyle = 'rgba(239, 68, 68, 0.5)'; 
+    ctx.lineWidth = 2;
+    ctx.setLineDash([5, 5]);
+    ctx.stroke();
+
+    ctx.fillStyle = 'rgba(239, 68, 68, 0.8)';
+    ctx.font = '10px Orbitron';
+    ctx.fillText('TARGET: k = 0.5', w - 120, targetY - 8);
+    ctx.setLineDash([]); 
+
+    ctx.beginPath();
+    ctx.moveTo(pad, pad); ctx.lineTo(pad, h - pad); 
+    ctx.moveTo(pad, h/2); ctx.lineTo(w - pad, h/2); 
+    ctx.strokeStyle = '#334155';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    ctx.beginPath();
+    for (let x = 0; x <= 360; x += 2) {
+      const rad = (x * Math.PI) / 180;
+      const val = mode === 'SIN' ? Math.sin(rad) : Math.cos(rad);
+      
+      const plotX = pad + (x / 360) * (w - 2 * pad);
+      const plotY = h/2 - (val * (h/2 - pad));
+
+      if (x === 0) ctx.moveTo(plotX, plotY);
+      else ctx.lineTo(plotX, plotY);
+    }
+    ctx.strokeStyle = mode === 'SIN' ? '#00EDFF' : '#F0C100';
+    ctx.lineWidth = 3;
+    ctx.shadowBlur = 10;
+    ctx.shadowColor = mode === 'SIN' ? '#00EDFF' : '#F0C100';
+    ctx.stroke();
+    ctx.shadowBlur = 0; 
+
+    const currentRad = (angle * Math.PI) / 180;
+    const currentVal = mode === 'SIN' ? Math.sin(currentRad) : Math.cos(currentRad);
+    const pointX = pad + (angle / 360) * (w - 2 * pad);
+    const pointY = h/2 - (currentVal * (h/2 - pad));
+
+    ctx.beginPath();
+    ctx.moveTo(pointX, h/2);
+    ctx.lineTo(pointX, pointY);
+    ctx.strokeStyle = '#10B981'; 
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(pointX, pointY, 6, 0, Math.PI * 2);
+    ctx.fillStyle = '#10B981';
+    ctx.fill();
+    ctx.shadowBlur = 15;
+    ctx.shadowColor = '#10B981';
+    ctx.stroke();
+
+    if (mode === 'SIN' && (angle === 30 || angle === 150)) {
+       setSolved(true);
+       if(Number(localStorage.getItem('trigoverse_progress') || 1) < 2) {
+         localStorage.setItem('trigoverse_progress', '2');
+       }
+    }
+  }, [angle, mode, phase]);
+
+  // FASE 1: STORY
+  if (phase === 'STORY') {
+    const currentStory = storyDialogues[dialogueIdx];
+    return (
+      <div className="w-screen h-screen relative bg-slate-950 text-white flex flex-col justify-end p-6 select-none">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_bottom,_#0f172a_0%,_#020617_100%)] z-0"></div>
+        <div className="relative z-10 w-full max-w-4xl mx-auto flex items-end gap-4 md:gap-6 mb-8">
+          
+          {/* AVATAR DENGAN KODE / INITIALS (BUKAN GAMBAR) */}
+          <div className={`w-20 h-20 md:w-32 md:h-32 rounded-full border-[3px] md:border-4 bg-slate-950 flex items-center justify-center font-orbitron font-black text-3xl md:text-5xl flex-shrink-0 transition-all ${currentStory.theme}`}>
+            {currentStory.initials}
+          </div>
+
+          <div className="flex-1 bg-slate-900/90 backdrop-blur-md p-6 rounded-2xl border border-cyan-500/50 shadow-[0_10px_30px_rgba(0,0,0,0.8)]">
+            <h3 className="font-orbitron font-bold text-cyan-400 tracking-widest text-sm md:text-lg mb-2">{currentStory.speaker}</h3>
+            <p className="font-rajdhani text-base md:text-xl text-slate-200 leading-relaxed">{currentStory.text}</p>
+            <div className="mt-4 text-right">
+              <button 
+                onClick={() => {
+                  if (dialogueIdx < storyDialogues.length - 1) setDialogueIdx(prev => prev + 1);
+                  else setPhase('MATERI');
+                }}
+                className="px-4 py-2 bg-cyan-600 hover:bg-cyan-500 text-white font-orbitron text-xs tracking-wider rounded transition-colors cursor-pointer shadow-[0_0_15px_rgba(6,182,212,0.4)]"
+              >
+                LANJUT &gt;&gt;
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // FASE 2: MATERI
+  if (phase === 'MATERI') {
+    const slide = materiSlides[materiIdx];
+    return (
+      <div className="w-screen h-screen relative bg-slate-950 text-white flex flex-col items-center justify-center p-6 select-none">
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_#0f172a_0%,_#020617_100%)] z-0 pointer-events-none"></div>
+        <div className="relative z-10 w-full max-w-3xl bg-slate-900/60 backdrop-blur-xl border border-cyan-400/50 rounded-3xl p-8 shadow-[0_0_50px_rgba(6,182,212,0.2)]">
+          <div className="flex items-center gap-3 mb-6 border-b border-cyan-500/30 pb-4">
+            <Cpu className="w-6 h-6 text-cyan-400 animate-pulse" />
+            <h2 className="font-orbitron text-xl md:text-2xl font-bold text-cyan-400 tracking-widest">{slide.title}</h2>
+          </div>
+          <div className="min-h-[200px] flex items-center justify-center">{slide.content}</div>
+          <div className="flex justify-between items-center mt-8 border-t border-cyan-500/30 pt-4">
+            <span className="font-mono text-xs text-slate-500">DATABASE OCEANIC: {materiIdx + 1} / {materiSlides.length}</span>
+            <button 
+              onClick={() => {
+                if (materiIdx < materiSlides.length - 1) setMateriIdx(prev => prev + 1);
+                else setPhase('SIMULATION');
+              }}
+              className="px-6 py-2.5 bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-orbitron font-bold text-xs tracking-widest rounded-lg transition-colors flex items-center gap-2 shadow-[0_0_15px_#06b6d4] cursor-pointer"
+            >
+              {materiIdx < materiSlides.length - 1 ? 'MEMAHAMI, LANJUT' : 'MULAI SIMULASI RADAR'} <ChevronRight className="w-4 h-4"/>
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // FASE 3: SIMULASI RADAR
+  const specialAngles = [0, 30, 45, 60, 90, 120, 135, 150, 180, 210, 225, 240, 270, 300, 315, 330, 360];
 
   return (
-    <div className="w-screen h-screen relative overflow-hidden bg-slate-950 text-white flex flex-col justify-between p-6 select-none">
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_#0369a1_0%,_#020617_75%)] opacity-30" />
-
-      <header className="relative z-10 flex items-center justify-between border-b border-slate-800 pb-3">
+    <div className="w-screen h-screen bg-[#090A1A] text-white flex flex-col relative overflow-hidden select-none font-rajdhani">
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,_rgba(0,237,255,0.05)_0%,_transparent_80%),linear-gradient(to_bottom,_rgba(9,10,26,0.95),_rgba(1,1,1,0.98))] z-0"></div>
+      
+      <header className="relative z-10 p-4 border-b border-[#00EDFF]/30 bg-black/60 backdrop-blur-md flex justify-between items-center shadow-[0_0_15px_rgba(0,237,255,0.15)]">
         <div className="flex items-center gap-3">
-          <button onClick={() => navigate('/map')} className="p-1.5 rounded-lg border border-slate-700 hover:border-cyan-400 text-slate-300 transition-colors flex items-center gap-2">
-            <ArrowLeft className="w-4 h-4" /><span className="text-xs font-mono hidden sm:inline">PETA</span>
+          <button onClick={() => navigate('/map')} className="p-2 rounded bg-slate-900 border border-[#00EDFF]/40 text-[#00EDFF] hover:bg-[#00EDFF] hover:text-black transition cursor-pointer">
+            <ArrowLeft className="w-4 h-4" />
           </button>
-          <h1 className="font-orbitron font-bold text-lg md:text-xl text-cyan-400">{levelInfo.title}</h1>
+          <div>
+            <h1 className="font-orbitron font-bold text-sm md:text-xl text-[#00EDFF] tracking-wider flex items-center gap-2">
+              TRIGOVERSE <span className="text-[10px] bg-[#00EDFF]/20 px-2 py-0.5 rounded border border-[#00EDFF]">SEKTOR 1</span>
+            </h1>
+            <p className="text-[10px] md:text-xs text-slate-400 font-mono">PEMINDAI SONAR RANJAU AEGIS OCEAN-X</p>
+          </div>
+        </div>
+        <div className="hidden sm:block px-3 py-1.5 bg-black/60 rounded border border-slate-700 text-xs font-mono">
+          STATUS: <span className={solved ? "text-emerald-400 animate-pulse" : "text-[#00EDFF] animate-pulse"}>{solved ? 'TARGET TERKUNCI' : 'MENELUSURI...'}</span>
         </div>
       </header>
 
-      <main className="relative z-10 max-w-4xl mx-auto w-full grid grid-cols-1 md:grid-cols-2 gap-6 my-auto items-center">
-        <div className="bg-slate-900/80 border border-cyan-500/30 rounded-xl p-6 backdrop-blur-md">
-          <div className="flex items-center gap-2 text-cyan-400 font-mono text-xs mb-2">
-            <Radio className="w-4 h-4" /><span>TRANSMISI OPERASI // SEKTOR {id}</span>
+      <main className="relative z-10 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 p-4 md:p-6 items-stretch">
+        <section className="lg:col-span-5 bg-black/75 border border-[#00EDFF]/30 rounded-xl p-5 flex flex-col items-center shadow-[0_0_15px_rgba(0,237,255,0.1)]">
+          <div className="w-full flex justify-between items-center mb-4">
+            <h2 className="font-orbitron text-xs text-slate-300 tracking-wider">KONTROL RADAR SUDUT (θ)</h2>
           </div>
-          <h3 className="font-orbitron font-bold text-lg text-white mb-3">PETUNJUK TAKTIS</h3>
-          <p className="font-rajdhani text-slate-200 text-base leading-relaxed mb-4">{levelInfo.mission}</p>
-          {solved && (
-            <div className="mt-4 p-3 bg-emerald-950/80 border border-emerald-500/60 rounded-lg text-emerald-300 text-sm flex items-center gap-2 animate-bounce">
-              <CheckCircle2 className="w-5 h-5" /><span>Terverifikasi! Sektor Diamankan!</span>
+          <div className="relative w-48 h-48 md:w-64 md:h-64 rounded-full border-2 border-[#00EDFF]/50 bg-slate-950 flex items-center justify-center mb-6 shadow-[0_0_25px_rgba(0,237,255,0.2)]">
+            <div className="absolute inset-0 rounded-full border border-dashed border-[#00EDFF]/30 animate-[spin_10s_linear_infinite]"></div>
+            <div className="absolute inset-0 border-t border-b border-[#00EDFF]/20 top-1/2 -translate-y-1/2" />
+            <div className="absolute inset-0 border-l border-r border-[#00EDFF]/20 left-1/2 -translate-x-1/2" />
+            <div style={{ transform: `rotate(-${angle}deg)` }} className="absolute w-1/2 h-[2px] bg-gradient-to-r from-transparent to-[#F0C100] left-1/2 origin-left transition-transform duration-200 z-10">
+              <div className="absolute right-0 -top-1.5 w-3 h-3 rounded-full bg-[#F0C100] shadow-[0_0_12px_#F0C100]" />
             </div>
-          )}
-        </div>
-
-        <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-6 backdrop-blur-md flex flex-col items-center">
-          <div className="relative w-48 h-48 rounded-full border-2 border-cyan-500/50 bg-slate-950 flex items-center justify-center mb-4">
-            <div style={{ transform: `rotate(-${angle}deg)` }} className="absolute w-24 h-0.5 bg-gradient-to-r from-transparent to-red-400 left-1/2 origin-left transition-transform duration-200">
-              <div className="absolute right-0 -top-1 w-2.5 h-2.5 rounded-full bg-red-400 shadow-[0_0_10px_#ef4444]" />
-            </div>
-            <div className="text-center font-mono">
-              <div className="text-3xl font-bold font-orbitron text-cyan-300">{angle}°</div>
-              <div className="text-[10px] text-slate-400">SUDUT ELEVASI</div>
+            <div className="absolute z-20 text-center bg-black/60 rounded-full p-4 backdrop-blur-sm border border-slate-800">
+              <div className="text-3xl md:text-4xl font-black font-orbitron text-[#00EDFF] drop-shadow-[0_0_8px_#00EDFF]">{angle}°</div>
             </div>
           </div>
-
-          <div className="w-full mb-4">
-            <input type="range" min="0" max="90" step="15" value={angle} onChange={(e) => setAngle(Number(e.target.value))} className="w-full accent-cyan-400 cursor-pointer" />
+          <div className="w-full mb-4 px-4">
+             <input type="range" min="0" max="360" step="1" value={angle} onChange={(e) => setAngle(Number(e.target.value))} className="w-full accent-[#00EDFF] cursor-pointer" />
           </div>
+          <div className="w-full">
+            <p className="text-[10px] font-mono text-slate-500 mb-2 text-center">SNAP SUDUT ISTIMEWA:</p>
+            <div className="flex flex-wrap gap-1.5 justify-center">
+              {specialAngles.map((a) => (
+                <button key={a} onClick={() => setAngle(a)} className={`cursor-pointer px-2 py-1 text-xs rounded border font-mono transition-colors ${angle === a ? 'bg-[#F0C100] text-black border-[#F0C100]' : 'bg-slate-900 text-slate-400 border-slate-700 hover:border-[#00EDFF]'}`}>
+                  {a}°
+                </button>
+              ))}
+            </div>
+          </div>
+        </section>
 
-          {!solved ? (
-            <button onClick={handleVerify} className="w-full py-2.5 bg-cyan-600 hover:bg-cyan-500 text-white font-orbitron text-xs tracking-wider uppercase rounded-lg transition-colors cursor-pointer">
-              UJI KALIBRASI SUDUT
-            </button>
-          ) : (
-            <button onClick={() => navigate('/map')} className="w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-orbitron text-xs tracking-wider uppercase rounded-lg transition-colors cursor-pointer flex items-center justify-center gap-2">
-              <span>LANJUT KE PETA</span><ChevronRight className="w-4 h-4" />
-            </button>
-          )}
-        </div>
+        <section className="lg:col-span-7 flex flex-col gap-4">
+          <div className="flex gap-2 w-full">
+             <button onClick={() => setMode('SIN')} className={`cursor-pointer flex-1 py-2 font-orbitron font-bold text-sm rounded-lg transition-colors ${mode === 'SIN' ? 'bg-[#00EDFF] text-black shadow-[0_0_15px_#00EDFF]' : 'bg-slate-900 text-slate-500 border border-slate-700'}`}>GRAFIK SIN (y)</button>
+             <button onClick={() => setMode('COS')} className={`cursor-pointer flex-1 py-2 font-orbitron font-bold text-sm rounded-lg transition-colors ${mode === 'COS' ? 'bg-[#F0C100] text-black shadow-[0_0_15px_#F0C100]' : 'bg-slate-900 text-slate-500 border border-slate-700'}`}>GRAFIK COS (x)</button>
+          </div>
+          <div className="flex-1 min-h-[250px] bg-black/90 rounded-xl border border-slate-800 p-2 relative overflow-hidden flex items-center justify-center">
+             <canvas ref={canvasRef} className="w-full h-full block absolute inset-0"></canvas>
+          </div>
+          <div className={`p-4 rounded-xl border flex items-center justify-between transition-all ${solved ? 'bg-emerald-950/80 border-emerald-500' : 'bg-slate-900/90 border-slate-700'}`}>
+            <div>
+              <p className="text-xs font-mono text-slate-400">{solved ? 'MISI SELESAI' : 'MISI: TEMUKAN RANJAU (NILAI 0.5)'}</p>
+              <p className={`text-sm md:text-base font-orbitron font-bold ${solved ? 'text-emerald-400' : 'text-white'}`}>
+                {solved ? 'Ranjau berhasil dilacak dan diamankan!' : 'Putar dial hingga menyentuh garis merah.'}
+              </p>
+            </div>
+            {solved && (
+              <button onClick={() => navigate('/map')} className="cursor-pointer px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-orbitron text-xs rounded-lg flex items-center gap-2 shadow-[0_0_15px_#10B981]">
+                KEMBALI KE PETA <ChevronRight className="w-4 h-4" />
+              </button>
+            )}
+          </div>
+        </section>
       </main>
-      <footer className="relative z-10 text-center text-xs font-mono text-slate-500 border-t border-slate-800 pt-3">
-        SISTEM NAVIGASI: KILANG AEGIS OCEAN-X
-      </footer>
     </div>
   );
 };
@@ -386,7 +591,6 @@ export const BossStage: React.FC = () => {
     if (opt?.correct) {
       setBossHp(0);
       setFeedback("SERANGAN BERHASIL! Enkripsi Kastolan runtuh sepenuhnya!");
-      // Boss dikalahkan, pastikan bisa loncat ke quotes
       localStorage.setItem('trigoverse_progress', '5');
     } else {
       setFeedback("SALAH! Pertahanan Kastolan masih aktif.");
@@ -399,7 +603,7 @@ export const BossStage: React.FC = () => {
 
       <header className="relative z-10 flex items-center justify-between border-b border-red-900/60 pb-3">
         <div className="flex items-center gap-3">
-          <button onClick={() => navigate('/map')} className="p-1.5 rounded-lg border border-red-700 hover:border-red-400 text-red-300 transition-colors flex items-center gap-2">
+          <button onClick={() => navigate('/map')} className="cursor-pointer p-1.5 rounded-lg border border-red-700 hover:border-red-400 text-red-300 transition-colors flex items-center gap-2">
             <ArrowLeft className="w-4 h-4" /><span className="text-xs font-mono hidden sm:inline">PETA</span>
           </button>
           <ShieldAlert className="w-6 h-6 text-red-500 animate-pulse hidden md:block" />
@@ -423,7 +627,7 @@ export const BossStage: React.FC = () => {
               <p className="font-rajdhani text-lg text-slate-200 mb-4">{question.prompt}</p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
                 {question.options.map((opt) => (
-                  <button key={opt.id} onClick={() => setSelectedAnswer(opt.id)} className={`p-3.5 rounded-xl border text-left text-sm font-mono transition-all ${selectedAnswer === opt.id ? 'border-cyan-400 bg-cyan-950/80 text-cyan-200' : 'border-slate-800 bg-slate-900/60'}`}>
+                  <button key={opt.id} onClick={() => setSelectedAnswer(opt.id)} className={`cursor-pointer p-3.5 rounded-xl border text-left text-sm font-mono transition-all ${selectedAnswer === opt.id ? 'border-cyan-400 bg-cyan-950/80 text-cyan-200' : 'border-slate-800 bg-slate-900/60'}`}>
                     {opt.text}
                   </button>
                 ))}
@@ -431,12 +635,12 @@ export const BossStage: React.FC = () => {
               {feedback && (
                 <div className={`p-3 rounded-lg text-sm font-mono mb-4 ${feedback.includes('BERHASIL') ? 'bg-emerald-950 text-emerald-300' : 'bg-red-950 text-red-300'}`}>{feedback}</div>
               )}
-              <button onClick={handleAttack} disabled={selectedAnswer === null} className="w-full py-3 bg-red-600 hover:bg-red-500 text-white font-orbitron font-bold text-sm rounded-xl transition-all">EKSEKUSI PEMULIHAN</button>
+              <button onClick={handleAttack} disabled={selectedAnswer === null} className="cursor-pointer w-full py-3 bg-red-600 hover:bg-red-500 text-white font-orbitron font-bold text-sm rounded-xl transition-all">EKSEKUSI PEMULIHAN</button>
             </div>
           ) : (
             <div className="text-center py-6 space-y-4">
               <h3 className="font-orbitron font-bold text-2xl text-emerald-300">MALWARE DIBERSIHKAN!</h3>
-              <button onClick={() => navigate('/quotes')} className="px-8 py-3 bg-cyan-500 text-slate-950 font-orbitron font-bold rounded-xl flex items-center justify-center mx-auto gap-2">
+              <button onClick={() => navigate('/quotes')} className="cursor-pointer px-8 py-3 bg-cyan-500 text-slate-950 font-orbitron font-bold rounded-xl flex items-center justify-center mx-auto gap-2">
                 LIHAT KESIMPULAN <ChevronRight className="w-4 h-4" />
               </button>
             </div>
@@ -454,14 +658,12 @@ export const EndQuotes: React.FC = () => {
   const navigate = useNavigate();
 
   const handlePlayAgain = () => {
-    // Reset progress kembali ke 1 saat mengulang permainan
     localStorage.setItem('trigoverse_progress', '1');
     navigate('/');
   };
 
   return (
     <div className="w-screen h-screen relative overflow-hidden bg-[radial-gradient(ellipse_at_center,_#1e1b4b_0%,_#090d16_60%,_#020617_100%)] text-white flex flex-col justify-between p-6 select-none">
-      {/* Background Grid */}
       <div className="absolute inset-0 bg-[radial-gradient(#38bdf8_1px,transparent_1px)] [background-size:32px_32px] opacity-20 pointer-events-none" />
 
       <header className="relative z-10 flex items-center justify-between border-b border-indigo-900/60 pb-3">
@@ -471,7 +673,7 @@ export const EndQuotes: React.FC = () => {
         </div>
         <button
           onClick={() => navigate('/menu')}
-          className="px-3.5 py-1.5 rounded-lg border border-slate-700 hover:border-cyan-400 text-xs font-mono text-slate-300 transition-colors cursor-pointer flex items-center gap-2"
+          className="cursor-pointer px-3.5 py-1.5 rounded-lg border border-slate-700 hover:border-cyan-400 text-xs font-mono text-slate-300 transition-colors flex items-center gap-2"
         >
           <ArrowLeft className="w-4 h-4" /> MENU UTAMA
         </button>
@@ -497,22 +699,18 @@ export const EndQuotes: React.FC = () => {
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
           <button
             onClick={handlePlayAgain}
-            className="w-full sm:w-auto px-6 py-3 bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-orbitron text-xs font-bold tracking-wider uppercase rounded-xl shadow-[0_0_20px_rgba(6,182,212,0.4)] transition-all cursor-pointer"
+            className="cursor-pointer w-full sm:w-auto px-6 py-3 bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-orbitron text-xs font-bold tracking-wider uppercase rounded-xl shadow-[0_0_20px_rgba(6,182,212,0.4)] transition-all"
           >
             MAIN LAGI DARI AWAL
           </button>
           <button
             onClick={() => navigate('/menu')}
-            className="w-full sm:w-auto px-6 py-3 bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-orbitron text-xs font-bold tracking-wider uppercase rounded-xl transition-all cursor-pointer"
+            className="cursor-pointer w-full sm:w-auto px-6 py-3 bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-orbitron text-xs font-bold tracking-wider uppercase rounded-xl transition-all"
           >
             MENU UTAMA
           </button>
         </div>
       </main>
-
-      <footer className="relative z-10 text-center text-xs font-mono text-slate-500">
-        TRIGOVERSE 2026 // MEDIA PEMBELAJARAN MATEMATIKA BERBASIS CERITA VISUAL NOVEL
-      </footer>
     </div>
   );
 };
@@ -529,7 +727,7 @@ export const MainMenu: React.FC = () => {
 
       <header className="relative z-10 flex items-center justify-between border-b border-slate-800 pb-3">
         <div className="flex items-center gap-2">
-          <button onClick={() => navigate('/')} className="p-1.5 rounded-lg border border-slate-700 hover:border-cyan-400 text-slate-300 transition-colors cursor-pointer mr-2">
+          <button onClick={() => navigate('/')} className="cursor-pointer p-1.5 rounded-lg border border-slate-700 hover:border-cyan-400 text-slate-300 transition-colors mr-2">
             <ArrowLeft className="w-4 h-4" />
           </button>
           <span className="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-ping" />
@@ -548,7 +746,7 @@ export const MainMenu: React.FC = () => {
 
         <button
           onClick={() => navigate('/')}
-          className="w-full p-4 rounded-xl bg-slate-900/90 hover:bg-cyan-950/80 border border-cyan-500/40 hover:border-cyan-400 text-left font-orbitron text-sm font-bold flex items-center justify-between shadow-lg transition-all cursor-pointer group"
+          className="cursor-pointer w-full p-4 rounded-xl bg-slate-900/90 hover:bg-cyan-950/80 border border-cyan-500/40 hover:border-cyan-400 text-left font-orbitron text-sm font-bold flex items-center justify-between shadow-lg transition-all group"
         >
           <div className="flex items-center gap-3">
             <Play className="w-5 h-5 text-cyan-400 group-hover:scale-110 transition-transform" />
@@ -559,7 +757,7 @@ export const MainMenu: React.FC = () => {
 
         <button
           onClick={() => navigate('/intro')}
-          className="w-full p-4 rounded-xl bg-slate-900/90 hover:bg-cyan-950/80 border border-cyan-500/40 hover:border-cyan-400 text-left font-orbitron text-sm font-bold flex items-center justify-between shadow-lg transition-all cursor-pointer group"
+          className="cursor-pointer w-full p-4 rounded-xl bg-slate-900/90 hover:bg-cyan-950/80 border border-cyan-500/40 hover:border-cyan-400 text-left font-orbitron text-sm font-bold flex items-center justify-between shadow-lg transition-all group"
         >
           <div className="flex items-center gap-3">
             <Terminal className="w-5 h-5 text-cyan-400 group-hover:scale-110 transition-transform" />
@@ -570,7 +768,7 @@ export const MainMenu: React.FC = () => {
 
         <button
           onClick={() => navigate('/confirmation')}
-          className="w-full p-4 rounded-xl bg-slate-900/90 hover:bg-cyan-950/80 border border-cyan-500/40 hover:border-cyan-400 text-left font-orbitron text-sm font-bold flex items-center justify-between shadow-lg transition-all cursor-pointer group"
+          className="cursor-pointer w-full p-4 rounded-xl bg-slate-900/90 hover:bg-cyan-950/80 border border-cyan-500/40 hover:border-cyan-400 text-left font-orbitron text-sm font-bold flex items-center justify-between shadow-lg transition-all group"
         >
           <div className="flex items-center gap-3">
             <ShieldAlert className="w-5 h-5 text-cyan-400 group-hover:scale-110 transition-transform" />
@@ -581,7 +779,7 @@ export const MainMenu: React.FC = () => {
 
         <button
           onClick={() => navigate('/map')}
-          className="w-full p-4 rounded-xl bg-slate-900/90 hover:bg-cyan-950/80 border border-cyan-500/40 hover:border-cyan-400 text-left font-orbitron text-sm font-bold flex items-center justify-between shadow-lg transition-all cursor-pointer group"
+          className="cursor-pointer w-full p-4 rounded-xl bg-slate-900/90 hover:bg-cyan-950/80 border border-cyan-500/40 hover:border-cyan-400 text-left font-orbitron text-sm font-bold flex items-center justify-between shadow-lg transition-all group"
         >
           <div className="flex items-center gap-3">
             <MapPin className="w-5 h-5 text-cyan-400 group-hover:scale-110 transition-transform" />
@@ -592,7 +790,7 @@ export const MainMenu: React.FC = () => {
 
         <button
           onClick={() => navigate('/boss')}
-          className="w-full p-4 rounded-xl bg-red-950/40 hover:bg-red-950/70 border border-red-500/40 hover:border-red-400 text-left font-orbitron text-sm font-bold flex items-center justify-between shadow-lg transition-all cursor-pointer group"
+          className="cursor-pointer w-full p-4 rounded-xl bg-red-950/40 hover:bg-red-950/70 border border-red-500/40 hover:border-red-400 text-left font-orbitron text-sm font-bold flex items-center justify-between shadow-lg transition-all group"
         >
           <div className="flex items-center gap-3">
             <Cpu className="w-5 h-5 text-red-400 group-hover:scale-110 transition-transform" />
