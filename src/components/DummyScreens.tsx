@@ -252,22 +252,22 @@ const sektor1Sequence = [
   { type: 'dialogue', bg: '/assets/bg-kabin-radar.jpg', char: '/assets/kaela-terbang.png', speaker: 'KAELA', tail: 'right', text: 'Coba lihat layar hologram ini, Kel. Misalnya kita punya sebuah segitiga siku-siku sama kaki. Nah, panjang dua sisinya adalah 1. Maka, dengan menggunakan Teorema Phytagoras, kita bisa mengetahui nilai dari sisi miring tersebut adalah ...' },
   
   // FASE MATERI
-  { type: 'materi', bg: '/assets/bg-hologram-materi.jpg', materiType: 'segitiga45' },
+  { type: 'materi', bg: '/assets/bg-kabin-hologram.jpg', materiType: 'segitiga45' },
   { type: 'dialogue', bg: '/assets/bg-kabin-hologram.jpg', char: '/assets/kaela-terbang.png', speaker: 'KAELA', tail: 'right', text: 'Sedangkan, untuk yang sudut 30 dan 60 derajat, lihat segitiga sama sisi dengan ini! Setiap sisinya memiliki panjang 2. Bagi dua segitiga tersebut. Menggunakan Teorema Phytagoras, maka panjang sisi tegaknya adalah ... ?' },
-  { type: 'materi', bg: '/assets/bg-hologram-materi.jpg', materiType: 'segitiga3060' },
-  { type: 'dialogue', bg: '/assets/bg-kabin-hologram.jpg', char: '/assets/mikael-terbang.png', speaker: 'MIKAEL', tail: 'left', text: 'Lihatlah layar hologram ku, El! Apakah seperti ini, El, nilai-nilai dari sudut istimewa itu?' },
-  { type: 'materi', bg: '/assets/bg-hologram-materi.jpg', materiType: 'tabel' },
-  { type: 'dialogue', bg: '/assets/bg-kabin-hologram.jpg', char: '/assets/kaela-terbang.png', speaker: 'KAELA', tail: 'right', text: 'Sipp, kamu keren, Kel! Tapi, ada cara cepetnya, loh. Lihatlah layar hologram ini!' },
+  { type: 'materi', bg: '/assets/bg-kabin-hologram.jpg', materiType: 'segitiga3060' },
+  { type: 'dialogue', bg: '/assets/bg-kabin-hologram1.jpg', char: '/assets/mikael-terbang.png', speaker: 'MIKAEL', tail: 'left', text: 'Lihatlah layar hologram ku, El! Apakah seperti ini, El, nilai-nilai dari sudut istimewa itu?' },
+  { type: 'materi', bg: '/assets/bg-kabin-hologram1.jpg', materiType: 'tabel' },
+  { type: 'dialogue', bg: '/assets/bg-kabin-hologram2.jpg', char: '/assets/kaela-terbang.png', speaker: 'KAELA', tail: 'right', text: 'Sipp, kamu keren, Kel! Tapi, ada cara cepetnya, loh. Lihatlah layar hologram ini!' },
   { type: 'materi', bg: '/assets/bg-hologram-materi.jpg', materiType: 'cheatcode' },
-  { type: 'dialogue', bg: '/assets/bg-kabin-hologram.jpg', char: '/assets/mikael-terbang.png', speaker: 'MIKAEL', tail: 'left', text: 'Ohh, aku paham!! Enak kalo gitu, El, kita punya Cheat Code biar bisa lebih cepet nyari nilai sin dan cos nya. Terus gimana dengan nilai tan? Gimana cara kita nyari nilainya?' },
-  { type: 'dialogue', bg: '/assets/bg-kabin-hologram.jpg', char: '/assets/kaela-terbang.png', speaker: 'KAELA', tail: 'right', text: 'Nah, kalo nilai tan, mudah aja. Karena nilai tan didapatkan dari sin dibagi cos, kita bisa langsung membagi nilai pembilangnya milik sin dengan milik cos.' },
-  { type: 'dialogue', bg: '/assets/bg-kabin-hologram.jpg', char: '/assets/mikael-terbang.png', speaker: 'MIKAEL', tail: 'left', text: 'Lalu, jika sudut istimewa cuma sampe 90, gimana dengan sudut-sudut lain yang lebih besar? Gimana kita cari tahunya?' },
-  { type: 'dialogue', bg: '/assets/bg-kabin-hologram.jpg', char: '/assets/kaela-terbang.png', speaker: 'KAELA', tail: 'right', text: 'Kita bisa pakai Kuadran. Kuadran adalah suatu area pada sudut yang dibatasi oleh sudut 90, 180, 270, dan 360. Ayo kita lihat gambar di layar hologram ini!' },
+  { type: 'dialogue', bg: '/assets/bg-kabin-hologram3.jpg', char: '/assets/mikael-terbang.png', speaker: 'MIKAEL', tail: 'left', text: 'Ohh, aku paham!! Enak kalo gitu, El, kita punya Cheat Code biar bisa lebih cepet nyari nilai sin dan cos nya. Terus gimana dengan nilai tan? Gimana cara kita nyari nilainya?' },
+  { type: 'dialogue', bg: '/assets/bg-kabin-hologram4.jpg', char: '/assets/kaela-terbang.png', speaker: 'KAELA', tail: 'right', text: 'Nah, kalo nilai tan, mudah aja. Karena nilai tan didapatkan dari sin dibagi cos, kita bisa langsung membagi nilai pembilangnya milik sin dengan milik cos.' },
+  { type: 'dialogue', bg: '/assets/bg-kabin-hologram5.jpg', char: '/assets/mikael-terbang.png', speaker: 'MIKAEL', tail: 'left', text: 'Lalu, jika sudut istimewa cuma sampe 90, gimana dengan sudut-sudut lain yang lebih besar? Gimana kita cari tahunya?' },
+  { type: 'dialogue', bg: '/assets/bg-kabin-hologram5.jpg', char: '/assets/kaela-terbang.png', speaker: 'KAELA', tail: 'right', text: 'Kita bisa pakai Kuadran. Kuadran adalah suatu area pada sudut yang dibatasi oleh sudut 90, 180, 270, dan 360. Ayo kita lihat gambar di layar hologram ini!' },
   { type: 'materi', bg: '/assets/bg-hologram-materi.jpg', materiType: 'kuadran' },
-  { type: 'dialogue', bg: '/assets/bg-kabin-hologram.jpg', char: '/assets/kaela-terbang.png', speaker: 'KAELA', tail: 'right', text: 'Misalnya kita mau cari sin 150°. Karena sudut 150° ada di kuadran II, jadi kita menggunakan rumus sin (180°-150°) = +sin 30° = 1/2. Karena di kuadran II nilai sin positif, maka sin dari 150° adalah 1/2.' },
-  { type: 'dialogue', bg: '/assets/bg-kabin-kemudi.jpg', char: '/assets/mikael-terbang.png', speaker: 'MIKAEL', tail: 'left', text: 'Ohh, begitu. Aku paham sekarang. Makasih El udah jelasin ke aku.' },
-  { type: 'dialogue', bg: '/assets/bg-kabin-kemudi.jpg', char: '/assets/kaela-terbang.png', speaker: 'KAELA', tail: 'right', text: 'Sama-sama, Kel. Ayo sekarang kita fokus lagi ke misi. Kilang Ultra Oceanic-X udah dekat. Kita harus mempersiapkan diri untuk menghadapi apapun di sana.' },
-  { type: 'dialogue', bg: '/assets/bg-kabin-kemudi.jpg', char: '/assets/mikael-terbang.png', speaker: 'MIKAEL', tail: 'left', text: 'Baik, El. Ayo kita siap-siap!!' }
+  { type: 'dialogue', bg: '/assets/bg-kabin-hologram6.jpg', char: '/assets/kaela-terbang.png', speaker: 'KAELA', tail: 'right', text: 'Misalnya kita mau cari sin 150°. Karena sudut 150° ada di kuadran II, jadi kita menggunakan rumus sin (180°-150°) = +sin 30° = 1/2. Karena di kuadran II nilai sin positif, maka sin dari 150° adalah 1/2.' },
+  { type: 'dialogue', bg: '/assets/bg-kabin-hologram7.jpg', char: '/assets/mikael-terbang.png', speaker: 'MIKAEL', tail: 'left', text: 'Ohh, begitu. Aku paham sekarang. Makasih El udah jelasin ke aku.' },
+  { type: 'dialogue', bg: '/assets/bg-kabin-hologram7.jpg', char: '/assets/kaela-terbang.png', speaker: 'KAELA', tail: 'right', text: 'Sama-sama, Kel. Ayo sekarang kita fokus lagi ke misi. Kilang Ultra Oceanic-X udah dekat. Kita harus mempersiapkan diri untuk menghadapi apapun di sana.' },
+  { type: 'dialogue', bg: '/assets/bg-kabin-hologram7.jpg', char: '/assets/mikael-terbang.png', speaker: 'MIKAEL', tail: 'left', text: 'Baik, El. Ayo kita siap-siap!!' }
 ];
 
 /**
