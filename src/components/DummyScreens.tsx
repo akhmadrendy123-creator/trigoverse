@@ -233,8 +233,45 @@ export const LevelMap: React.FC = () => {
 };
 
 /**
+ * DATA ALUR CERITA SEKTOR 1
+ * (Diletakkan di luar komponen untuk mencegah React Infinite Re-render Loop)
+ */
+const sektor1Sequence = [
+  { type: 'dialogue', bg: '/assets/bg-kapal-selam.jpg', char: '/assets/mikael-terbang.png', speaker: 'MIKAEL', tail: 'left', text: 'Misi kita sangat penting untuk pasokan energi negara kita. Ada apa, El? Kenapa radarnya tiba-tiba berbunyi?' },
+  { type: 'dialogue', bg: '/assets/bg-kapal-selam.jpg', char: '/assets/kaela-terbang.png', speaker: 'KAELA', tail: 'right', text: 'Radar kita mendeteksi ada ranjau yang tersebar. Tapi, kita belum tahu di kedalaman seberapa ranjau itu berada. Kita harus memanfaatkan radar sudut istimewa. Radar ini berbentuk grafik sin dan grafik cos. Kita harus memasukkan sudutnya secara manual supaya kita bisa mengetahui kedalaman pasti ranjau itu berada.' },
+  
+  // FASE SIMULASI
+  { type: 'simulation' },
+  
+  // PASCA SIMULASI
+  { type: 'dialogue', bg: '/assets/bg-kabin-radar.jpg', char: '/assets/mikael-terbang.png', speaker: 'MIKAEL', tail: 'left', text: 'Fiuh, untung kita berhasil mendeteksi setiap ranjau yang tersebar di berbagai kedalaman. Tapi, kenapa ya kok radar kita baru bisa mendeteksinya secara manual dengan menyesuaikan sudutnya?' },
+  { type: 'dialogue', bg: '/assets/bg-kabin-radar.jpg', char: '/assets/kaela-terbang.png', speaker: 'KAELA', tail: 'right', text: 'Itu karena radar kita menggunakan grafik fungsi trigonometri untuk mendeteksi di kedalaman tertentu. Grafik itu akan berubah menyesuaikan sudut yang kita masukkan.' },
+  { type: 'dialogue', bg: '/assets/bg-kabin-radar.jpg', char: '/assets/mikael-terbang.png', speaker: 'MIKAEL', tail: 'left', text: 'Tapi kenapa mereka hanya meletakkan ranjau itu di kedalaman yang sesuai dengan sudut tertentu? Ada apa dengan sudut-sudut tersebut?' },
+  { type: 'dialogue', bg: '/assets/bg-kabin-radar.jpg', char: '/assets/kaela-terbang.png', speaker: 'KAELA', tail: 'right', text: 'Sudut-sudut tersebut adalah Sudut Istimewa. Kenapa disebut begitu? Soalnya nilai sin dan cos dari sudut-sudut tersebut bukan angka desimal acak seperti sudut-sudut lainnya. Misalnya, nilai sin dari sudut 30 derajat adalah 1/2. Berbeda dengan nilai sin dari sudut 25 derajat yang nilainya 0,42261...' },
+  { type: 'dialogue', bg: '/assets/bg-kabin-radar.jpg', char: '/assets/mikael-terbang.png', speaker: 'MIKAEL', tail: 'left', text: 'Ohh, begitu. Emang, dari mana nilai sin dan cos dari sudut istimewa tersebut?' },
+  { type: 'dialogue', bg: '/assets/bg-kabin-radar.jpg', char: '/assets/kaela-terbang.png', speaker: 'KAELA', tail: 'right', text: 'Coba lihat layar hologram ini, Kel. Misalnya kita punya sebuah segitiga siku-siku sama kaki. Nah, panjang dua sisinya adalah 1. Maka, dengan menggunakan Teorema Phytagoras, kita bisa mengetahui nilai dari sisi miring tersebut adalah ...' },
+  
+  // FASE MATERI
+  { type: 'materi', bg: '/assets/bg-hologram-materi.jpg', materiType: 'segitiga45' },
+  { type: 'dialogue', bg: '/assets/bg-kabin-hologram.jpg', char: '/assets/kaela-terbang.png', speaker: 'KAELA', tail: 'right', text: 'Sedangkan, untuk yang sudut 30 dan 60 derajat, lihat segitiga sama sisi dengan ini! Setiap sisinya memiliki panjang 2. Bagi dua segitiga tersebut. Menggunakan Teorema Phytagoras, maka panjang sisi tegaknya adalah ... ?' },
+  { type: 'materi', bg: '/assets/bg-hologram-materi.jpg', materiType: 'segitiga3060' },
+  { type: 'dialogue', bg: '/assets/bg-kabin-hologram.jpg', char: '/assets/mikael-terbang.png', speaker: 'MIKAEL', tail: 'left', text: 'Lihatlah layar hologram ku, El! Apakah seperti ini, El, nilai-nilai dari sudut istimewa itu?' },
+  { type: 'materi', bg: '/assets/bg-hologram-materi.jpg', materiType: 'tabel' },
+  { type: 'dialogue', bg: '/assets/bg-kabin-hologram.jpg', char: '/assets/kaela-terbang.png', speaker: 'KAELA', tail: 'right', text: 'Sipp, kamu keren, Kel! Tapi, ada cara cepetnya, loh. Lihatlah layar hologram ini!' },
+  { type: 'materi', bg: '/assets/bg-hologram-materi.jpg', materiType: 'cheatcode' },
+  { type: 'dialogue', bg: '/assets/bg-kabin-hologram.jpg', char: '/assets/mikael-terbang.png', speaker: 'MIKAEL', tail: 'left', text: 'Ohh, aku paham!! Enak kalo gitu, El, kita punya Cheat Code biar bisa lebih cepet nyari nilai sin dan cos nya. Terus gimana dengan nilai tan? Gimana cara kita nyari nilainya?' },
+  { type: 'dialogue', bg: '/assets/bg-kabin-hologram.jpg', char: '/assets/kaela-terbang.png', speaker: 'KAELA', tail: 'right', text: 'Nah, kalo nilai tan, mudah aja. Karena nilai tan didapatkan dari sin dibagi cos, kita bisa langsung membagi nilai pembilangnya milik sin dengan milik cos.' },
+  { type: 'dialogue', bg: '/assets/bg-kabin-hologram.jpg', char: '/assets/mikael-terbang.png', speaker: 'MIKAEL', tail: 'left', text: 'Lalu, jika sudut istimewa cuma sampe 90, gimana dengan sudut-sudut lain yang lebih besar? Gimana kita cari tahunya?' },
+  { type: 'dialogue', bg: '/assets/bg-kabin-hologram.jpg', char: '/assets/kaela-terbang.png', speaker: 'KAELA', tail: 'right', text: 'Kita bisa pakai Kuadran. Kuadran adalah suatu area pada sudut yang dibatasi oleh sudut 90, 180, 270, dan 360. Ayo kita lihat gambar di layar hologram ini!' },
+  { type: 'materi', bg: '/assets/bg-hologram-materi.jpg', materiType: 'kuadran' },
+  { type: 'dialogue', bg: '/assets/bg-kabin-hologram.jpg', char: '/assets/kaela-terbang.png', speaker: 'KAELA', tail: 'right', text: 'Misalnya kita mau cari sin 150°. Karena sudut 150° ada di kuadran II, jadi kita menggunakan rumus sin (180°-150°) = +sin 30° = 1/2. Karena di kuadran II nilai sin positif, maka sin dari 150° adalah 1/2.' },
+  { type: 'dialogue', bg: '/assets/bg-kabin-kemudi.jpg', char: '/assets/mikael-terbang.png', speaker: 'MIKAEL', tail: 'left', text: 'Ohh, begitu. Aku paham sekarang. Makasih El udah jelasin ke aku.' },
+  { type: 'dialogue', bg: '/assets/bg-kabin-kemudi.jpg', char: '/assets/kaela-terbang.png', speaker: 'KAELA', tail: 'right', text: 'Sama-sama, Kel. Ayo sekarang kita fokus lagi ke misi. Kilang Ultra Oceanic-X udah dekat. Kita harus mempersiapkan diri untuk menghadapi apapun di sana.' },
+  { type: 'dialogue', bg: '/assets/bg-kabin-kemudi.jpg', char: '/assets/mikael-terbang.png', speaker: 'MIKAEL', tail: 'left', text: 'Baik, El. Ayo kita siap-siap!!' }
+];
+
+/**
  * 3. StoryLevel (/story/:id)
- * REDESIGN: Animasi Typewriter, Logic COS diperbaiki, & UI Hologram SVG
  */
 export const StoryLevel: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -254,42 +291,7 @@ export const StoryLevel: React.FC = () => {
   const [solved, setSolved] = useState<boolean>(false);
   const canvasRef = React.useRef<HTMLCanvasElement>(null);
 
-  // === DATA ALUR CERITA SEKTOR 1 (Dialog 100% Sesuai PDF & Background Bervariasi) ===
-  const sequence = [
-    { type: 'dialogue', bg: '/assets/bg-kapal-selam.jpg', char: '/assets/mikael-terbang.png', speaker: 'MIKAEL', tail: 'left', text: 'Misi kita sangat penting untuk pasokan energi negara kita- Ada apa, El? Kenapa radarnya tiba-tiba berbunyi?' },
-    { type: 'dialogue', bg: '/assets/bg-kapal-selam.jpg', char: '/assets/kaela-terbang.png', speaker: 'KAELA', tail: 'right', text: 'Radar kita mendeteksi ada ranjau yang tersebar. Tapi, kita belum tahu di kedalaman seberapa ranjau itu berada. Kita harus memanfaatkan radar sudut istimewa. Radar ini berbentuk grafik sin dan grafik cos. Kita harus memasukkan sudutnya secara manual supaya kita bisa mengetahui kedalaman pasti ranjau itu berada.' },
-    
-    // FASE SIMULASI
-    { type: 'simulation' },
-    
-    // PASCA SIMULASI
-    { type: 'dialogue', bg: '/assets/bg-kabin-radar.jpg', char: '/assets/mikael-terbang.png', speaker: 'MIKAEL', tail: 'left', text: 'Fiuh, untung kita berhasil mendeteksi setiap ranjau yang tersebar di berbagai kedalaman. Tapi, kenapa ya kok radar kita baru bisa mendeteksinya secara manual dengan menyesuaikan sudutnya?' },
-    { type: 'dialogue', bg: '/assets/bg-kabin-radar.jpg', char: '/assets/kaela-terbang.png', speaker: 'KAELA', tail: 'right', text: 'Itu karena radar kita menggunakan grafik fungsi trigonometri untuk mendeteksi di kedalaman tertentu. Grafik itu akan berubah menyesuaikan sudut yang kita masukkan.' },
-    { type: 'dialogue', bg: '/assets/bg-kabin-radar.jpg', char: '/assets/mikael-terbang.png', speaker: 'MIKAEL', tail: 'left', text: 'Tapi kenapa mereka hanya meletakkan ranjau itu di kedalaman yang sesuai dengan sudut tertentu? Ada apa dengan sudut-sudut tersebut?' },
-    { type: 'dialogue', bg: '/assets/bg-kabin-radar.jpg', char: '/assets/kaela-terbang.png', speaker: 'KAELA', tail: 'right', text: 'Sudut-sudut tersebut adalah Sudut Istimewa. Kenapa disebut begitu? Soalnya nilai sin dan cos dari sudut-sudut tersebut bukan angka desimal acak seperti sudut-sudut lainnya. Misalnya, nilai sin dari sudut 30 derajat adalah 1/2. Berbeda dengan nilai sin dari sudut 25 derajat yang nilainya 0,42261...' },
-    { type: 'dialogue', bg: '/assets/bg-kabin-radar.jpg', char: '/assets/mikael-terbang.png', speaker: 'MIKAEL', tail: 'left', text: 'Ohh, begitu. Emang, dari mana nilai sin dan cos dari sudut istimewa tersebut?' },
-    { type: 'dialogue', bg: '/assets/bg-kabin-radar.jpg', char: '/assets/kaela-terbang.png', speaker: 'KAELA', tail: 'right', text: 'Coba lihat layar hologram ini, Kel. Misalnya kita punya sebuah segitiga siku-siku sama kaki. Nah, panjang dua sisinya adalah 1. Maka, dengan menggunakan Teorema Phytagoras, kita bisa mengetahui nilai dari sisi miring tersebut adalah ...' },
-    
-    // FASE MATERI
-    { type: 'materi', bg: '/assets/bg-hologram-materi.jpg', materiType: 'segitiga45' },
-    { type: 'dialogue', bg: '/assets/bg-kabin-hologram.jpg', char: '/assets/kaela-terbang.png', speaker: 'KAELA', tail: 'right', text: 'Sedangkan, untuk yang sudut 30 dan 60 derajat, lihat segitiga sama sisi dengan ini! Setiap sisinya memiliki panjang 2. Bagi dua segitiga tersebut. Menggunakan Teorema Phytagoras, maka panjang sisi tegaknya adalah ... ?' },
-    { type: 'materi', bg: '/assets/bg-hologram-materi.jpg', materiType: 'segitiga3060' },
-    { type: 'dialogue', bg: '/assets/bg-kabin-hologram.jpg', char: '/assets/mikael-terbang.png', speaker: 'MIKAEL', tail: 'left', text: 'Lihatlah layar hologram ku, El! Apakah seperti ini, El, nilai-nilai dari sudut istimewa itu?' },
-    { type: 'materi', bg: '/assets/bg-hologram-materi.jpg', materiType: 'tabel' },
-    { type: 'dialogue', bg: '/assets/bg-kabin-hologram.jpg', char: '/assets/kaela-terbang.png', speaker: 'KAELA', tail: 'right', text: 'Sipp, kamu keren, Kel! Tapi, ada cara cepetnya, loh. Lihatlah layar hologram ini!' },
-    { type: 'materi', bg: '/assets/bg-hologram-materi.jpg', materiType: 'cheatcode' },
-    { type: 'dialogue', bg: '/assets/bg-kabin-hologram.jpg', char: '/assets/mikael-terbang.png', speaker: 'MIKAEL', tail: 'left', text: 'Ohh, aku paham!! Enak kalo gitu, El, kita punya Cheat Code biar bisa lebih cepet nyari nilai sin dan cos nya. Terus gimana dengan nilai tan? Gimana cara kita nyari nilainya?' },
-    { type: 'dialogue', bg: '/assets/bg-kabin-hologram.jpg', char: '/assets/kaela-terbang.png', speaker: 'KAELA', tail: 'right', text: 'Nah, kalo nilai tan, mudah aja. Karena nilai tan didapatkan dari sin dibagi cos, kita bisa langsung membagi nilai pembilangnya milik sin dengan milik cos.' },
-    { type: 'dialogue', bg: '/assets/bg-kabin-hologram.jpg', char: '/assets/mikael-terbang.png', speaker: 'MIKAEL', tail: 'left', text: 'Lalu, jika sudut istimewa cuma sampe 90, gimana dengan sudut-sudut lain yang lebih besar? Gimana kita cari tahunya?' },
-    { type: 'dialogue', bg: '/assets/bg-kabin-hologram.jpg', char: '/assets/kaela-terbang.png', speaker: 'KAELA', tail: 'right', text: 'Kita bisa pakai Kuadran. Kuadran adalah suatu area pada sudut yang dibatasi oleh sudut 90, 180, 270, dan 360. Ayo kita lihat gambar di layar hologram ini!' },
-    { type: 'materi', bg: '/assets/bg-hologram-materi.jpg', materiType: 'kuadran' },
-    { type: 'dialogue', bg: '/assets/bg-kabin-hologram.jpg', char: '/assets/kaela-terbang.png', speaker: 'KAELA', tail: 'right', text: 'Misalnya kita mau cari sin 150°. Karena sudut 150° ada di kuadran II, jadi kita menggunakan rumus sin (180°-150°) = +sin 30° = 1/2. Karena di kuadran II nilai sin positif, maka sin dari 150° adalah 1/2.' },
-    { type: 'dialogue', bg: '/assets/bg-kabin-kemudi.jpg', char: '/assets/mikael-terbang.png', speaker: 'MIKAEL', tail: 'left', text: 'Ohh, begitu. Aku paham sekarang. Makasih El udah jelasin ke aku.' },
-    { type: 'dialogue', bg: '/assets/bg-kabin-kemudi.jpg', char: '/assets/kaela-terbang.png', speaker: 'KAELA', tail: 'right', text: 'Sama-sama, Kel. Ayo sekarang kita fokus lagi ke misi. Kilang Ultra Oceanic-X udah dekat. Kita harus mempersiapkan diri untuk menghadapi apapun di sana.' },
-    { type: 'dialogue', bg: '/assets/bg-kabin-kemudi.jpg', char: '/assets/mikael-terbang.png', speaker: 'MIKAEL', tail: 'left', text: 'Baik, El. Ayo kita siap-siap!!' }
-  ];
-
-  const currentScene = sequence[currentStep];
+  const currentScene = sektor1Sequence[currentStep];
 
   // Efek Animasi Mengetik
   useEffect(() => {
@@ -297,7 +299,7 @@ export const StoryLevel: React.FC = () => {
     setIsTyping(true);
     setDisplayedText('');
     let charIndex = 0;
-    const speed = 30; // Kecepatan mengetik
+    const speed = 30; 
     const fullText = currentScene.text || '';
 
     const typeNextChar = () => {
@@ -314,10 +316,10 @@ export const StoryLevel: React.FC = () => {
     return () => {
       if (typewriterTimeoutRef.current) clearTimeout(typewriterTimeoutRef.current);
     };
-  }, [currentStep, currentScene]);
+  }, [currentStep]); // Kunci perbaikan: Hanya depend on currentStep
 
   const advanceStory = () => {
-    if (currentStep < sequence.length - 1) {
+    if (currentStep < sektor1Sequence.length - 1) {
       setCurrentStep(prev => prev + 1);
     } else {
       const saved = Number(localStorage.getItem('trigoverse_progress')) || 1;
@@ -338,7 +340,7 @@ export const StoryLevel: React.FC = () => {
     }
   };
 
-  // LOGIKA CANVAS SIMULASI RADAR (SUDAH FIX UNTUK COS)
+  // LOGIKA CANVAS SIMULASI RADAR
   useEffect(() => {
     if (currentScene.type !== 'simulation' || !canvasRef.current) return;
     const canvas = canvasRef.current;
@@ -406,7 +408,6 @@ export const StoryLevel: React.FC = () => {
     ctx.shadowColor = '#10B981';
     ctx.stroke();
 
-    // VALIDASI PERBAIKAN: SIN 30/150 DAN COS 60/300
     if (mode === 'SIN' && (angle === 30 || angle === 150)) {
        setSolved(true);
     } else if (mode === 'COS' && (angle === 60 || angle === 300)) {
@@ -414,7 +415,7 @@ export const StoryLevel: React.FC = () => {
     } else {
        setSolved(false);
     }
-  }, [angle, mode, currentScene]);
+  }, [angle, mode, currentStep]);
 
 
   // === RENDER FASE CERITA (DIALOGUE DENGAN TYPEWRITER) ===
@@ -484,7 +485,6 @@ export const StoryLevel: React.FC = () => {
           </h2>
 
           <div className="w-full min-h-[300px] flex flex-col items-center justify-center">
-            
             {/* MATERI 1: Segitiga 45 (Desain SVG) */}
             {currentScene.materiType === 'segitiga45' && (
               <div className="flex flex-col md:flex-row items-center gap-10">
@@ -586,29 +586,24 @@ export const StoryLevel: React.FC = () => {
             {/* MATERI 5: Kuadran */}
             {currentScene.materiType === 'kuadran' && (
               <div className="relative w-full max-w-2xl h-80 border-2 border-slate-700 rounded-xl overflow-hidden bg-slate-950/50">
-                {/* Garis Sumbu X & Y */}
                 <div className="absolute top-0 bottom-0 left-1/2 w-0.5 bg-cyan-500/50"></div>
                 <div className="absolute left-0 right-0 top-1/2 h-0.5 bg-cyan-500/50"></div>
                 
-                {/* K.I */}
                 <div className="absolute top-4 right-6 text-right">
                   <div className="text-emerald-400 font-bold font-orbitron text-lg drop-shadow-[0_0_5px_#34d399]">KUADRAN I</div>
                   <div className="text-white font-mono text-sm">SEMUA POSITIF</div>
                   <div className="text-slate-500 font-mono text-xs">(0° - 90°)</div>
                 </div>
-                {/* K.II */}
                 <div className="absolute top-4 left-6 text-left">
                   <div className="text-cyan-400 font-bold font-orbitron text-lg drop-shadow-[0_0_5px_#22d3ee]">KUADRAN II</div>
                   <div className="text-white font-mono text-sm">HANYA SINUS (+)</div>
                   <div className="text-slate-500 font-mono text-xs">(180° - α)</div>
                 </div>
-                {/* K.III */}
                 <div className="absolute bottom-4 left-6 text-left">
                   <div className="text-yellow-400 font-bold font-orbitron text-lg drop-shadow-[0_0_5px_#facc15]">KUADRAN III</div>
                   <div className="text-white font-mono text-sm">HANYA TANGEN (+)</div>
                   <div className="text-slate-500 font-mono text-xs">(180° + α)</div>
                 </div>
-                {/* K.IV */}
                 <div className="absolute bottom-4 right-6 text-right">
                   <div className="text-fuchsia-400 font-bold font-orbitron text-lg drop-shadow-[0_0_5px_#e879f9]">KUADRAN IV</div>
                   <div className="text-white font-mono text-sm">HANYA COSINUS (+)</div>
