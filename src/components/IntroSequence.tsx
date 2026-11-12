@@ -31,11 +31,11 @@ export const IntroSequence: React.FC = () => {
       id: 5, type: "full-image", src: "/assets/panel-alert.jpg", isAlert: true 
     },
     { 
-      id: 6, type: "dialogue", bg: "/assets/bg-kelas.jpg", isDark: true, char: "/assets/kaela-terbang.png", pos: "right-[-10%] md:right-0", bubblePos: "top-[10%] md:top-[15%] right-[10%] md:right-[32%]", tailPosition: "right", speaker: "KAELA", 
+      id: 6, type: "dialogue", bg: "/assets/bg-kelas.jpg", isDark: true, char: "/assets/kaela-serius.png", pos: "right-[-10%] md:right-0", bubblePos: "top-[10%] md:top-[15%] right-[10%] md:right-[32%]", tailPosition: "right", speaker: "KAELA", 
       text: "Panggilan enkripsi dari Markas Pusat. Ubah frekuensi audio ke Mode Privat, Mikael." 
     },
     { 
-      id: 7, type: "dialogue", bg: "/assets/bg-kelas.jpg", isDark: true, char: "/assets/mikael-terbang.png", pos: "left-[-10%] md:left-0", bubblePos: "top-[10%] md:top-[15%] left-[10%] md:left-[32%]", tailPosition: "left", speaker: "MIKAEL", 
+      id: 7, type: "dialogue", bg: "/assets/bg-kelas.jpg", isDark: true, char: "/assets/mikael-siaga.png", pos: "left-[-10%] md:left-0", bubblePos: "top-[10%] md:top-[15%] left-[10%] md:left-[32%]", tailPosition: "left", speaker: "MIKAEL", 
       text: "Terhubung. Agen Mikael dan Agen Kaila siap menerima instruksi." 
     },
     { 
