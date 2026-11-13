@@ -236,6 +236,10 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, ChevronRight, CheckCircle2, ShieldAlert } from 'lucide-react'; // Pastikan icon ini ter-import
 
+import React, { useState, useEffect, useRef } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import { ArrowLeft, ChevronRight, CheckCircle2, ShieldAlert } from 'lucide-react'; // Pastikan icon ini ter-import
+
 /**
  * DATA ALUR CERITA SEKTOR 1
  * Dialog disesuaikan dengan ejaan matematika yang tepat (PDF)
