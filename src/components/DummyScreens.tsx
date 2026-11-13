@@ -243,7 +243,7 @@ type SceneType = {
 };
 
 // === DATA ALUR CERITA SEKTOR 1 ===
-// CATATAN MATEMATIS: Untuk teks dialog, fraksi ditulis menyamping standard agar terbaca natural oleh narator. Pada tabel/rumus, fraksi dicetak vertikal.
+// CATATAN MATEMATIS: Pecahan ditampilkan tegak; nilai desimal pendekatan ditandai dengan ≈.
 const sektor1Sequence: SceneType[] = [
   { type: 'dialogue', bg: '/assets/bg-kabin-radar1.jpg', char: '/assets/mikael-terbang.png', speaker: 'MIKAEL', tail: 'left', text: 'Misi kita sangat penting untuk pasokan energi negara kita. Ada apa, El? Kenapa radarnya tiba-tiba berbunyi?' },
   { type: 'dialogue', bg: '/assets/bg-kabin-radar1.jpg', char: '/assets/kaela-terbang.png', speaker: 'KAELA', tail: 'right', text: 'Radar kita mendeteksi ada ranjau yang tersebar. Tapi, kita belum tahu di kedalaman seberapa ranjau itu berada. Kita harus memanfaatkan radar sudut istimewa. Radar ini berbentuk grafik sin θ dan grafik cos θ. Kita harus memasukkan sudutnya secara manual supaya kita bisa mengetahui kedalaman pasti ranjau itu berada.' },
@@ -253,38 +253,50 @@ const sektor1Sequence: SceneType[] = [
   { type: 'dialogue', bg: '/assets/bg-kabin-radar.jpg', char: '/assets/mikael-terbang.png', speaker: 'MIKAEL', tail: 'left', text: 'Fiuh, untung kita berhasil mendeteksi setiap ranjau yang tersebar di berbagai kedalaman. Tapi, kenapa ya kok radar kita baru bisa mendeteksinya secara manual dengan menyesuaikan sudutnya?' },
   { type: 'dialogue', bg: '/assets/bg-kabin-radar.jpg', char: '/assets/kaela-terbang.png', speaker: 'KAELA', tail: 'right', text: 'Itu karena radar kita menggunakan grafik fungsi trigonometri untuk mendeteksi di kedalaman tertentu. Grafik itu akan berubah menyesuaikan sudut yang kita masukkan.' },
   { type: 'dialogue', bg: '/assets/bg-kabin-radar.jpg', char: '/assets/mikael-terbang.png', speaker: 'MIKAEL', tail: 'left', text: 'Tapi kenapa mereka hanya meletakkan ranjau itu di kedalaman yang sesuai dengan sudut tertentu? Ada apa dengan sudut-sudut tersebut?' },
-  { type: 'dialogue', bg: '/assets/bg-kabin-radar.jpg', char: '/assets/kaela-terbang.png', speaker: 'KAELA', tail: 'right', text: 'Sudut-sudut tersebut adalah Sudut Istimewa. Kenapa disebut begitu? Soalnya nilai sin θ dan cos θ dari sudut-sudut tersebut bukan angka desimal acak seperti sudut-sudut lainnya. Misalnya, nilai sin 30° adalah 1 dibagi 2. Berbeda dengan nilai sin 25° yang nilainya 0,42261...' },
+  { type: 'dialogue', bg: '/assets/bg-kabin-radar.jpg', char: '/assets/kaela-terbang.png', speaker: 'KAELA', tail: 'right', text: 'Sudut-sudut itu disebut sudut istimewa karena nilai sinus dan kosinusnya dapat dinyatakan secara tepat dengan bilangan sederhana dan bentuk akar. Contohnya, sin 30° = ½. Untuk sudut 25°, nilai sin 25° tidak memiliki bentuk sederhana seperti itu; nilai desimalnya tidak berakhir dan tidak berulang, yaitu ≈ 0,4226…' },
   { type: 'dialogue', bg: '/assets/bg-kabin-radar.jpg', char: '/assets/mikael-terbang.png', speaker: 'MIKAEL', tail: 'left', text: 'Ohh, begitu. Emang, dari mana nilai sin dan cos dari sudut istimewa tersebut?' },
-  { type: 'dialogue', bg: '/assets/bg-kabin-radar.jpg', char: '/assets/kaela-terbang.png', speaker: 'KAELA', tail: 'right', text: 'Coba lihat layar hologram ini, Kel. Misalnya kita punya sebuah segitiga siku-siku sama kaki. Nah, panjang dua sisinya adalah 1. Maka, dengan menggunakan Teorema Pythagoras, kita bisa mengetahui nilai dari sisi miring tersebut adalah ...' },
+  { type: 'dialogue', bg: '/assets/bg-kabin-radar.jpg', char: '/assets/kaela-terbang.png', speaker: 'KAELA', tail: 'right', text: 'Pada segitiga siku-siku, sinus θ adalah perbandingan panjang sisi di depan θ dengan sisi miring, sedangkan kosinus θ adalah perbandingan panjang sisi siku-siku yang berdekatan dengan θ dengan sisi miring. Sisi miring selalu berhadapan dengan sudut siku-siku. Nilai tepatnya dapat kita peroleh dari segitiga khusus. Misalnya, jika kedua sisi siku-siku masing-masing panjangnya 1, berapakah panjang sisi miringnya menurut Teorema Pythagoras?' },
   
   { type: 'materi', bg: '/assets/bg-kabin-hologram.jpg', materiType: 'segitiga45' },
-  { type: 'dialogue', bg: '/assets/bg-kabin-hologram.jpg', char: '/assets/kaela-terbang.png', speaker: 'KAELA', tail: 'right', text: 'Sedangkan, untuk yang sudut 30° dan 60°, lihat segitiga sama sisi dengan ini! Setiap sisinya memiliki panjang 2. Bagi dua segitiga tersebut. Menggunakan Teorema Pythagoras, maka panjang sisi tegaknya adalah ... ?' },
+  { type: 'dialogue', bg: '/assets/bg-kabin-hologram.jpg', char: '/assets/kaela-terbang.png', speaker: 'KAELA', tail: 'right', text: 'Untuk sudut 30° dan 60°, kita mulai dari segitiga sama sisi dengan panjang setiap sisi 2, lalu membaginya menjadi dua melalui garis tinggi. Setiap segitiga siku-siku yang terbentuk memiliki sisi miring 2 dan alas 1. Menurut Teorema Pythagoras, berapakah panjang garis tingginya?' },
   { type: 'materi', bg: '/assets/bg-kabin-hologram.jpg', materiType: 'segitiga3060' },
   { type: 'dialogue', bg: '/assets/bg-kabin-hologram1.jpg', char: '/assets/mikael-terbang.png', speaker: 'MIKAEL', tail: 'left', text: 'Lihatlah layar hologram ku, El! Apakah seperti ini, El, nilai-nilai dari sudut istimewa itu?' },
   { type: 'materi', bg: '/assets/bg-kabin-hologram1.jpg', materiType: 'tabel' },
   { type: 'dialogue', bg: '/assets/bg-kabin-hologram2.jpg', char: '/assets/kaela-terbang.png', speaker: 'KAELA', tail: 'right', text: 'Sipp, kamu keren, Kel! Tapi, ada cara cepetnya, loh. Lihatlah layar hologram ini!' },
   { type: 'materi', bg: '/assets/bg-hologram-materi.jpg', materiType: 'cheatcode' },
   { type: 'dialogue', bg: '/assets/bg-kabin-hologram3.jpg', char: '/assets/mikael-terbang.png', speaker: 'MIKAEL', tail: 'left', text: 'Ohh, aku paham!! Enak kalo gitu, El, kita punya Cheat Code biar bisa lebih cepat mencari nilai sin θ dan cos θ. Terus gimana dengan nilai tan θ? Gimana cara kita nyari nilainya?' },
-  { type: 'dialogue', bg: '/assets/bg-kabin-hologram4.jpg', char: '/assets/kaela-terbang.png', speaker: 'KAELA', tail: 'right', text: 'Nah, kalo nilai tan θ, mudah aja. Karena nilai tan didapatkan dari sin dibagi cos, kita bisa langsung membagi nilai pembilangnya milik sin dengan milik cos. Jadi tan θ = sin θ ÷ cos θ' },
-  { type: 'dialogue', bg: '/assets/bg-kabin-hologram5.jpg', char: '/assets/mikael-terbang.png', speaker: 'MIKAEL', tail: 'left', text: 'Lalu, jika sudut istimewa cuma sampai 90°, gimana dengan sudut-sudut lain yang lebih besar? Gimana kita cari tahunya?' },
-  { type: 'dialogue', bg: '/assets/bg-kabin-hologram5.jpg', char: '/assets/kaela-terbang.png', speaker: 'KAELA', tail: 'right', text: 'Kita bisa pakai Kuadran. Kuadran adalah suatu area pada sudut yang dibatasi oleh sudut 90°, 180°, 270°, dan 360°. Ayo kita lihat gambar di layar hologram ini!' },
+  { type: 'dialogue', bg: '/assets/bg-kabin-hologram4.jpg', char: '/assets/kaela-terbang.png', speaker: 'KAELA', tail: 'right', text: 'Tangen θ diperoleh dengan membagi nilai sinus θ dengan nilai kosinus θ, selama cos θ ≠ 0. Jadi, tan θ = sin θ ÷ cos θ.' },
+  { type: 'dialogue', bg: '/assets/bg-kabin-hologram5.jpg', char: '/assets/mikael-terbang.png', speaker: 'MIKAEL', tail: 'left', text: 'Tabel tadi memuat sudut dari 0° sampai 90°. Bagaimana menentukan nilai fungsi trigonometri untuk sudut yang sisi akhirnya berada di kuadran lain?' },
+  { type: 'dialogue', bg: '/assets/bg-kabin-hologram5.jpg', char: '/assets/kaela-terbang.png', speaker: 'KAELA', tail: 'right', text: 'Bidang koordinat dibagi oleh sumbu x dan sumbu y menjadi empat kuadran. Sudut standar diukur dari sumbu x positif berlawanan arah jarum jam. Sudut acuan α adalah sudut lancip antara sisi akhir sudut dan sumbu x. Besar sudut acuan dan tanda fungsi trigonometri bergantung pada kuadrannya. Mari lihat diagramnya!' },
   { type: 'materi', bg: '/assets/bg-hologram-materi.jpg', materiType: 'kuadran' },
-  { type: 'dialogue', bg: '/assets/bg-kabin-hologram6.jpg', char: '/assets/kaela-terbang.png', speaker: 'KAELA', tail: 'right', text: 'Misalnya kita mau cari sin 150°. Karena sudut 150° ada di Kuadran II, jadi kita menggunakan rumus sin(180° - 150°) = +sin 30°. Karena di Kuadran II nilai sin θ positif, maka sin 150° adalah 1 dibagi 2.' },
+  { type: 'dialogue', bg: '/assets/bg-kabin-hologram6.jpg', char: '/assets/kaela-terbang.png', speaker: 'KAELA', tail: 'right', text: 'Contohnya, 150° berada di Kuadran II dan sudut acuannya 180° − 150° = 30°. Sinus bernilai positif di Kuadran II, sehingga sin 150° = sin 30° = ½.' },
   { type: 'dialogue', bg: '/assets/bg-kabin-hologram7.jpg', char: '/assets/mikael-terbang.png', speaker: 'MIKAEL', tail: 'left', text: 'Ohh, begitu. Aku paham sekarang. Makasih El udah jelasin ke aku.' },
   { type: 'dialogue', bg: '/assets/bg-kabin-hologram7.jpg', char: '/assets/kaela-terbang.png', speaker: 'KAELA', tail: 'right', text: 'Sama-sama, Kel. Ayo sekarang kita fokus lagi ke misi. Kilang Ultra Oceanic-X udah dekat. Kita harus mempersiapkan diri untuk menghadapi apapun di sana.' },
   { type: 'dialogue', bg: '/assets/bg-kabin-hologram7.jpg', char: '/assets/mikael-terbang.png', speaker: 'MIKAEL', tail: 'left', text: 'Baik, El. Ayo kita siap-siap!!' }
 ];
 
 // Helper Fraksi Vertikal untuk Tabel (Menghindari miskonsepsi per miring)
-const MathFraction: React.FC<{ top: React.ReactNode, bottom: React.ReactNode, root?: string }> = ({ top, bottom, root }) => (
+const MathFraction: React.FC<{ top: React.ReactNode, bottom: React.ReactNode }> = ({ top, bottom }) => (
   <div className="inline-flex items-center gap-1 font-mono align-middle">
     <div className="flex flex-col items-center leading-none">
       <span className="border-b border-cyan-400 px-1">{top}</span>
       <span className="px-1">{bottom}</span>
     </div>
-    {root && <span>√{root}</span>}
   </div>
 );
+
+const formatTrigValue = (mode: 'SIN' | 'COS', degree: number): string => {
+  const radians = (degree * Math.PI) / 180;
+  const value = mode === 'SIN' ? Math.sin(radians) : Math.cos(radians);
+  const absoluteValue = Math.abs(value);
+  const sign = value < 0 ? '−' : '';
+
+  if (absoluteValue < 1e-10) return '0';
+  if (Math.abs(absoluteValue - 0.5) < 1e-10) return `${sign}½`;
+  if (Math.abs(absoluteValue - 1) < 1e-10) return `${sign}1`;
+
+  return `≈ ${sign}${absoluteValue.toFixed(3).replace('.', ',')}`;
+};
 
 
 /**
@@ -304,10 +316,11 @@ export const StoryLevel: React.FC = () => {
   const [mode, setMode] = useState<'SIN' | 'COS'>('SIN');
   
   // Multi-target logic (Find angles where signal matches)
+  // k dipakai untuk perhitungan komputer; kText dan mathText menjaga notasi nilai eksak di layar.
   const initialTargets = [
-    { mode: 'SIN', k: 0.5, mathText: 'sin(x) = 0.5', found: false, name: 'ALPHA' },
-    { mode: 'COS', k: 0.5, mathText: 'cos(x) = 0.5', found: false, name: 'BETA' },
-    { mode: 'SIN', k: 1.0, mathText: 'sin(x) = 1.0', found: false, name: 'GAMMA' },
+    { mode: 'SIN', k: 0.5, kText: '½', mathText: 'sin(θ) = ½', found: false, name: 'ALPHA' },
+    { mode: 'COS', k: 0.5, kText: '½', mathText: 'cos(θ) = ½', found: false, name: 'BETA' },
+    { mode: 'SIN', k: 1.0, kText: '1', mathText: 'sin(θ) = 1', found: false, name: 'GAMMA' },
   ];
   const [radarTargets, setRadarTargets] = useState(initialTargets);
   const currentTargetIndex = radarTargets.findIndex(t => !t.found);
@@ -420,7 +433,7 @@ export const StoryLevel: React.FC = () => {
       ctx.fillText("0°", pad - 5, h/2 + 15);
       ctx.fillText("360°", w - pad, h/2 + 15);
       ctx.fillText("1", pad - 15, pad);
-      ctx.fillText("-1", pad - 20, h - pad);
+        ctx.fillText("−1", pad - 20, h - pad);
 
       const activeMode = currentTarget ? currentTarget.mode : mode;
       
@@ -459,7 +472,7 @@ export const StoryLevel: React.FC = () => {
         
         ctx.fillStyle = `rgba(255, 100, 120, ${0.8 + pulseAlpha * 0.2})`;
         ctx.font = 'bold 10px sans-serif';
-        ctx.fillText(`TARGET: k = ${currentTarget.k}`, pad + 10, targetY - 10);
+        ctx.fillText(`TARGET: y = ${currentTarget.kText}`, pad + 10, targetY - 10);
       }
 
       // Draw Current Point Highlight (JSON: #39FF88)
@@ -484,7 +497,7 @@ export const StoryLevel: React.FC = () => {
       let isHit = false;
       if (currentTarget) {
         const hitVal = activeMode === 'SIN' ? Math.sin((angle * Math.PI) / 180) : Math.cos((angle * Math.PI) / 180);
-        if (Math.abs(hitVal - currentTarget.k) < 0.01) {
+        if (Math.abs(hitVal - currentTarget.k) < 1e-9) {
           isHit = true;
           ctx.shadowBlur = 15 + pulseAlpha * 15;
           ctx.shadowColor = '#39FF88';
@@ -495,7 +508,7 @@ export const StoryLevel: React.FC = () => {
 
       // Draw Text Annotation for current point
       ctx.fillStyle = '#E5F5FF';
-      ctx.fillText(`${activeMode.toLowerCase()}(${angle}°) = ${currentVal.toFixed(2)}`, pointX + 10, pointY - 10);
+      ctx.fillText(`${activeMode.toLowerCase()}(${angle}°) = ${formatTrigValue(activeMode, angle)}`, pointX + 10, pointY - 10);
 
       animFrameRef.current = requestAnimationFrame(renderGraph);
     };
@@ -510,7 +523,7 @@ export const StoryLevel: React.FC = () => {
     if (!currentTarget) return;
     const hitVal = currentTarget.mode === 'SIN' ? Math.sin((angle * Math.PI) / 180) : Math.cos((angle * Math.PI) / 180);
     
-    if (Math.abs(hitVal - currentTarget.k) < 0.01) {
+    if (Math.abs(hitVal - currentTarget.k) < 1e-9) {
       const newTargets = [...radarTargets];
       newTargets[currentTargetIndex].found = true;
       setRadarTargets(newTargets);
@@ -627,8 +640,8 @@ export const StoryLevel: React.FC = () => {
             <div className="w-full flex flex-col items-center">
               <h2 className="font-orbitron text-2xl text-cyan-300 font-bold mb-6 border-b border-cyan-500 pb-2">
                 {currentScene.materiType === 'tabel' && 'TABEL SUDUT ISTIMEWA'}
-                {currentScene.materiType === 'cheatcode' && 'CHEAT CODE: POLA ½√n'}
-                {currentScene.materiType === 'kuadran' && 'SISTEM KUADRAN CARTESIAN'}
+                {currentScene.materiType === 'cheatcode' && 'POLA NILAI SINUS DAN KOSINUS'}
+                {currentScene.materiType === 'kuadran' && 'TANDA FUNGSI TRIGONOMETRI PADA KUADRAN'}
               </h2>
               
               {currentScene.materiType === 'tabel' && (
@@ -650,15 +663,15 @@ export const StoryLevel: React.FC = () => {
                         <td className="border border-cyan-500 p-3 font-bold text-cyan-400 font-sans">sin θ</td>
                         <td className="border border-cyan-500 p-3">0</td>
                         <td className="border border-cyan-500 p-3"><MathFraction top="1" bottom="2" /></td>
-                        <td className="border border-cyan-500 p-3"><MathFraction top="1" bottom="2" root="2" /></td>
-                        <td className="border border-cyan-500 p-3"><MathFraction top="1" bottom="2" root="3" /></td>
+                        <td className="border border-cyan-500 p-3"><MathFraction top="√2" bottom="2" /></td>
+                        <td className="border border-cyan-500 p-3"><MathFraction top="√3" bottom="2" /></td>
                         <td className="border border-cyan-500 p-3">1</td>
                       </tr>
                       <tr>
                         <td className="border border-cyan-500 p-3 font-bold text-fuchsia-400 font-sans">cos θ</td>
                         <td className="border border-cyan-500 p-3">1</td>
-                        <td className="border border-cyan-500 p-3"><MathFraction top="1" bottom="2" root="3" /></td>
-                        <td className="border border-cyan-500 p-3"><MathFraction top="1" bottom="2" root="2" /></td>
+                        <td className="border border-cyan-500 p-3"><MathFraction top="√3" bottom="2" /></td>
+                        <td className="border border-cyan-500 p-3"><MathFraction top="√2" bottom="2" /></td>
                         <td className="border border-cyan-500 p-3"><MathFraction top="1" bottom="2" /></td>
                         <td className="border border-cyan-500 p-3">0</td>
                       </tr>
@@ -670,20 +683,24 @@ export const StoryLevel: React.FC = () => {
               {currentScene.materiType === 'cheatcode' && (
                  <div className="p-6 bg-slate-950 border border-fuchsia-500 rounded-2xl text-center shadow-[0_0_20px_rgba(217,70,239,0.3)]">
                    <h3 className="font-orbitron text-2xl text-fuchsia-400 mb-4 flex items-center justify-center gap-2">
-                     POLA: <MathFraction top="1" bottom="2" root="n" />
+                      POLA: <MathFraction top="√n" bottom="2" />
                    </h3>
-                   <div className="font-mono text-cyan-400 mb-2">sin θ (NAIK): n = 0, 1, 2, 3, 4</div>
-                   <div className="font-mono text-fuchsia-400">cos θ (TURUN): n = 4, 3, 2, 1, 0</div>
+                   <p className="font-mono text-sm text-slate-300 mb-3">Untuk θ = 0°, 30°, 45°, 60°, 90°, gunakan n secara berurutan:</p>
+                   <div className="font-mono text-cyan-400 mb-2">sin θ: n = 0, 1, 2, 3, 4</div>
+                   <div className="font-mono text-fuchsia-400">cos θ: n = 4, 3, 2, 1, 0</div>
                  </div>
               )}
 
               {currentScene.materiType === 'kuadran' && (
-                <div className="relative w-full max-w-xl h-64 border-2 border-slate-700 bg-slate-950">
-                  <div className="absolute top-0 bottom-0 left-1/2 w-0.5 bg-cyan-500"></div><div className="absolute left-0 right-0 top-1/2 h-0.5 bg-cyan-500"></div>
-                  <div className="absolute top-4 right-4 text-right"><span className="text-emerald-400 font-bold">K.I (0° - 90°)</span><br/><span className="text-xs">Semua (+)</span></div>
-                  <div className="absolute top-4 left-4 text-left"><span className="text-cyan-400 font-bold">K.II (90° - 180°)</span><br/><span className="text-xs">sin θ (+)<br/>(180° - α)</span></div>
-                  <div className="absolute bottom-4 left-4 text-left"><span className="text-yellow-400 font-bold">K.III (180° - 270°)</span><br/><span className="text-xs">tan θ (+)<br/>(180° + α)</span></div>
-                  <div className="absolute bottom-4 right-4 text-right"><span className="text-fuchsia-400 font-bold">K.IV (270° - 360°)</span><br/><span className="text-xs">cos θ (+)<br/>(360° - α)</span></div>
+                <div className="w-full max-w-xl flex flex-col items-center">
+                  <div className="relative w-full h-64 border-2 border-slate-700 bg-slate-950">
+                    <div className="absolute top-0 bottom-0 left-1/2 w-0.5 bg-cyan-500"></div><div className="absolute left-0 right-0 top-1/2 h-0.5 bg-cyan-500"></div>
+                    <div className="absolute top-3 right-3 text-right"><span className="text-emerald-400 font-bold">K.I: 0° &lt; θ &lt; 90°</span><br/><span className="text-[10px]">sin, cos, tan: +<br/>θ = α</span></div>
+                    <div className="absolute top-3 left-3 text-left"><span className="text-cyan-400 font-bold">K.II: 90° &lt; θ &lt; 180°</span><br/><span className="text-[10px]">sin: +; cos, tan: −<br/>θ = 180° − α</span></div>
+                    <div className="absolute bottom-3 left-3 text-left"><span className="text-yellow-400 font-bold">K.III: 180° &lt; θ &lt; 270°</span><br/><span className="text-[10px]">tan: +; sin, cos: −<br/>θ = 180° + α</span></div>
+                    <div className="absolute bottom-3 right-3 text-right"><span className="text-fuchsia-400 font-bold">K.IV: 270° &lt; θ &lt; 360°</span><br/><span className="text-[10px]">cos: +; sin, tan: −<br/>θ = 360° − α</span></div>
+                  </div>
+                  <p className="text-xs text-slate-300 mt-3 text-center">α adalah sudut acuan (0° &lt; α &lt; 90°). Sudut pada sumbu koordinat tidak termasuk ke dalam kuadran.</p>
                 </div>
               )}
 
@@ -815,7 +832,7 @@ export const BossStage: React.FC = () => {
   const question = {
     prompt: "Malware Kastolan mengunci katup turbin: Jika tan θ = 1 pada Kuadran I, berapa nilai sudut θ?",
     options: [
-      { id: 1, text: "30° (sin 30° = 1/2)", correct: false },
+      { id: 1, text: "30° (sin 30° = ½)", correct: false },
       { id: 2, text: "45° (sin 45° = cos 45°)", correct: true },
       { id: 3, text: "60° (tan 60° = √3)", correct: false },
       { id: 4, text: "90° (tan 90° tidak terdefinisi)", correct: false },
