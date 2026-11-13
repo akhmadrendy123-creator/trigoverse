@@ -1,11 +1,9 @@
-import React, { useState, useEffect } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import React, { useState, useEffect, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { 
-  ShieldAlert, MapPin, Award, ArrowLeft, Play, Cpu, CheckCircle2, 
-  ChevronRight, Terminal, Radio, Sparkles, Target, Activity, 
-  Lock, User, TrendingUp, Factory, ScanFace, LineChart 
+  ShieldAlert, MapPin, Award, ArrowLeft, Play, Cpu, 
+  ChevronRight, Terminal, ScanFace, LineChart, Target, Factory, Sparkles
 } from 'lucide-react';
-import { calculateTrigRadar } from '../utils/trigoverse';
 
 /**
  * 1. ConfirmationScreen (/confirmation)
@@ -169,7 +167,7 @@ export const LevelMap: React.FC = () => {
             {nodes.map((node) => {
               const isUnlocked = node.id <= progress;
               const isCurrent = node.id === progress;
-              const NodeIcon = isUnlocked ? node.icon : Lock;
+              const NodeIcon = isUnlocked ? node.icon : ShieldAlert; // Fallback jika lock icon dihapus
               
               const baseColor = !isUnlocked 
                 ? 'border-slate-700 text-slate-600 bg-slate-900/50' 
@@ -232,15 +230,8 @@ export const LevelMap: React.FC = () => {
   );
 };
 
-import React, { useState, useEffect, useRef } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, ChevronRight, CheckCircle2, ShieldAlert } from 'lucide-react'; // Pastikan icon ini ter-import
 
-import React, { useState, useEffect, useRef } from 'react';
-import { useNavigate } from 'react-router-dom'; // useParams dihapus karena tidak dipakai
-import { ArrowLeft, ChevronRight, ShieldAlert, Target } from 'lucide-react';
-
-// === 1. TIPE DATA KETAT TYPESCRIPT (Mencegah Error Build Vercel) ===
+// === TIPE DATA KETAT TYPESCRIPT (Mencegah Error Build Vercel) ===
 type SceneType = {
   type: 'dialogue' | 'simulation' | 'materi';
   bg?: string;
@@ -251,23 +242,20 @@ type SceneType = {
   materiType?: 'segitiga45' | 'segitiga3060' | 'tabel' | 'cheatcode' | 'kuadran';
 };
 
-// === 2. DATA ALUR CERITA SEKTOR 1 ===
+// === DATA ALUR CERITA SEKTOR 1 ===
 const sektor1Sequence: SceneType[] = [
   { type: 'dialogue', bg: '/assets/bg-kabin-radar1.jpg', char: '/assets/mikael-terbang.png', speaker: 'MIKAEL', tail: 'left', text: 'Misi kita sangat penting untuk pasokan energi negara kita. Ada apa, El? Kenapa radarnya tiba-tiba berbunyi?' },
   { type: 'dialogue', bg: '/assets/bg-kabin-radar1.jpg', char: '/assets/kaela-terbang.png', speaker: 'KAELA', tail: 'right', text: 'Radar kita mendeteksi ada ranjau yang tersebar. Tapi, kita belum tahu di kedalaman seberapa ranjau itu berada. Kita harus memanfaatkan radar sudut istimewa. Radar ini berbentuk grafik sin θ dan grafik cos θ. Kita harus memasukkan sudutnya secara manual supaya kita bisa mengetahui kedalaman pasti ranjau itu berada.' },
   
-  // FASE SIMULASI
   { type: 'simulation' },
   
-  // PASCA SIMULASI
   { type: 'dialogue', bg: '/assets/bg-kabin-radar.jpg', char: '/assets/mikael-terbang.png', speaker: 'MIKAEL', tail: 'left', text: 'Fiuh, untung kita berhasil mendeteksi setiap ranjau yang tersebar di berbagai kedalaman. Tapi, kenapa ya kok radar kita baru bisa mendeteksinya secara manual dengan menyesuaikan sudutnya?' },
   { type: 'dialogue', bg: '/assets/bg-kabin-radar.jpg', char: '/assets/kaela-terbang.png', speaker: 'KAELA', tail: 'right', text: 'Itu karena radar kita menggunakan grafik fungsi trigonometri untuk mendeteksi di kedalaman tertentu. Grafik itu akan berubah menyesuaikan sudut yang kita masukkan.' },
   { type: 'dialogue', bg: '/assets/bg-kabin-radar.jpg', char: '/assets/mikael-terbang.png', speaker: 'MIKAEL', tail: 'left', text: 'Tapi kenapa mereka hanya meletakkan ranjau itu di kedalaman yang sesuai dengan sudut tertentu? Ada apa dengan sudut-sudut tersebut?' },
-  { type: 'dialogue', bg: '/assets/bg-kabin-radar.jpg', char: '/assets/kaela-terbang.png', speaker: 'KAELA', tail: 'right', text: 'Sudut-sudut tersebut adalah Sudut Istimewa. Kenapa disebut begitu? Soalnya nilai sin dan cos dari sudut-sudut tersebut bukan angka desimal acak seperti sudut-sudut lainnya. Misalnya, nilai sin 30° adalah 1/2. Berbeda dengan nilai sin 25° yang nilainya 0,42261...' },
+  { type: 'dialogue', bg: '/assets/bg-kabin-radar.jpg', char: '/assets/kaela-terbang.png', speaker: 'KAELA', tail: 'right', text: 'Sudut-sudut tersebut adalah Sudut Istimewa. Kenapa disebut begitu? Soalnya nilai sin θ dan cos θ dari sudut-sudut tersebut bukan angka desimal acak seperti sudut-sudut lainnya. Misalnya, nilai sin 30° adalah 1/2. Berbeda dengan nilai sin 25° yang nilainya 0,42261...' },
   { type: 'dialogue', bg: '/assets/bg-kabin-radar.jpg', char: '/assets/mikael-terbang.png', speaker: 'MIKAEL', tail: 'left', text: 'Ohh, begitu. Emang, dari mana nilai sin dan cos dari sudut istimewa tersebut?' },
   { type: 'dialogue', bg: '/assets/bg-kabin-radar.jpg', char: '/assets/kaela-terbang.png', speaker: 'KAELA', tail: 'right', text: 'Coba lihat layar hologram ini, Kel. Misalnya kita punya sebuah segitiga siku-siku sama kaki. Nah, panjang dua sisinya adalah 1. Maka, dengan menggunakan Teorema Pythagoras, kita bisa mengetahui nilai dari sisi miring tersebut adalah ...' },
   
-  // FASE MATERI & KUIS
   { type: 'materi', bg: '/assets/bg-kabin-hologram.jpg', materiType: 'segitiga45' },
   { type: 'dialogue', bg: '/assets/bg-kabin-hologram.jpg', char: '/assets/kaela-terbang.png', speaker: 'KAELA', tail: 'right', text: 'Sedangkan, untuk yang sudut 30° dan 60°, lihat segitiga sama sisi dengan ini! Setiap sisinya memiliki panjang 2. Bagi dua segitiga tersebut. Menggunakan Teorema Pythagoras, maka panjang sisi tegaknya adalah ... ?' },
   { type: 'materi', bg: '/assets/bg-kabin-hologram.jpg', materiType: 'segitiga3060' },
@@ -275,12 +263,12 @@ const sektor1Sequence: SceneType[] = [
   { type: 'materi', bg: '/assets/bg-kabin-hologram1.jpg', materiType: 'tabel' },
   { type: 'dialogue', bg: '/assets/bg-kabin-hologram2.jpg', char: '/assets/kaela-terbang.png', speaker: 'KAELA', tail: 'right', text: 'Sipp, kamu keren, Kel! Tapi, ada cara cepetnya, loh. Lihatlah layar hologram ini!' },
   { type: 'materi', bg: '/assets/bg-hologram-materi.jpg', materiType: 'cheatcode' },
-  { type: 'dialogue', bg: '/assets/bg-kabin-hologram3.jpg', char: '/assets/mikael-terbang.png', speaker: 'MIKAEL', tail: 'left', text: 'Ohh, aku paham!! Enak kalo gitu, El, kita punya Cheat Code biar bisa lebih cepet nyari nilai sin dan cos nya. Terus gimana dengan nilai tan θ? Gimana cara kita nyari nilainya?' },
+  { type: 'dialogue', bg: '/assets/bg-kabin-hologram3.jpg', char: '/assets/mikael-terbang.png', speaker: 'MIKAEL', tail: 'left', text: 'Ohh, aku paham!! Enak kalo gitu, El, kita punya Cheat Code biar bisa lebih cepet nyari nilai sin θ dan cos θ. Terus gimana dengan nilai tan θ? Gimana cara kita nyari nilainya?' },
   { type: 'dialogue', bg: '/assets/bg-kabin-hologram4.jpg', char: '/assets/kaela-terbang.png', speaker: 'KAELA', tail: 'right', text: 'Nah, kalo nilai tan θ, mudah aja. Karena nilai tan didapatkan dari sin dibagi cos, kita bisa langsung membagi nilai pembilangnya milik sin dengan milik cos. Jadi tan θ = sin θ / cos θ' },
   { type: 'dialogue', bg: '/assets/bg-kabin-hologram5.jpg', char: '/assets/mikael-terbang.png', speaker: 'MIKAEL', tail: 'left', text: 'Lalu, jika sudut istimewa cuma sampe 90°, gimana dengan sudut-sudut lain yang lebih besar? Gimana kita cari tahunya?' },
   { type: 'dialogue', bg: '/assets/bg-kabin-hologram5.jpg', char: '/assets/kaela-terbang.png', speaker: 'KAELA', tail: 'right', text: 'Kita bisa pakai Kuadran. Kuadran adalah suatu area pada sudut yang dibatasi oleh sudut 90°, 180°, 270°, dan 360°. Ayo kita lihat gambar di layar hologram ini!' },
   { type: 'materi', bg: '/assets/bg-hologram-materi.jpg', materiType: 'kuadran' },
-  { type: 'dialogue', bg: '/assets/bg-kabin-hologram6.jpg', char: '/assets/kaela-terbang.png', speaker: 'KAELA', tail: 'right', text: 'Misalnya kita mau cari sin 150°. Karena sudut 150° ada di Kuadran II, jadi kita menggunakan rumus sin(180° - 150°) = +sin 30° = 1/2. Karena di Kuadran II nilai sin positif, maka sin 150° adalah 1/2.' },
+  { type: 'dialogue', bg: '/assets/bg-kabin-hologram6.jpg', char: '/assets/kaela-terbang.png', speaker: 'KAELA', tail: 'right', text: 'Misalnya kita mau cari sin 150°. Karena sudut 150° ada di Kuadran II, jadi kita menggunakan rumus sin(180° - 150°) = +sin 30° = 1/2. Karena di Kuadran II nilai sin θ positif, maka sin 150° adalah 1/2.' },
   { type: 'dialogue', bg: '/assets/bg-kabin-hologram7.jpg', char: '/assets/mikael-terbang.png', speaker: 'MIKAEL', tail: 'left', text: 'Ohh, begitu. Aku paham sekarang. Makasih El udah jelasin ke aku.' },
   { type: 'dialogue', bg: '/assets/bg-kabin-hologram7.jpg', char: '/assets/kaela-terbang.png', speaker: 'KAELA', tail: 'right', text: 'Sama-sama, Kel. Ayo sekarang kita fokus lagi ke misi. Kilang Ultra Oceanic-X udah dekat. Kita harus mempersiapkan diri untuk menghadapi apapun di sana.' },
   { type: 'dialogue', bg: '/assets/bg-kabin-hologram7.jpg', char: '/assets/mikael-terbang.png', speaker: 'MIKAEL', tail: 'left', text: 'Baik, El. Ayo kita siap-siap!!' }
@@ -467,7 +455,6 @@ export const StoryLevel: React.FC = () => {
       newTargets[currentTargetIndex].found = true;
       setRadarTargets(newTargets);
       
-      // Update mode radar secara otomatis jika ada target berikutnya
       const nextTarget = newTargets.find(t => !t.found);
       if (nextTarget) {
         setMode(nextTarget.mode as 'SIN' | 'COS');
