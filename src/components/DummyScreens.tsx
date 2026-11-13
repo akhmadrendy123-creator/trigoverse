@@ -237,18 +237,26 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, ChevronRight, CheckCircle2, ShieldAlert } from 'lucide-react'; // Pastikan icon ini ter-import
 
 import React, { useState, useEffect, useRef } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, ChevronRight, ShieldAlert, Target } from 'lucide-react'; // Fix Vercel: Target ditambahkan, CheckCircle2 dihapus
+import { useNavigate } from 'react-router-dom'; // useParams dihapus karena tidak dipakai
+import { ArrowLeft, ChevronRight, ShieldAlert, Target } from 'lucide-react';
 
-/**
- * DATA ALUR CERITA SEKTOR 1
- * Penulisan matematis (derajat, simbol theta, fraksi) diperbaiki secara ketat
- */
-const sektor1Sequence = [
+// === 1. TIPE DATA KETAT TYPESCRIPT (Mencegah Error Build Vercel) ===
+type SceneType = {
+  type: 'dialogue' | 'simulation' | 'materi';
+  bg?: string;
+  char?: string;
+  speaker?: string;
+  tail?: 'left' | 'right';
+  text?: string;
+  materiType?: 'segitiga45' | 'segitiga3060' | 'tabel' | 'cheatcode' | 'kuadran';
+};
+
+// === 2. DATA ALUR CERITA SEKTOR 1 ===
+const sektor1Sequence: SceneType[] = [
   { type: 'dialogue', bg: '/assets/bg-kabin-radar1.jpg', char: '/assets/mikael-terbang.png', speaker: 'MIKAEL', tail: 'left', text: 'Misi kita sangat penting untuk pasokan energi negara kita. Ada apa, El? Kenapa radarnya tiba-tiba berbunyi?' },
   { type: 'dialogue', bg: '/assets/bg-kabin-radar1.jpg', char: '/assets/kaela-terbang.png', speaker: 'KAELA', tail: 'right', text: 'Radar kita mendeteksi ada ranjau yang tersebar. Tapi, kita belum tahu di kedalaman seberapa ranjau itu berada. Kita harus memanfaatkan radar sudut istimewa. Radar ini berbentuk grafik sin θ dan grafik cos θ. Kita harus memasukkan sudutnya secara manual supaya kita bisa mengetahui kedalaman pasti ranjau itu berada.' },
   
-  // FASE SIMULASI MULTI-TARGET (Game Mode)
+  // FASE SIMULASI
   { type: 'simulation' },
   
   // PASCA SIMULASI
@@ -259,23 +267,18 @@ const sektor1Sequence = [
   { type: 'dialogue', bg: '/assets/bg-kabin-radar.jpg', char: '/assets/mikael-terbang.png', speaker: 'MIKAEL', tail: 'left', text: 'Ohh, begitu. Emang, dari mana nilai sin dan cos dari sudut istimewa tersebut?' },
   { type: 'dialogue', bg: '/assets/bg-kabin-radar.jpg', char: '/assets/kaela-terbang.png', speaker: 'KAELA', tail: 'right', text: 'Coba lihat layar hologram ini, Kel. Misalnya kita punya sebuah segitiga siku-siku sama kaki. Nah, panjang dua sisinya adalah 1. Maka, dengan menggunakan Teorema Pythagoras, kita bisa mengetahui nilai dari sisi miring tersebut adalah ...' },
   
-  // FASE MATERI & KUIS 1
+  // FASE MATERI & KUIS
   { type: 'materi', bg: '/assets/bg-kabin-hologram.jpg', materiType: 'segitiga45' },
   { type: 'dialogue', bg: '/assets/bg-kabin-hologram.jpg', char: '/assets/kaela-terbang.png', speaker: 'KAELA', tail: 'right', text: 'Sedangkan, untuk yang sudut 30° dan 60°, lihat segitiga sama sisi dengan ini! Setiap sisinya memiliki panjang 2. Bagi dua segitiga tersebut. Menggunakan Teorema Pythagoras, maka panjang sisi tegaknya adalah ... ?' },
-  
-  // FASE MATERI & KUIS 2
   { type: 'materi', bg: '/assets/bg-kabin-hologram.jpg', materiType: 'segitiga3060' },
   { type: 'dialogue', bg: '/assets/bg-kabin-hologram1.jpg', char: '/assets/mikael-terbang.png', speaker: 'MIKAEL', tail: 'left', text: 'Lihatlah layar hologram ku, El! Apakah seperti ini, El, nilai-nilai dari sudut istimewa itu?' },
-  
   { type: 'materi', bg: '/assets/bg-kabin-hologram1.jpg', materiType: 'tabel' },
   { type: 'dialogue', bg: '/assets/bg-kabin-hologram2.jpg', char: '/assets/kaela-terbang.png', speaker: 'KAELA', tail: 'right', text: 'Sipp, kamu keren, Kel! Tapi, ada cara cepetnya, loh. Lihatlah layar hologram ini!' },
-  
   { type: 'materi', bg: '/assets/bg-hologram-materi.jpg', materiType: 'cheatcode' },
   { type: 'dialogue', bg: '/assets/bg-kabin-hologram3.jpg', char: '/assets/mikael-terbang.png', speaker: 'MIKAEL', tail: 'left', text: 'Ohh, aku paham!! Enak kalo gitu, El, kita punya Cheat Code biar bisa lebih cepet nyari nilai sin dan cos nya. Terus gimana dengan nilai tan θ? Gimana cara kita nyari nilainya?' },
   { type: 'dialogue', bg: '/assets/bg-kabin-hologram4.jpg', char: '/assets/kaela-terbang.png', speaker: 'KAELA', tail: 'right', text: 'Nah, kalo nilai tan θ, mudah aja. Karena nilai tan didapatkan dari sin dibagi cos, kita bisa langsung membagi nilai pembilangnya milik sin dengan milik cos. Jadi tan θ = sin θ / cos θ' },
   { type: 'dialogue', bg: '/assets/bg-kabin-hologram5.jpg', char: '/assets/mikael-terbang.png', speaker: 'MIKAEL', tail: 'left', text: 'Lalu, jika sudut istimewa cuma sampe 90°, gimana dengan sudut-sudut lain yang lebih besar? Gimana kita cari tahunya?' },
   { type: 'dialogue', bg: '/assets/bg-kabin-hologram5.jpg', char: '/assets/kaela-terbang.png', speaker: 'KAELA', tail: 'right', text: 'Kita bisa pakai Kuadran. Kuadran adalah suatu area pada sudut yang dibatasi oleh sudut 90°, 180°, 270°, dan 360°. Ayo kita lihat gambar di layar hologram ini!' },
-  
   { type: 'materi', bg: '/assets/bg-hologram-materi.jpg', materiType: 'kuadran' },
   { type: 'dialogue', bg: '/assets/bg-kabin-hologram6.jpg', char: '/assets/kaela-terbang.png', speaker: 'KAELA', tail: 'right', text: 'Misalnya kita mau cari sin 150°. Karena sudut 150° ada di Kuadran II, jadi kita menggunakan rumus sin(180° - 150°) = +sin 30° = 1/2. Karena di Kuadran II nilai sin positif, maka sin 150° adalah 1/2.' },
   { type: 'dialogue', bg: '/assets/bg-kabin-hologram7.jpg', char: '/assets/mikael-terbang.png', speaker: 'MIKAEL', tail: 'left', text: 'Ohh, begitu. Aku paham sekarang. Makasih El udah jelasin ke aku.' },
@@ -287,28 +290,25 @@ const sektor1Sequence = [
  * 3. StoryLevel (/story/:id)
  */
 export const StoryLevel: React.FC = () => {
-  const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
 
   // VN Engine State
   const [currentStep, setCurrentStep] = useState(0);
   const [displayedText, setDisplayedText] = useState('');
   const [isTyping, setIsTyping] = useState(true);
-  
-  // Fix Vercel TS Error: useRef type NodeJs.Timeout
   const typewriterTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Radar Game State
   const [angle, setAngle] = useState<number>(0);
   const [mode, setMode] = useState<'SIN' | 'COS'>('SIN');
   
-  // Multi-target logic (Penulisan matematis ketat)
-  const targets = [
+  // Multi-target logic
+  const initialTargets = [
     { mode: 'SIN', k: 0.5, mathText: 'sin θ = 1/2', found: false, name: 'Alpha' },
     { mode: 'COS', k: 0.5, mathText: 'cos θ = 1/2', found: false, name: 'Beta' },
     { mode: 'SIN', k: 1.0, mathText: 'sin θ = 1', found: false, name: 'Gamma' },
   ];
-  const [radarTargets, setRadarTargets] = useState(targets);
+  const [radarTargets, setRadarTargets] = useState(initialTargets);
   const currentTargetIndex = radarTargets.findIndex(t => !t.found);
   const currentTarget = currentTargetIndex !== -1 ? radarTargets[currentTargetIndex] : null;
   const isSimulationComplete = currentTargetIndex === -1;
@@ -348,7 +348,7 @@ export const StoryLevel: React.FC = () => {
   const advanceStory = () => {
     if (currentStep < sektor1Sequence.length - 1) {
       setCurrentStep(prev => prev + 1);
-      setQuizInput(''); // Reset kuis
+      setQuizInput(''); 
       setQuizError(false);
     } else {
       const saved = Number(localStorage.getItem('trigoverse_progress')) || 1;
@@ -369,7 +369,6 @@ export const StoryLevel: React.FC = () => {
     }
   };
 
-  // Validasi Quiz Matematis
   const handleQuizSubmit = (correctAnswer: string) => {
     if (quizInput.trim() === correctAnswer) {
       advanceStory();
@@ -379,7 +378,6 @@ export const StoryLevel: React.FC = () => {
     }
   };
   
-  // Helper fungsi tombol akar untuk pengguna
   const insertRootSymbol = () => {
     setQuizInput(prev => prev + '√');
   };
@@ -396,7 +394,6 @@ export const StoryLevel: React.FC = () => {
     const pad = 40;
     ctx.clearRect(0, 0, w, h);
 
-    // Grid Horizontal
     ctx.beginPath();
     ctx.moveTo(pad, pad); ctx.lineTo(pad, h - pad); 
     ctx.moveTo(pad, h/2); ctx.lineTo(w - pad, h/2); 
@@ -404,7 +401,6 @@ export const StoryLevel: React.FC = () => {
     ctx.lineWidth = 1;
     ctx.stroke();
 
-    // Gambar Gelombang
     const activeMode = currentTarget ? currentTarget.mode : mode;
     
     ctx.beginPath();
@@ -420,7 +416,6 @@ export const StoryLevel: React.FC = () => {
     ctx.lineWidth = 3;
     ctx.stroke();
 
-    // Garis Target Merah
     if (currentTarget) {
       const targetY = h/2 - (currentTarget.k * (h/2 - pad));
       ctx.beginPath();
@@ -437,7 +432,6 @@ export const StoryLevel: React.FC = () => {
       ctx.fillText(`TARGET: ${currentTarget.mathText}`, pad + 10, targetY - 10);
     }
 
-    // Titik Pemain
     const currentRad = (angle * Math.PI) / 180;
     const currentVal = activeMode === 'SIN' ? Math.sin(currentRad) : Math.cos(currentRad);
     const pointX = pad + (angle / 360) * (w - 2 * pad);
@@ -454,7 +448,6 @@ export const StoryLevel: React.FC = () => {
     ctx.fillStyle = '#10B981';
     ctx.fill();
 
-    // Visual Logika Hit
     if (currentTarget) {
       const hitVal = activeMode === 'SIN' ? Math.sin((angle * Math.PI) / 180) : Math.cos((angle * Math.PI) / 180);
       if (Math.abs(hitVal - currentTarget.k) < 0.01) {
@@ -469,22 +462,26 @@ export const StoryLevel: React.FC = () => {
     if (!currentTarget) return;
     const hitVal = currentTarget.mode === 'SIN' ? Math.sin((angle * Math.PI) / 180) : Math.cos((angle * Math.PI) / 180);
     
-    // Toleransi hit (karena floating point di JavaScript)
     if (Math.abs(hitVal - currentTarget.k) < 0.01) {
       const newTargets = [...radarTargets];
       newTargets[currentTargetIndex].found = true;
       setRadarTargets(newTargets);
-      setMode(newTargets.find(t => !t.found)?.mode || 'SIN'); 
+      
+      // Update mode radar secara otomatis jika ada target berikutnya
+      const nextTarget = newTargets.find(t => !t.found);
+      if (nextTarget) {
+        setMode(nextTarget.mode as 'SIN' | 'COS');
+      }
     }
   };
 
   // ==========================================
-  // RENDER FASE CERITA
+  // RENDER CERITA
   // ==========================================
   if (currentScene.type === 'dialogue') {
     return (
       <div className="w-screen h-screen relative bg-black text-white flex flex-col justify-end select-none overflow-hidden cursor-pointer" onClick={handleScreenClick}>
-        <img src={currentScene.bg} className="absolute inset-0 w-full h-full object-cover opacity-60 pointer-events-none" />
+        <img src={currentScene.bg || ''} className="absolute inset-0 w-full h-full object-cover opacity-60 pointer-events-none" />
         <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent pointer-events-none"></div>
         
         <div className="absolute top-6 left-6 z-50 pointer-events-auto">
@@ -495,7 +492,7 @@ export const StoryLevel: React.FC = () => {
 
         <div className="absolute bottom-[10%] left-1/2 -translate-x-1/2 w-[90%] max-w-4xl flex items-end gap-4 z-30">
           {currentScene.tail === 'left' && (
-            <img src={currentScene.char} className="w-24 h-24 md:w-36 md:h-36 rounded-full border-4 border-cyan-400 bg-slate-900 object-cover object-top shadow-[0_0_20px_rgba(6,182,212,0.6)] flex-shrink-0" />
+            <img src={currentScene.char || ''} className="w-24 h-24 md:w-36 md:h-36 rounded-full border-4 border-cyan-400 bg-slate-900 object-cover object-top shadow-[0_0_20px_rgba(6,182,212,0.6)] flex-shrink-0" />
           )}
           
           <div className="flex-1 bg-white/95 backdrop-blur-sm text-slate-900 p-5 md:p-6 rounded-2xl md:rounded-3xl border-4 border-slate-300 relative pointer-events-auto">
@@ -514,7 +511,7 @@ export const StoryLevel: React.FC = () => {
           </div>
 
           {currentScene.tail === 'right' && (
-            <img src={currentScene.char} className="w-24 h-24 md:w-36 md:h-36 rounded-full border-4 border-fuchsia-400 bg-slate-900 object-cover object-top shadow-[0_0_20px_rgba(217,70,239,0.6)] flex-shrink-0" />
+            <img src={currentScene.char || ''} className="w-24 h-24 md:w-36 md:h-36 rounded-full border-4 border-fuchsia-400 bg-slate-900 object-cover object-top shadow-[0_0_20px_rgba(217,70,239,0.6)] flex-shrink-0" />
           )}
         </div>
         <div className="absolute bottom-4 left-1/2 -translate-x-1/2 text-white/50 text-[10px] font-mono animate-pulse">KLIK LAYAR UNTUK MELANJUTKAN</div>
@@ -523,17 +520,16 @@ export const StoryLevel: React.FC = () => {
   }
 
   // ==========================================
-  // RENDER FASE MATERI (TERMASUK KUIS PRESISI MATEMATIS)
+  // RENDER MATERI & KUIS 
   // ==========================================
   if (currentScene.type === 'materi') {
     return (
       <div className="w-screen h-screen relative bg-black text-white flex flex-col items-center justify-center select-none overflow-hidden">
-        <img src={currentScene.bg} className="absolute inset-0 w-full h-full object-cover opacity-30 pointer-events-none" />
+        <img src={currentScene.bg || ''} className="absolute inset-0 w-full h-full object-cover opacity-30 pointer-events-none" />
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_rgba(6,182,212,0.1)_0%,_rgba(0,0,0,0.9)_100%)] pointer-events-none"></div>
         
         <div className="relative z-10 w-full max-w-4xl bg-slate-900/70 backdrop-blur-xl border border-cyan-500/50 rounded-2xl p-6 shadow-[0_0_60px_rgba(6,182,212,0.25)] flex flex-col items-center">
           
-          {/* MATERI 1: KUIS Segitiga 45 */}
           {currentScene.materiType === 'segitiga45' && (
             <div className="flex flex-col items-center">
               <h2 className="font-orbitron text-xl md:text-2xl text-cyan-300 font-bold mb-6">TEOREMA PYTHAGORAS: 45°</h2>
@@ -556,7 +552,6 @@ export const StoryLevel: React.FC = () => {
             </div>
           )}
 
-          {/* MATERI 2: KUIS Segitiga 30/60 */}
           {currentScene.materiType === 'segitiga3060' && (
             <div className="flex flex-col items-center">
               <h2 className="font-orbitron text-xl md:text-2xl text-cyan-300 font-bold mb-6">SEGITIGA SAMA SISI (DIBAGI DUA)</h2>
@@ -581,7 +576,6 @@ export const StoryLevel: React.FC = () => {
             </div>
           )}
 
-          {/* MATERI LAINNYA (Tabel, Cheatcode, Kuadran) -> Lanjut Normal */}
           {['tabel', 'cheatcode', 'kuadran'].includes(currentScene.materiType as string) && (
             <div className="w-full flex flex-col items-center">
               <h2 className="font-orbitron text-2xl text-cyan-300 font-bold mb-6 border-b border-cyan-500 pb-2">
@@ -628,7 +622,7 @@ export const StoryLevel: React.FC = () => {
   }
 
   // ==========================================
-  // RENDER FASE SIMULASI GAME RADAR
+  // RENDER SIMULASI GAME RADAR
   // ==========================================
   if (currentScene.type === 'simulation') {
     return (
@@ -668,7 +662,7 @@ export const StoryLevel: React.FC = () => {
               </div>
             </div>
 
-            <input type="range" min="0" max="360" step="1" value={angle} onChange={(e) => setAngle(Number(e.target.value))} className="w-full accent-[#00EDFF] mb-4" disabled={isSimulationComplete} />
+            <input type="range" min="0" max="360" step="1" value={angle} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setAngle(Number(e.target.value))} className="w-full accent-[#00EDFF] mb-4" disabled={isSimulationComplete} />
             
             <div className="w-full text-center">
               <p className="text-[10px] font-mono text-slate-500 mb-2">SUDUT ISTIMEWA:</p>
