@@ -244,18 +244,26 @@ type Segitiga45Fields = {
   sinDen2: string;
   sinRatNum: string;
   sinRatDen: string;
-  sinFinal: string;
+  sinFinalNum: string;
+  sinFinalDen: string;
   cosDen1: string;
   cosDen2: string;
   cosRatNum: string;
   cosRatDen: string;
-  cosFinal: string;
+  cosFinalNum: string;
+  cosFinalDen: string;
+};
+
+type WrongScanMarker = {
+  angle: number;
+  mode: 'SIN' | 'COS';
+  timestamp: number;
 };
 
 const HALF_FRACTION_TOKEN = '{{HALF_FRACTION}}';
 const SIN_OVER_COS_TOKEN = '{{SIN_OVER_COS}}';
 
-// === DATA ALUR CERITA SEKTOR 1 (Sesuai Naskah PDF + Notasi Pecahan Tegak) ===
+// === DATA ALUR CERITA SEKTOR 1 ===
 const sektor1Sequence: SceneType[] = [
   { type: 'dialogue', bg: '/assets/bg-kabin-radar1.jpg', char: '/assets/mikael-terbang.png', speaker: 'MIKAEL', tail: 'left', text: 'Misi kita sangat penting untuk pasokan energi negara kita. Ada apa, El? Kenapa radarnya tiba-tiba berbunyi?' },
   { type: 'dialogue', bg: '/assets/bg-kabin-radar1.jpg', char: '/assets/kaela-terbang.png', speaker: 'KAELA', tail: 'right', text: 'Radar kita mendeteksi ada ranjau yang tersebar. Tapi, kita belum tahu di kedalaman seberapa ranjau itu berada. Kita harus memanfaatkan radar sudut istimewa. Radar ini berbentuk grafik sin θ dan grafik cos θ. Kita harus memasukkan sudutnya secara manual supaya kita bisa mengetahui kedalaman pasti ranjau itu berada.' },
@@ -370,12 +378,14 @@ const initialSegitiga45Answers: Segitiga45Fields = {
   sinDen2: '',
   sinRatNum: '',
   sinRatDen: '',
-  sinFinal: '',
+  sinFinalNum: '',
+  sinFinalDen: '',
   cosDen1: '',
   cosDen2: '',
   cosRatNum: '',
   cosRatDen: '',
-  cosFinal: '',
+  cosFinalNum: '',
+  cosFinalDen: '',
 };
 
 
@@ -394,6 +404,13 @@ export const StoryLevel: React.FC = () => {
   const [mode, setMode] = useState<'SIN' | 'COS'>('SIN');
   const [scanStatusMsg, setScanStatusMsg] = useState<string>('Menunggu pemindaian sudut...');
   const [scanStatusAlert, setScanStatusAlert] = useState<boolean>(false);
+  const [scanShakeKey, setScanShakeKey] = useState<number>(0);
+  const [wrongScanMarker, setWrongScanMarker] = useState<WrongScanMarker | null>(null);
+  const wrongScanMarkerRef = useRef<WrongScanMarker | null>(null);
+
+  useEffect(() => {
+    wrongScanMarkerRef.current = wrongScanMarker;
+  }, [wrongScanMarker]);
   
   // Sasaran nilai fungsi trigonometri
   const initialTargets = [
@@ -417,6 +434,7 @@ export const StoryLevel: React.FC = () => {
   const [s45Errors, setS45Errors] = useState<Partial<Record<keyof Segitiga45Fields, boolean>>>({});
   const [activeS45Field, setActiveS45Field] = useState<keyof Segitiga45Fields>('miring');
   const [s45Feedback, setS45Feedback] = useState<string | null>(null);
+  const [s45ShakeKey, setS45ShakeKey] = useState<number>(0);
 
   const currentScene = sektor1Sequence[currentStep];
 
@@ -500,10 +518,6 @@ export const StoryLevel: React.FC = () => {
 
   const handleS45Submit = () => {
     const clean = (val: string) => val.replace(/\s+/g, '');
-    const isValidHalfRoot2 = (val: string) => {
-      const c = clean(val);
-      return c === '√2/2' || c === '1/2√2' || c === '½√2';
-    };
 
     const nextErrors: Partial<Record<keyof Segitiga45Fields, boolean>> = {
       miring: clean(s45Answers.miring) !== '√2',
@@ -511,12 +525,14 @@ export const StoryLevel: React.FC = () => {
       sinDen2: clean(s45Answers.sinDen2) !== '√2',
       sinRatNum: clean(s45Answers.sinRatNum) !== '√2',
       sinRatDen: clean(s45Answers.sinRatDen) !== '√2',
-      sinFinal: !isValidHalfRoot2(s45Answers.sinFinal),
+      sinFinalNum: clean(s45Answers.sinFinalNum) !== '√2',
+      sinFinalDen: clean(s45Answers.sinFinalDen) !== '2',
       cosDen1: clean(s45Answers.cosDen1) !== '√2',
       cosDen2: clean(s45Answers.cosDen2) !== '√2',
       cosRatNum: clean(s45Answers.cosRatNum) !== '√2',
       cosRatDen: clean(s45Answers.cosRatDen) !== '√2',
-      cosFinal: !isValidHalfRoot2(s45Answers.cosFinal),
+      cosFinalNum: clean(s45Answers.cosFinalNum) !== '√2',
+      cosFinalDen: clean(s45Answers.cosFinalDen) !== '2',
     };
 
     const hasError = Object.values(nextErrors).some(Boolean);
@@ -525,11 +541,12 @@ export const StoryLevel: React.FC = () => {
     if (!hasError) {
       advanceStory();
     } else {
+      setS45ShakeKey(prev => prev + 1);
       setS45Feedback('Masih ada kolom yang belum tepat (ditandai merah). Periksa kembali!');
     }
   };
 
-  // Logika kanvas untuk grafik Kartesius (Menghormati tombol sin(θ) & cos(θ) + label anti-terpotong)
+  // Logika kanvas untuk grafik Kartesius (termasuk tanda silang merah jika pemindaian salah)
   useEffect(() => {
     if (currentScene.type !== 'simulation' || !canvasRef.current) return;
     const canvas = canvasRef.current;
@@ -589,7 +606,7 @@ export const StoryLevel: React.FC = () => {
       ctx.lineWidth = 1.5;
       ctx.stroke();
 
-      // Penanda skala sumbu dengan kontras jelas dan anti-terpotong
+      // Penanda skala sumbu
       ctx.fillStyle = '#E5F5FF';
       ctx.font = 'bold 11px monospace';
       ctx.textBaseline = 'middle';
@@ -643,7 +660,6 @@ export const StoryLevel: React.FC = () => {
         ctx.setLineDash([]);
         ctx.shadowBlur = 0;
 
-        // Latar badge untuk teks SASARAN agar selalu kontras
         const targetLabel = `SASARAN (${currentTarget.mode.toLowerCase()}): y = ${currentTarget.kText}`;
         ctx.font = 'bold 11px sans-serif';
         const targetLabelW = measureCanvasMathTextWidth(ctx, targetLabel);
@@ -656,6 +672,36 @@ export const StoryLevel: React.FC = () => {
 
         ctx.fillStyle = `rgba(255, 130, 145, ${0.85 + pulseAlpha * 0.15})`;
         drawCanvasMathText(ctx, targetLabel, padLeft + 15, targetBadgeY + 14);
+      }
+
+      // Gambar tanda silang merah jika pemindaian terakhir salah
+      const wrongMarker = wrongScanMarkerRef.current;
+      if (wrongMarker && wrongMarker.mode === activeMode) {
+        const elapsed = time - wrongMarker.timestamp;
+        if (elapsed < 3000) {
+          const fade = Math.max(0, 1 - elapsed / 3000);
+          const wRad = (wrongMarker.angle * Math.PI) / 180;
+          const wVal = wrongMarker.mode === 'SIN' ? Math.sin(wRad) : Math.cos(wRad);
+          const wx = padLeft + (wrongMarker.angle / 360) * plotW;
+          const wy = midY - wVal * (plotH / 2);
+
+          // Lingkaran denyut merah
+          ctx.beginPath();
+          ctx.arc(wx, wy, 13 + (1 - fade) * 8, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(248, 113, 113, ${fade * 0.85})`;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          // Tanda silang (✕) merah
+          ctx.beginPath();
+          ctx.moveTo(wx - 7, wy - 7);
+          ctx.lineTo(wx + 7, wy + 7);
+          ctx.moveTo(wx + 7, wy - 7);
+          ctx.lineTo(wx - 7, wy + 7);
+          ctx.strokeStyle = `rgba(254, 202, 202, ${fade})`;
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+        }
       }
 
       // Titik sudut yang sedang dipilih
@@ -690,7 +736,7 @@ export const StoryLevel: React.FC = () => {
       ctx.fill();
       ctx.shadowBlur = 0;
 
-      // Badge label nilai titik (anti-terpotong di tepi kanan/atas/bawah)
+      // Badge label nilai titik
       const pointLabel = `${activeMode.toLowerCase()}(${angle}°) = ${formatTrigValue(activeMode, angle)}`;
       ctx.font = 'bold 11px sans-serif';
       const labelW = measureCanvasMathTextWidth(ctx, pointLabel) + 14;
@@ -717,12 +763,23 @@ export const StoryLevel: React.FC = () => {
     };
   }, [angle, mode, currentScene, currentTarget]);
 
+  const triggerWrongScanFeedback = (message: string) => {
+    setScanStatusAlert(true);
+    setScanStatusMsg(message);
+    setScanShakeKey(prev => prev + 1);
+    setWrongScanMarker({ angle, mode, timestamp: Date.now() });
+    if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
+      navigator.vibrate([120, 60, 120]);
+    }
+  };
+
   const handleScan = () => {
     if (!currentTarget) return;
 
     if (mode !== currentTarget.mode) {
-      setScanStatusAlert(true);
-      setScanStatusMsg(`FUNGSI BELUM TEPAT! Aktifkan tombol ${currentTarget.mode.toLowerCase()}(θ) terlebih dahulu.`);
+      triggerWrongScanFeedback(
+        `FUNGSI SALAH! Misi meminta ${currentTarget.mode.toLowerCase()}(θ), tekan tombol ${currentTarget.mode.toLowerCase()}(θ) dulu.`
+      );
       return;
     }
 
@@ -733,6 +790,7 @@ export const StoryLevel: React.FC = () => {
       newTargets[currentTargetIndex].found = true;
       setRadarTargets(newTargets);
       setScanStatusAlert(false);
+      setWrongScanMarker(null);
 
       const remaining = newTargets.filter(t => !t.found).length;
       setScanStatusMsg(
@@ -741,8 +799,9 @@ export const StoryLevel: React.FC = () => {
           : `SASARAN ${currentTarget.name} TERKUNCI! Lanjutkan pemindaian berikutnya.`
       );
     } else {
-      setScanStatusAlert(true);
-      setScanStatusMsg('SUDUT BELUM TEPAT! Geser sudut θ hingga titik menyentuh garis sasaran merah.');
+      triggerWrongScanFeedback(
+        `SUDUT ${angle}° SALAH! Nilai ${mode.toLowerCase()}(${angle}°) belum menyentuh garis sasaran merah.`
+      );
     }
   };
 
@@ -794,9 +853,9 @@ export const StoryLevel: React.FC = () => {
   const getS45InputClass = (field: keyof Segitiga45Fields, widthClass = 'w-14') => {
     const isActive = activeS45Field === field;
     const isErr = Boolean(s45Errors[field]);
-    return `${widthClass} h-8 bg-slate-950/95 text-center font-mono text-sm text-white rounded-md outline-none border transition-all ${
+    return `${widthClass} h-6 md:h-7 bg-slate-950/95 text-center font-mono text-xs md:text-sm text-white rounded outline-none border transition-all ${
       isErr
-        ? 'border-red-500 bg-red-950/40 text-red-200'
+        ? 'border-red-500 bg-red-950/50 text-red-200 shadow-[0_0_8px_rgba(239,68,68,0.45)]'
         : isActive
           ? 'border-amber-300 shadow-[0_0_10px_rgba(252,211,77,0.35)]'
           : 'border-cyan-400/50 focus:border-cyan-300'
@@ -808,16 +867,32 @@ export const StoryLevel: React.FC = () => {
   // ==========================================
   if (currentScene.type === 'materi') {
     return (
-      <div className="w-screen h-screen relative bg-[#020711] text-white flex flex-col items-center justify-center p-3 md:p-5 select-none overflow-hidden">
+      <div className="w-screen h-screen relative bg-[#020711] text-white flex flex-col items-center justify-center p-2.5 md:p-4 select-none overflow-hidden">
+        <style>{`
+          @keyframes trigoverseShake {
+            0%, 100% { transform: translateX(0); }
+            18% { transform: translateX(-8px); }
+            36% { transform: translateX(8px); }
+            54% { transform: translateX(-6px); }
+            72% { transform: translateX(6px); }
+            90% { transform: translateX(-3px); }
+          }
+          .trigoverse-shake {
+            animation: trigoverseShake 0.42s ease-in-out;
+          }
+        `}</style>
         <img src={currentScene.bg || ''} className="absolute inset-0 w-full h-full object-cover opacity-25 blur-[1px] scale-105 pointer-events-none" />
         <div className="absolute inset-0 bg-[linear-gradient(rgba(34,211,238,0.07)_1px,transparent_1px),linear-gradient(90deg,rgba(34,211,238,0.07)_1px,transparent_1px)] bg-[size:36px_36px] opacity-60 pointer-events-none"></div>
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_rgba(6,182,212,0.2)_0%,_rgba(2,7,17,0.88)_72%)] pointer-events-none"></div>
         
-        <div className="relative z-10 w-full max-w-5xl max-h-full bg-[#071522]/92 backdrop-blur-2xl border border-cyan-300/50 rounded-3xl p-4 md:p-6 shadow-[0_0_24px_rgba(34,211,238,0.35),inset_0_0_30px_rgba(8,145,178,0.12)] flex flex-col justify-between overflow-hidden">
+        <div
+          key={s45ShakeKey}
+          className={`relative z-10 w-full max-w-5xl max-h-full bg-[#071522]/92 backdrop-blur-2xl border border-cyan-300/50 rounded-3xl p-3.5 md:p-5 shadow-[0_0_24px_rgba(34,211,238,0.35),inset_0_0_30px_rgba(8,145,178,0.12)] flex flex-col justify-between overflow-hidden ${s45ShakeKey > 0 && s45Feedback ? 'trigoverse-shake' : ''}`}
+        >
           <div className="pointer-events-none absolute inset-2 rounded-[1.25rem] border border-cyan-200/10"></div>
           <div className="pointer-events-none absolute top-0 left-8 right-8 h-px bg-gradient-to-r from-transparent via-cyan-200 to-transparent shadow-[0_0_12px_#22d3ee]"></div>
 
-          <header className="relative z-10 w-full flex items-center justify-between gap-3 border-b border-cyan-300/20 pb-2.5 mb-3 shrink-0">
+          <header className="relative z-10 w-full flex items-center justify-between gap-3 border-b border-cyan-300/20 pb-2 mb-2.5 shrink-0">
             <div className="flex items-center gap-2.5">
               <div className="w-8 h-8 rounded-lg border border-cyan-300/50 bg-cyan-300/10 flex items-center justify-center text-cyan-200">
                 <Sparkles className="w-4 h-4" />
@@ -835,23 +910,23 @@ export const StoryLevel: React.FC = () => {
 
           <div className="relative z-10 w-full flex-1 flex flex-col items-center justify-center min-h-0">
           
-          {/* ISIAN SINGKAT LENGKAP SEGITIGA 45°-45°-90° (SESUAI GAMBAR HOLOGRAM, TANPA SCROLL) */}
+          {/* ISIAN SINGKAT LENGKAP SEGITIGA 45°-45°-90° (PENJABARAN KE BAWAH + PECAHAN TEGAK, TANPA SCROLL) */}
           {currentScene.materiType === 'segitiga45' && (
-            <div className="w-full h-full flex flex-col justify-between gap-3">
+            <div className="w-full h-full flex flex-col justify-between gap-2.5 min-h-0">
               <div className="text-center shrink-0">
-                <h2 className="font-orbitron text-base md:text-xl text-cyan-200 font-bold tracking-wider">
+                <h2 className="font-orbitron text-sm md:text-lg text-cyan-200 font-bold tracking-wider">
                   SEGITIGA SIKU-SIKU SAMA KAKI (45°–45°–90°)
                 </h2>
                 <p className="font-mono text-[10px] md:text-xs text-slate-300">
-                  Lengkapi panjang sisi miring serta nilai <span className="text-cyan-300 font-bold">sin(45°)</span> dan <span className="text-fuchsia-300 font-bold">cos(45°)</span> pada layar hologram.
+                  Tentukan sisi miring, lalu lengkapi langkah penurunan <span className="text-cyan-300 font-bold">sin(45°)</span> dan <span className="text-fuchsia-300 font-bold">cos(45°)</span> ke bawah.
                 </p>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center flex-1 min-h-0">
+              <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-stretch flex-1 min-h-0">
                 {/* KIRI: VISUAL SEGITIGA & ISIAN SISI MIRING */}
-                <div className="md:col-span-5 h-full flex flex-col items-center justify-center rounded-2xl border border-cyan-300/30 bg-[#03101b]/85 p-3 relative shadow-[inset_0_0_25px_rgba(6,182,212,0.12)]">
+                <div className="md:col-span-5 flex flex-col items-center justify-center rounded-2xl border border-cyan-300/30 bg-[#03101b]/85 p-3 relative shadow-[inset_0_0_25px_rgba(6,182,212,0.12)]">
                   <div className="absolute inset-0 rounded-2xl bg-[linear-gradient(rgba(34,211,238,0.05)_1px,transparent_1px),linear-gradient(90deg,rgba(34,211,238,0.05)_1px,transparent_1px)] bg-[size:16px_16px] pointer-events-none"></div>
-                  <svg viewBox="0 0 120 115" className="relative w-40 h-40 md:w-52 md:h-52 drop-shadow-[0_0_12px_#06b6d4]">
+                  <svg viewBox="0 0 120 115" className="relative w-36 h-36 md:w-48 md:h-48 drop-shadow-[0_0_12px_#06b6d4]">
                     <polygon points="22,95 98,95 22,19" fill="rgba(56,189,248,0.22)" stroke="#67e8f9" strokeWidth="2"/>
                     <rect x="22" y="84" width="11" height="11" fill="none" stroke="#67e8f9" strokeWidth="1.2"/>
                     <path d="M 22 33 A 14 14 0 0 0 32 29" fill="none" stroke="#67e8f9" strokeWidth="1.2"/>
@@ -874,134 +949,184 @@ export const StoryLevel: React.FC = () => {
                   </div>
                 </div>
 
-                {/* KANAN: PERSAMAAN sin(45°) DAN cos(45°) */}
-                <div className="md:col-span-7 h-full flex flex-col justify-center gap-3 rounded-2xl border border-cyan-300/30 bg-[#03101b]/85 p-3.5 md:p-4">
-                  {/* Blok sin(45°) */}
-                  <div className="rounded-xl border border-cyan-400/25 bg-cyan-950/25 px-3.5 py-2.5 flex flex-col gap-1.5">
-                    <div className="flex flex-wrap items-center gap-2 font-mono text-xs md:text-sm">
-                      <span className="font-bold text-cyan-300">sin(45°) =</span>
-                      <MathFraction top="Depan" bottom="Miring" lineClassName="border-cyan-300" />
-                      <span>=</span>
-                      <div className="inline-flex flex-col items-center leading-none">
-                        <span className="border-b border-cyan-300 px-2 pb-1">1</span>
-                        <input
-                          type="text"
-                          value={s45Answers.sinDen1}
-                          onFocus={() => setActiveS45Field('sinDen1')}
-                          onChange={(e) => updateS45Field('sinDen1', e.target.value)}
-                          placeholder="..."
-                          className={`${getS45InputClass('sinDen1', 'w-14')} mt-1`}
-                        />
+                {/* KANAN: PERSAMAAN sin(45°) DAN cos(45°) TERSUSUN VERTIKAL KE BAWAH */}
+                <div className="md:col-span-7 flex flex-col justify-center gap-2.5 rounded-2xl border border-cyan-300/30 bg-[#03101b]/85 p-3">
+                  {/* Blok sin(45°) — 3 baris sejajar tanda '=' ke bawah */}
+                  <div className="rounded-xl border border-cyan-400/25 bg-cyan-950/25 px-3.5 py-2">
+                    <div className="grid grid-cols-[auto_1fr] gap-x-2.5 gap-y-1.5 items-center font-mono text-xs md:text-sm">
+                      {/* Baris 1 */}
+                      <span className="font-bold text-cyan-300 text-right">sin(45°)</span>
+                      <div className="flex items-center gap-2">
+                        <span>=</span>
+                        <MathFraction top="Depan" bottom="Miring" lineClassName="border-cyan-300" />
+                        <span>=</span>
+                        <div className="inline-flex flex-col items-center leading-none">
+                          <span className="border-b border-cyan-300 px-2 pb-0.5">1</span>
+                          <input
+                            type="text"
+                            value={s45Answers.sinDen1}
+                            onFocus={() => setActiveS45Field('sinDen1')}
+                            onChange={(e) => updateS45Field('sinDen1', e.target.value)}
+                            placeholder="..."
+                            className={`${getS45InputClass('sinDen1', 'w-14')} mt-0.5`}
+                          />
+                        </div>
                       </div>
-                      <span>=</span>
-                      <div className="inline-flex flex-col items-center leading-none">
-                        <span className="border-b border-cyan-300 px-2 pb-1">1</span>
-                        <input
-                          type="text"
-                          value={s45Answers.sinDen2}
-                          onFocus={() => setActiveS45Field('sinDen2')}
-                          onChange={(e) => updateS45Field('sinDen2', e.target.value)}
-                          placeholder="..."
-                          className={`${getS45InputClass('sinDen2', 'w-14')} mt-1`}
-                        />
+
+                      {/* Baris 2 (Rasionalisasi ke bawah) */}
+                      <span></span>
+                      <div className="flex items-center gap-2">
+                        <span>=</span>
+                        <div className="inline-flex flex-col items-center leading-none">
+                          <span className="border-b border-cyan-300 px-2 pb-0.5">1</span>
+                          <input
+                            type="text"
+                            value={s45Answers.sinDen2}
+                            onFocus={() => setActiveS45Field('sinDen2')}
+                            onChange={(e) => updateS45Field('sinDen2', e.target.value)}
+                            placeholder="..."
+                            className={`${getS45InputClass('sinDen2', 'w-14')} mt-0.5`}
+                          />
+                        </div>
+                        <span>×</span>
+                        <div className="inline-flex flex-col items-center leading-none gap-0.5">
+                          <input
+                            type="text"
+                            value={s45Answers.sinRatNum}
+                            onFocus={() => setActiveS45Field('sinRatNum')}
+                            onChange={(e) => updateS45Field('sinRatNum', e.target.value)}
+                            placeholder="..."
+                            className={getS45InputClass('sinRatNum', 'w-14')}
+                          />
+                          <span className="w-full border-t border-cyan-300"></span>
+                          <input
+                            type="text"
+                            value={s45Answers.sinRatDen}
+                            onFocus={() => setActiveS45Field('sinRatDen')}
+                            onChange={(e) => updateS45Field('sinRatDen', e.target.value)}
+                            placeholder="..."
+                            className={getS45InputClass('sinRatDen', 'w-14')}
+                          />
+                        </div>
                       </div>
-                      <span>×</span>
-                      <div className="inline-flex flex-col items-center leading-none gap-1">
-                        <input
-                          type="text"
-                          value={s45Answers.sinRatNum}
-                          onFocus={() => setActiveS45Field('sinRatNum')}
-                          onChange={(e) => updateS45Field('sinRatNum', e.target.value)}
-                          placeholder="..."
-                          className={getS45InputClass('sinRatNum', 'w-14')}
-                        />
-                        <span className="w-full border-t border-cyan-300"></span>
-                        <input
-                          type="text"
-                          value={s45Answers.sinRatDen}
-                          onFocus={() => setActiveS45Field('sinRatDen')}
-                          onChange={(e) => updateS45Field('sinRatDen', e.target.value)}
-                          placeholder="..."
-                          className={getS45InputClass('sinRatDen', 'w-14')}
-                        />
+
+                      {/* Baris 3 (Hasil akhir pecahan tegak atas-bawah) */}
+                      <span></span>
+                      <div className="flex items-center gap-2">
+                        <span>=</span>
+                        <div className="inline-flex flex-col items-center leading-none gap-0.5">
+                          <input
+                            type="text"
+                            value={s45Answers.sinFinalNum}
+                            onFocus={() => setActiveS45Field('sinFinalNum')}
+                            onChange={(e) => updateS45Field('sinFinalNum', e.target.value)}
+                            placeholder="..."
+                            className={getS45InputClass('sinFinalNum', 'w-14')}
+                          />
+                          <span className="w-full border-t border-cyan-300"></span>
+                          <input
+                            type="text"
+                            value={s45Answers.sinFinalDen}
+                            onFocus={() => setActiveS45Field('sinFinalDen')}
+                            onChange={(e) => updateS45Field('sinFinalDen', e.target.value)}
+                            placeholder="..."
+                            className={getS45InputClass('sinFinalDen', 'w-14')}
+                          />
+                        </div>
                       </div>
-                      <span>=</span>
-                      <input
-                        type="text"
-                        value={s45Answers.sinFinal}
-                        onFocus={() => setActiveS45Field('sinFinal')}
-                        onChange={(e) => updateS45Field('sinFinal', e.target.value)}
-                        placeholder="..."
-                        className={getS45InputClass('sinFinal', 'w-20')}
-                      />
                     </div>
                   </div>
 
-                  {/* Blok cos(45°) */}
-                  <div className="rounded-xl border border-fuchsia-400/25 bg-fuchsia-950/20 px-3.5 py-2.5 flex flex-col gap-1.5">
-                    <div className="flex flex-wrap items-center gap-2 font-mono text-xs md:text-sm">
-                      <span className="font-bold text-fuchsia-300">cos(45°) =</span>
-                      <MathFraction top="Samping" bottom="Miring" lineClassName="border-fuchsia-300" />
-                      <span>=</span>
-                      <div className="inline-flex flex-col items-center leading-none">
-                        <span className="border-b border-fuchsia-300 px-2 pb-1">1</span>
-                        <input
-                          type="text"
-                          value={s45Answers.cosDen1}
-                          onFocus={() => setActiveS45Field('cosDen1')}
-                          onChange={(e) => updateS45Field('cosDen1', e.target.value)}
-                          placeholder="..."
-                          className={`${getS45InputClass('cosDen1', 'w-14')} mt-1`}
-                        />
+                  {/* Blok cos(45°) — 3 baris sejajar tanda '=' ke bawah */}
+                  <div className="rounded-xl border border-fuchsia-400/25 bg-fuchsia-950/20 px-3.5 py-2">
+                    <div className="grid grid-cols-[auto_1fr] gap-x-2.5 gap-y-1.5 items-center font-mono text-xs md:text-sm">
+                      {/* Baris 1 */}
+                      <span className="font-bold text-fuchsia-300 text-right">cos(45°)</span>
+                      <div className="flex items-center gap-2">
+                        <span>=</span>
+                        <MathFraction top="Samping" bottom="Miring" lineClassName="border-fuchsia-300" />
+                        <span>=</span>
+                        <div className="inline-flex flex-col items-center leading-none">
+                          <span className="border-b border-fuchsia-300 px-2 pb-0.5">1</span>
+                          <input
+                            type="text"
+                            value={s45Answers.cosDen1}
+                            onFocus={() => setActiveS45Field('cosDen1')}
+                            onChange={(e) => updateS45Field('cosDen1', e.target.value)}
+                            placeholder="..."
+                            className={`${getS45InputClass('cosDen1', 'w-14')} mt-0.5`}
+                          />
+                        </div>
                       </div>
-                      <span>=</span>
-                      <div className="inline-flex flex-col items-center leading-none">
-                        <span className="border-b border-fuchsia-300 px-2 pb-1">1</span>
-                        <input
-                          type="text"
-                          value={s45Answers.cosDen2}
-                          onFocus={() => setActiveS45Field('cosDen2')}
-                          onChange={(e) => updateS45Field('cosDen2', e.target.value)}
-                          placeholder="..."
-                          className={`${getS45InputClass('cosDen2', 'w-14')} mt-1`}
-                        />
+
+                      {/* Baris 2 (Rasionalisasi ke bawah) */}
+                      <span></span>
+                      <div className="flex items-center gap-2">
+                        <span>=</span>
+                        <div className="inline-flex flex-col items-center leading-none">
+                          <span className="border-b border-fuchsia-300 px-2 pb-0.5">1</span>
+                          <input
+                            type="text"
+                            value={s45Answers.cosDen2}
+                            onFocus={() => setActiveS45Field('cosDen2')}
+                            onChange={(e) => updateS45Field('cosDen2', e.target.value)}
+                            placeholder="..."
+                            className={`${getS45InputClass('cosDen2', 'w-14')} mt-0.5`}
+                          />
+                        </div>
+                        <span>×</span>
+                        <div className="inline-flex flex-col items-center leading-none gap-0.5">
+                          <input
+                            type="text"
+                            value={s45Answers.cosRatNum}
+                            onFocus={() => setActiveS45Field('cosRatNum')}
+                            onChange={(e) => updateS45Field('cosRatNum', e.target.value)}
+                            placeholder="..."
+                            className={getS45InputClass('cosRatNum', 'w-14')}
+                          />
+                          <span className="w-full border-t border-fuchsia-300"></span>
+                          <input
+                            type="text"
+                            value={s45Answers.cosRatDen}
+                            onFocus={() => setActiveS45Field('cosRatDen')}
+                            onChange={(e) => updateS45Field('cosRatDen', e.target.value)}
+                            placeholder="..."
+                            className={getS45InputClass('cosRatDen', 'w-14')}
+                          />
+                        </div>
                       </div>
-                      <span>×</span>
-                      <div className="inline-flex flex-col items-center leading-none gap-1">
-                        <input
-                          type="text"
-                          value={s45Answers.cosRatNum}
-                          onFocus={() => setActiveS45Field('cosRatNum')}
-                          onChange={(e) => updateS45Field('cosRatNum', e.target.value)}
-                          placeholder="..."
-                          className={getS45InputClass('cosRatNum', 'w-14')}
-                        />
-                        <span className="w-full border-t border-fuchsia-300"></span>
-                        <input
-                          type="text"
-                          value={s45Answers.cosRatDen}
-                          onFocus={() => setActiveS45Field('cosRatDen')}
-                          onChange={(e) => updateS45Field('cosRatDen', e.target.value)}
-                          placeholder="..."
-                          className={getS45InputClass('cosRatDen', 'w-14')}
-                        />
+
+                      {/* Baris 3 (Hasil akhir pecahan tegak atas-bawah) */}
+                      <span></span>
+                      <div className="flex items-center gap-2">
+                        <span>=</span>
+                        <div className="inline-flex flex-col items-center leading-none gap-0.5">
+                          <input
+                            type="text"
+                            value={s45Answers.cosFinalNum}
+                            onFocus={() => setActiveS45Field('cosFinalNum')}
+                            onChange={(e) => updateS45Field('cosFinalNum', e.target.value)}
+                            placeholder="..."
+                            className={getS45InputClass('cosFinalNum', 'w-14')}
+                          />
+                          <span className="w-full border-t border-fuchsia-300"></span>
+                          <input
+                            type="text"
+                            value={s45Answers.cosFinalDen}
+                            onFocus={() => setActiveS45Field('cosFinalDen')}
+                            onChange={(e) => updateS45Field('cosFinalDen', e.target.value)}
+                            placeholder="..."
+                            className={getS45InputClass('cosFinalDen', 'w-14')}
+                          />
+                        </div>
                       </div>
-                      <span>=</span>
-                      <input
-                        type="text"
-                        value={s45Answers.cosFinal}
-                        onFocus={() => setActiveS45Field('cosFinal')}
-                        onChange={(e) => updateS45Field('cosFinal', e.target.value)}
-                        placeholder="..."
-                        className={getS45InputClass('cosFinal', 'w-20')}
-                      />
                     </div>
                   </div>
                 </div>
               </div>
 
               {/* BARIS TOMBOL BANTU & PERIKSA JAWABAN */}
-              <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 bg-slate-950/90 border border-cyan-400/30 rounded-xl px-4 py-2">
+              <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 bg-slate-950/90 border border-cyan-400/30 rounded-xl px-4 py-1.5">
                 <div className="flex items-center gap-2">
                   <span className="font-mono text-[11px] text-slate-400">Simbol bantu:</span>
                   <button
@@ -1011,13 +1136,6 @@ export const StoryLevel: React.FC = () => {
                   >
                     √
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => insertSymbolToS45('/')}
-                    className="bg-slate-800 hover:bg-slate-700 text-cyan-200 font-mono text-sm px-3 py-1 rounded-lg border border-cyan-500/40 cursor-pointer"
-                  >
-                    /
-                  </button>
                   {s45Feedback && (
                     <span className="font-mono text-xs text-red-400 ml-2">{s45Feedback}</span>
                   )}
@@ -1026,7 +1144,7 @@ export const StoryLevel: React.FC = () => {
                 <button
                   type="button"
                   onClick={handleS45Submit}
-                  className="bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-orbitron text-xs md:text-sm px-6 py-2 rounded-lg font-bold cursor-pointer shadow-[0_0_16px_rgba(34,211,238,0.4)]"
+                  className="bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-orbitron text-xs md:text-sm px-6 py-1.5 rounded-lg font-bold cursor-pointer shadow-[0_0_16px_rgba(34,211,238,0.4)]"
                 >
                   PERIKSA JAWABAN
                 </button>
@@ -1063,7 +1181,7 @@ export const StoryLevel: React.FC = () => {
                   <span className="font-mono text-xs text-center text-slate-100">Tentukan panjang tinggi t.</span>
                   <div className="flex gap-2 w-full">
                     <button aria-label="Sisipkan tanda akar" onClick={insertRootSymbol} className="bg-slate-800 hover:bg-slate-700 text-white font-mono px-3 py-1.5 rounded-lg border border-slate-500 cursor-pointer">√</button>
-                    <input type="text" value={quizInput} onChange={(e) => setQuizInput(e.target.value)} className={`flex-1 min-w-0 bg-slate-900 text-white font-mono px-3 py-1.5 rounded-lg outline-none border ${quizError ? 'border-red-500 animate-shake' : 'border-cyan-500/40 focus:border-cyan-300'}`} placeholder="Tulis jawaban" />
+                    <input type="text" value={quizInput} onChange={(e) => setQuizInput(e.target.value)} className={`flex-1 min-w-0 bg-slate-900 text-white font-mono px-3 py-1.5 rounded-lg outline-none border ${quizError ? 'border-red-500 trigoverse-shake' : 'border-cyan-500/40 focus:border-cyan-300'}`} placeholder="Tulis jawaban" />
                     <button onClick={() => handleQuizSubmit('√3')} className="bg-cyan-500 hover:bg-cyan-400 text-slate-950 px-3 py-1.5 rounded-lg font-bold text-xs cursor-pointer">PERIKSA</button>
                   </div>
                 </div>
@@ -1166,7 +1284,7 @@ export const StoryLevel: React.FC = () => {
   }
 
   // ==========================================
-  // TAMPILAN SIMULASI RADAR (PAS 1 LAYAR, TOMBOL SIN/COS AKTIF)
+  // TAMPILAN SIMULASI RADAR (DENGAN GETARAN & TANDA SALAH)
   // ==========================================
   if (currentScene.type === 'simulation') {
     const rad = (angle * Math.PI) / 180;
@@ -1175,13 +1293,30 @@ export const StoryLevel: React.FC = () => {
 
     return (
       <div className="w-screen h-screen bg-[#020914] text-[#E5F5FF] flex flex-col relative overflow-hidden select-none font-sans">
+        <style>{`
+          @keyframes trigoverseRadarShake {
+            0%, 100% { transform: translateX(0); }
+            16% { transform: translateX(-9px); }
+            32% { transform: translateX(9px); }
+            48% { transform: translateX(-7px); }
+            64% { transform: translateX(7px); }
+            82% { transform: translateX(-4px); }
+          }
+          .trigoverse-radar-shake {
+            animation: trigoverseRadarShake 0.45s ease-in-out;
+          }
+        `}</style>
         <div className="absolute inset-0 bg-[linear-gradient(rgba(57,191,255,0.055)_1px,transparent_1px),linear-gradient(90deg,rgba(57,191,255,0.055)_1px,transparent_1px)] bg-[size:32px_32px] pointer-events-none"></div>
         
         {/* KEPALA TAMPILAN */}
         <header className="relative z-10 shrink-0 px-4 py-3 md:px-7 border-b border-[#39BFFF]/30 bg-[#071a2a]/90 backdrop-blur-xl flex justify-between items-center shadow-[0_4px_30px_rgba(0,0,0,0.45)]">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl border border-[#39FF88]/40 bg-[#39FF88]/10 flex items-center justify-center shadow-[0_0_16px_rgba(57,255,136,0.18)]">
-              <Activity className="text-[#39FF88] w-5 h-5" />
+            <div className={`w-9 h-9 rounded-xl border flex items-center justify-center transition-colors ${
+              scanStatusAlert
+                ? 'border-red-500/70 bg-red-500/15 shadow-[0_0_16px_rgba(239,68,68,0.35)]'
+                : 'border-[#39FF88]/40 bg-[#39FF88]/10 shadow-[0_0_16px_rgba(57,255,136,0.18)]'
+            }`}>
+              <Activity className={scanStatusAlert ? 'text-red-400 w-5 h-5' : 'text-[#39FF88] w-5 h-5'} />
             </div>
             <div>
               <h1 className="font-orbitron font-bold text-xs md:text-base text-[#39FF88] tracking-widest uppercase">PEMANTAU SINYAL RADAR TRIGOVERSE</h1>
@@ -1196,20 +1331,38 @@ export const StoryLevel: React.FC = () => {
           </div>
         </header>
 
-        <main className="relative z-10 flex-1 grid grid-cols-1 md:grid-cols-2 gap-4 p-3 md:p-5 items-stretch min-h-0 overflow-hidden">
+        <main
+          key={scanShakeKey}
+          className={`relative z-10 flex-1 grid grid-cols-1 md:grid-cols-2 gap-4 p-3 md:p-5 items-stretch min-h-0 overflow-hidden ${scanShakeKey > 0 && scanStatusAlert ? 'trigoverse-radar-shake' : ''}`}
+        >
           
           {/* PANEL RADAR SUDUT */}
-          <section className="bg-gradient-to-b from-[#0b2940]/95 to-[#061626]/95 rounded-2xl p-4 flex flex-col justify-between items-center border border-[#39BFFF]/30 shadow-[0_0_28px_rgba(10,41,64,0.55)] relative overflow-hidden">
+          <section className={`bg-gradient-to-b from-[#0b2940]/95 to-[#061626]/95 rounded-2xl p-4 flex flex-col justify-between items-center border transition-colors relative overflow-hidden ${
+            scanStatusAlert
+              ? 'border-red-500/70 shadow-[0_0_28px_rgba(239,68,68,0.28)]'
+              : 'border-[#39BFFF]/30 shadow-[0_0_28px_rgba(10,41,64,0.55)]'
+          }`}>
             <div className="w-full flex items-center justify-between">
               <h2 className="font-orbitron text-[10px] md:text-xs text-[#39BFFF] tracking-[0.2em]">PENGATUR SUDUT</h2>
               <span className="font-mono text-[10px] text-slate-300 bg-slate-950/70 px-2.5 py-0.5 rounded border border-cyan-400/25">
                 {mode.toLowerCase()}({angle}°) = <MathText text={formatTrigValue(mode, angle)} />
               </span>
             </div>
+
+            {scanStatusAlert && (
+              <div className="mt-1.5 px-3 py-1 rounded-full bg-red-950/90 border border-red-500/70 text-red-200 font-mono text-[10px] tracking-wider flex items-center gap-1.5 animate-pulse">
+                <span>✕</span>
+                <span>SINYAL TIDAK COCOK</span>
+              </div>
+            )}
             
-            {/* Lingkaran radar dengan proyeksi aktif SIN (vertikal) / COS (horizontal) */}
-            <div className="relative w-48 h-48 md:w-56 md:h-56 rounded-full border-2 border-[#39FF88]/50 flex items-center justify-center my-auto shadow-[0_0_34px_rgba(57,255,136,0.16)] bg-[#061C2D]/75">
-              <div className="absolute inset-0 rounded-full border border-dashed border-[#39FF88]/30 animate-[spin_10s_linear_infinite]"></div>
+            {/* Lingkaran radar */}
+            <div className={`relative w-48 h-48 md:w-56 md:h-56 rounded-full border-2 flex items-center justify-center my-auto transition-colors bg-[#061C2D]/75 ${
+              scanStatusAlert
+                ? 'border-red-500/80 shadow-[0_0_34px_rgba(239,68,68,0.35)]'
+                : 'border-[#39FF88]/50 shadow-[0_0_34px_rgba(57,255,136,0.16)]'
+            }`}>
+              <div className={`absolute inset-0 rounded-full border border-dashed animate-[spin_10s_linear_infinite] ${scanStatusAlert ? 'border-red-400/50' : 'border-[#39FF88]/30'}`}></div>
               <div className="absolute w-36 h-36 md:w-44 md:h-44 rounded-full border border-[#39FF88]/20" />
               <div className="absolute w-24 h-24 md:w-28 md:h-28 rounded-full border border-[#39FF88]/20" />
               
@@ -1219,50 +1372,49 @@ export const StoryLevel: React.FC = () => {
               <span className="absolute left-1.5 top-1/2 -translate-y-1/2 font-mono text-[9px] text-cyan-200/80">180°</span>
               <span className="absolute bottom-1 left-1/2 -translate-x-1/2 font-mono text-[9px] text-cyan-200/80">270°</span>
 
-              {/* SVG Proyeksi Dinamis untuk SIN vs COS */}
+              {/* SVG Proyeksi Dinamis */}
               <svg viewBox="0 0 100 100" className="absolute inset-0 w-full h-full pointer-events-none">
                 <line x1="6" y1="50" x2="94" y2="50" stroke="rgba(57,191,255,0.25)" strokeWidth="0.6" />
                 <line x1="50" y1="6" x2="50" y2="94" stroke="rgba(57,191,255,0.25)" strokeWidth="0.6" />
-                {/* Proyeksi Sinus (Vertikal) */}
                 <line
                   x1={tipX}
                   y1="50"
                   x2={tipX}
                   y2={tipY}
-                  stroke={mode === 'SIN' ? '#39FF88' : 'rgba(57,255,136,0.2)'}
+                  stroke={scanStatusAlert ? '#f87171' : mode === 'SIN' ? '#39FF88' : 'rgba(57,255,136,0.2)'}
                   strokeWidth={mode === 'SIN' ? '2.2' : '0.8'}
                   strokeDasharray={mode === 'SIN' ? undefined : '2,2'}
                 />
-                {/* Proyeksi Kosinus (Horizontal) */}
                 <line
                   x1="50"
                   y1={tipY}
                   x2={tipX}
                   y2={tipY}
-                  stroke={mode === 'COS' ? '#39BFFF' : 'rgba(57,191,255,0.2)'}
+                  stroke={scanStatusAlert ? '#f87171' : mode === 'COS' ? '#39BFFF' : 'rgba(57,191,255,0.2)'}
                   strokeWidth={mode === 'COS' ? '2.2' : '0.8'}
                   strokeDasharray={mode === 'COS' ? undefined : '2,2'}
                 />
-                {/* Jari-jari sudut */}
                 <line
                   x1="50"
                   y1="50"
                   x2={tipX}
                   y2={tipY}
-                  stroke={mode === 'SIN' ? '#39FF88' : '#39BFFF'}
+                  stroke={scanStatusAlert ? '#ef4444' : mode === 'SIN' ? '#39FF88' : '#39BFFF'}
                   strokeWidth="1.8"
                 />
                 <circle
                   cx={tipX}
                   cy={tipY}
-                  r="3"
-                  fill={mode === 'SIN' ? '#39FF88' : '#39BFFF'}
+                  r="3.2"
+                  fill={scanStatusAlert ? '#ef4444' : mode === 'SIN' ? '#39FF88' : '#39BFFF'}
                 />
               </svg>
               
               {/* Nilai sudut di tengah */}
-              <div className="relative z-20 w-14 h-14 flex items-center justify-center bg-[#0A2940] rounded-full border border-[#39BFFF]/40 shadow-[0_0_15px_#0A2940]">
-                <div className="text-base md:text-lg font-bold font-orbitron text-[#E5F5FF]">{angle}°</div>
+              <div className={`relative z-20 w-14 h-14 flex items-center justify-center bg-[#0A2940] rounded-full border shadow-[0_0_15px_#0A2940] ${
+                scanStatusAlert ? 'border-red-500/70' : 'border-[#39BFFF]/40'
+              }`}>
+                <div className={`text-base md:text-lg font-bold font-orbitron ${scanStatusAlert ? 'text-red-300' : 'text-[#E5F5FF]'}`}>{angle}°</div>
               </div>
             </div>
 
@@ -1317,7 +1469,11 @@ export const StoryLevel: React.FC = () => {
           </section>
 
           {/* PANEL GRAFIK SINYAL */}
-          <section className="bg-gradient-to-b from-[#0b2940]/95 to-[#061626]/95 rounded-2xl border border-[#39BFFF]/30 flex flex-col p-4 shadow-[0_0_28px_rgba(10,41,64,0.55)] relative overflow-hidden min-h-0">
+          <section className={`bg-gradient-to-b from-[#0b2940]/95 to-[#061626]/95 rounded-2xl border flex flex-col p-4 transition-colors relative overflow-hidden min-h-0 ${
+            scanStatusAlert
+              ? 'border-red-500/70 shadow-[0_0_28px_rgba(239,68,68,0.28)]'
+              : 'border-[#39BFFF]/30 shadow-[0_0_28px_rgba(10,41,64,0.55)]'
+          }`}>
             <div className="flex items-center justify-between gap-2 mb-1">
               <h2 className="font-orbitron font-bold text-[#39BFFF] text-sm md:text-base tracking-widest uppercase">GRAFIK SINYAL TRIGOVERSE</h2>
               <span className={`font-mono text-[10px] px-2 py-0.5 rounded border ${mode === 'SIN' ? 'border-[#39FF88]/50 text-[#39FF88] bg-[#39FF88]/10' : 'border-[#39BFFF]/50 text-[#39BFFF] bg-[#39BFFF]/10'}`}>
@@ -1336,13 +1492,15 @@ export const StoryLevel: React.FC = () => {
               isSimulationComplete
                 ? 'bg-[#39FF88]/10 border border-[#39FF88]/50'
                 : scanStatusAlert
-                  ? 'bg-red-950/50 border border-red-500/60'
+                  ? 'bg-red-950/70 border border-red-500 shadow-[0_0_16px_rgba(239,68,68,0.25)]'
                   : 'bg-[#061C2D]/80 border border-[#31536B]'
             }`}>
               <div className="min-w-0">
-                <p className="text-[9px] font-mono tracking-widest text-slate-400">STATUS PEMINDAIAN</p>
+                <p className={`text-[9px] font-mono tracking-widest ${scanStatusAlert ? 'text-red-300 font-bold' : 'text-slate-400'}`}>
+                  {scanStatusAlert ? '✕ PERINGATAN PEMINDAIAN' : 'STATUS PEMINDAIAN'}
+                </p>
                 <p className={`text-xs font-orbitron font-bold mt-0.5 truncate ${
-                  isSimulationComplete ? 'text-[#39FF88]' : scanStatusAlert ? 'text-red-300' : 'text-[#E5F5FF]'
+                  isSimulationComplete ? 'text-[#39FF88]' : scanStatusAlert ? 'text-red-200' : 'text-[#E5F5FF]'
                 }`}>
                   {isSimulationComplete ? 'SEMUA SASARAN TEREKAM.' : scanStatusMsg}
                 </p>
