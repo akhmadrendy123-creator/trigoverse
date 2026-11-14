@@ -56,40 +56,39 @@ export const IntroSequence: React.FC = () => {
     }
   };
 
-  // PENAMBAHAN TIPE : any[] AGAR LOLOS SENSOR BUILD VERCEL
   const comicSlides: any[] = [
     { 
       id: 1, type: "intro-video", src: "/assets/bg-sekolah.mp4", text: "Suatu pagi di SMA X Oceanic..." 
     },
     { 
-      id: 2, type: "dialogue", bg: "/assets/bg-kelas.jpg", char: "/assets/mikael-nguap.png", pos: "left-[-6%] md:left-0", bubblePos: "md:top-[15%] md:left-[32%]", tailPosition: "left", speaker: "MIKAEL", 
+      id: 2, type: "dialogue", bg: "/assets/bg-kelas.jpg", char: "/assets/mikael-nguap.png", pos: "lg:left-0", bubblePos: "lg:top-[15%] lg:left-[32%]", tailPosition: "left", speaker: "MIKAEL", 
       text: "Duh, El... soal trigonometri tadi benar-benar bikin otak mau pecah. Mending disuruh push rank game lima jam nonstop daripada ngerjain soal sudut-sudut ini." 
     },
     { 
-      id: 3, type: "dialogue", bg: "/assets/bg-kelas.jpg", char: "/assets/kaela-santai.png", pos: "right-[-6%] md:right-0", bubblePos: "md:top-[15%] md:right-[32%]", tailPosition: "right", speaker: "KAELA", 
+      id: 3, type: "dialogue", bg: "/assets/bg-kelas.jpg", char: "/assets/kaela-santai.png", pos: "lg:right-0", bubblePos: "lg:top-[15%] lg:right-[32%]", tailPosition: "right", speaker: "KAELA", 
       text: "Santai kali, Kel. Materi itu penting buat hidup kita. Apalagi Oecanic adalah negara Kepulauan, pasti kita harus paham materi ini. Ayo semangat, Kel. Kita harus lulus tepat waktu biar bisa lanjut ke Akademi Oceanic." 
     },
     { 
-      id: 4, type: "dialogue", bg: "/assets/bg-kelas.jpg", char: "/assets/mikael-kaget.png", pos: "left-[-6%] md:left-0", bubblePos: "md:top-[15%] md:left-[32%]", tailPosition: "left", speaker: "MIKAEL", 
+      id: 4, type: "dialogue", bg: "/assets/bg-kelas.jpg", char: "/assets/mikael-kaget.png", pos: "lg:left-0", bubblePos: "lg:top-[15%] lg:left-[32%]", tailPosition: "left", speaker: "MIKAEL", 
       text: "El! Gawat ada bahaya!" 
     },
     { 
       id: 5, type: "full-image", src: "/assets/panel-alert.jpg", isAlert: true 
     },
     { 
-      id: 6, type: "dialogue", bg: "/assets/bg-kelas.jpg", isDark: true, char: "/assets/kaela-serius.png", pos: "right-[-6%] md:right-0", bubblePos: "md:top-[15%] md:right-[32%]", tailPosition: "right", speaker: "KAELA", 
+      id: 6, type: "dialogue", bg: "/assets/bg-kelas.jpg", isDark: true, char: "/assets/kaela-serius.png", pos: "lg:right-0", bubblePos: "lg:top-[15%] lg:right-[32%]", tailPosition: "right", speaker: "KAELA", 
       text: "Panggilan enkripsi dari Markas Pusat. Ubah frekuensi audio ke Mode Privat, Mikael." 
     },
     { 
-      id: 7, type: "dialogue", bg: "/assets/bg-kelas.jpg", isDark: true, char: "/assets/mikael-siaga.png", pos: "left-[-6%] md:left-0", bubblePos: "md:top-[15%] md:left-[32%]", tailPosition: "left", speaker: "MIKAEL", 
+      id: 7, type: "dialogue", bg: "/assets/bg-kelas.jpg", isDark: true, char: "/assets/mikael-siaga.png", pos: "lg:left-0", bubblePos: "lg:top-[15%] lg:left-[32%]", tailPosition: "left", speaker: "MIKAEL", 
       text: "Terhubung. Agen Mikael dan Agen Kaila siap menerima instruksi." 
     },
     { 
-      id: 8, type: "dialogue", bg: "/assets/bg-jenderal.jpg", char: null, pos: "", bubblePos: "md:top-[20%] md:right-[10%]", tailPosition: "left", speaker: "TUAN JENDERAL", 
+      id: 8, type: "dialogue", bg: "/assets/bg-jenderal.jpg", char: null, pos: "", bubblePos: "lg:top-[20%] lg:right-[10%]", tailPosition: "left", speaker: "TUAN JENDERAL", 
       text: "Mikael, Kaila. Waktu bersantai kalian selesai. Kita punya situasi Darurat !!" 
     },
     { 
-      id: 9, type: "dialogue", bg: "/assets/bg-hologram.jpg", char: "/assets/jenderal.png", pos: "left-[-6%] md:left-0", bubblePos: "md:top-[15%] md:left-[32%]", tailPosition: "left", speaker: "TUAN JENDERAL", 
+      id: 9, type: "dialogue", bg: "/assets/bg-hologram.jpg", char: "/assets/jenderal.png", pos: "lg:left-0", bubblePos: "lg:top-[15%] lg:left-[32%]", tailPosition: "left", speaker: "TUAN JENDERAL", 
       text: "Selamat datang di Markas V-Nic..." 
     },
     { 
@@ -161,7 +160,7 @@ export const IntroSequence: React.FC = () => {
     setIsTyping(true);
     setDisplayedText('');
     let charIndex = 0;
-    const speed = 35; 
+    const speed = 30; 
 
     const typeNextChar = () => {
       if (charIndex < fullText.length) {
@@ -205,12 +204,18 @@ export const IntroSequence: React.FC = () => {
 
   const getAvatarFrameStyle = (speaker?: string) => {
     if (speaker === 'TUAN JENDERAL') {
-      return 'ring-2 sm:ring-4 ring-amber-400/80 shadow-[0_8px_24px_rgba(245,158,11,0.35)]';
+      return 'ring-2 lg:ring-4 ring-amber-400/90 shadow-[0_6px_20px_rgba(245,158,11,0.35)]';
     }
     if (speaker === 'KAELA') {
-      return 'ring-2 sm:ring-4 ring-cyan-400/80 shadow-[0_8px_24px_rgba(6,182,212,0.35)]';
+      return 'ring-2 lg:ring-4 ring-cyan-400/90 shadow-[0_6px_20px_rgba(6,182,212,0.35)]';
     }
-    return 'ring-2 sm:ring-4 ring-blue-500/80 shadow-[0_8px_24px_rgba(59,130,246,0.35)]';
+    return 'ring-2 lg:ring-4 ring-blue-500/90 shadow-[0_6px_20px_rgba(59,130,246,0.35)]';
+  };
+
+  const getSpeakerBadgeColor = (speaker?: string) => {
+    if (speaker === 'TUAN JENDERAL') return 'text-amber-700 border-amber-300';
+    if (speaker === 'KAELA') return 'text-cyan-800 border-cyan-300';
+    return 'text-blue-800 border-blue-200';
   };
 
   return (
@@ -238,69 +243,74 @@ export const IntroSequence: React.FC = () => {
 
       <div
         onClick={handleScreenClick}
-        className="w-full h-[100dvh] relative overflow-hidden select-none cursor-pointer flex items-center justify-center bg-black"
+        className="w-full h-[100dvh] relative overflow-hidden select-none cursor-pointer flex flex-col justify-between bg-black"
       >
-        {/* TOMBOL KEMBALI (KIRI ATAS) */}
-        <div className="absolute top-[max(0.75rem,env(safe-area-inset-top))] left-3 md:top-6 md:left-6 z-50 pointer-events-auto">
+        {/* BARIS TOMBOL ATAS */}
+        <div className="relative z-50 shrink-0 w-full px-3 pt-[max(0.65rem,env(safe-area-inset-top))] pb-1 lg:px-6 lg:pt-6 flex items-center justify-between pointer-events-none">
           <button
             onClick={(e) => {
               e.stopPropagation();
               playSfx('ui-click');
               navigate('/');
             }}
-            className="px-3 py-1.5 md:px-4 md:py-2 rounded-lg bg-black/70 border border-slate-600 text-white text-xs font-bold tracking-widest uppercase flex items-center gap-2 hover:bg-white hover:text-black transition-all cursor-pointer shadow-lg backdrop-blur-sm"
+            className="pointer-events-auto px-3 py-1.5 lg:px-4 lg:py-2 rounded-lg bg-black/75 border border-slate-500 text-white text-xs font-bold tracking-widest uppercase flex items-center gap-1.5 hover:bg-white hover:text-black transition-all cursor-pointer shadow-lg backdrop-blur-sm"
           >
             <ArrowLeft className="w-4 h-4" />
-            <span className="hidden md:inline">KEMBALI</span>
-          </button>
-        </div>
-
-        {/* TOMBOL AUDIO, FULLSCREEN & SKIP (KANAN ATAS) */}
-        <div className="absolute top-[max(0.75rem,env(safe-area-inset-top))] right-3 md:top-6 md:right-6 z-50 pointer-events-auto flex items-center gap-1.5 sm:gap-2">
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              const next = toggleMute();
-              setMuted(next);
-            }}
-            title={muted ? 'Nyalakan Suara' : 'Bisukan Suara'}
-            className="p-1.5 md:p-2 rounded-lg bg-black/70 border border-slate-600 text-white hover:bg-white hover:text-black transition-all cursor-pointer shadow-lg backdrop-blur-sm"
-          >
-            {muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
+            <span className="hidden sm:inline">KEMBALI</span>
           </button>
 
-          {canFullscreen && (
+          <div className="pointer-events-auto flex items-center gap-1.5 sm:gap-2">
+            <span className="px-2 py-1 rounded bg-black/65 border border-white/20 text-white/80 font-mono text-[10px] sm:text-xs">
+              {currentDialogIndex + 1}/{comicSlides.length}
+            </span>
+
             <button
-              onClick={handleToggleFullscreen}
-              title={isFullscreen ? 'Keluar Layar Penuh' : 'Layar Penuh'}
-              className="p-1.5 md:p-2 rounded-lg bg-black/70 border border-slate-600 text-white hover:bg-white hover:text-black transition-all cursor-pointer shadow-lg backdrop-blur-sm"
+              onClick={(e) => {
+                e.stopPropagation();
+                const next = toggleMute();
+                setMuted(next);
+              }}
+              title={muted ? 'Nyalakan Suara' : 'Bisukan Suara'}
+              className="p-1.5 lg:p-2 rounded-lg bg-black/75 border border-slate-500 text-white hover:bg-white hover:text-black transition-all cursor-pointer shadow-lg backdrop-blur-sm"
             >
-              {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
+              {muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
             </button>
-          )}
 
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              playSfx('ui-click');
-              playBgm('/assets/bgm-exploration.mp3');
-              navigate('/confirmation');
-            }}
-            className="px-3 py-1.5 md:px-4 md:py-2 rounded-lg bg-black/70 border border-slate-600 text-white text-xs font-bold tracking-widest uppercase flex items-center gap-1.5 md:gap-2 hover:bg-white hover:text-black transition-all cursor-pointer shadow-lg backdrop-blur-sm"
-          >
-            <span className="hidden md:inline">SKIP INTRO</span>
-            <span className="md:hidden">SKIP</span>
-            <FastForward className="w-4 h-4" />
-          </button>
+            {canFullscreen && (
+              <button
+                onClick={handleToggleFullscreen}
+                title={isFullscreen ? 'Keluar Layar Penuh' : 'Layar Penuh'}
+                className="p-1.5 lg:p-2 rounded-lg bg-black/75 border border-slate-500 text-white hover:bg-white hover:text-black transition-all cursor-pointer shadow-lg backdrop-blur-sm"
+              >
+                {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
+              </button>
+            )}
+
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                playSfx('ui-click');
+                playBgm('/assets/bgm-exploration.mp3');
+                navigate('/confirmation');
+              }}
+              className="px-3 py-1.5 lg:px-4 lg:py-2 rounded-lg bg-black/75 border border-slate-500 text-white text-xs font-bold tracking-widest uppercase flex items-center gap-1.5 hover:bg-white hover:text-black transition-all cursor-pointer shadow-lg backdrop-blur-sm"
+            >
+              <span className="hidden lg:inline">SKIP INTRO</span>
+              <span className="lg:hidden">SKIP</span>
+              <FastForward className="w-4 h-4" />
+            </button>
+          </div>
         </div>
 
-        {/* RENDER KONTEN (VIDEO/GAMBAR/DIALOG) */}
+        {/* LATAR BELAKANG */}
         {currentSlide.type === "intro-video" && (
           <>
             <video src={currentSlide.src} autoPlay muted loop playsInline className="absolute inset-0 w-full h-full object-cover z-0 opacity-70 pointer-events-none" />
-            <div className="z-10 text-white text-2xl sm:text-3xl md:text-5xl font-mono tracking-widest text-center animate-pulse drop-shadow-[0_0_15px_rgba(0,0,0,1)] px-6">
-              {displayedText}
-              {isTyping && <span className="inline-block w-2.5 sm:w-3 h-7 sm:h-8 md:h-12 ml-2 sm:ml-3 bg-white align-middle shadow-[0_0_10px_rgba(255,255,255,0.8)]" />}
+            <div className="relative z-10 flex-1 flex items-center justify-center text-white text-2xl sm:text-3xl lg:text-5xl font-mono tracking-widest text-center animate-pulse drop-shadow-[0_0_15px_rgba(0,0,0,1)] px-6">
+              <div>
+                {displayedText}
+                {isTyping && <span className="inline-block w-2.5 sm:w-3 h-7 sm:h-8 lg:h-12 ml-2 bg-white align-middle shadow-[0_0_10px_rgba(255,255,255,0.8)]" />}
+              </div>
             </div>
           </>
         )}
@@ -318,17 +328,59 @@ export const IntroSequence: React.FC = () => {
             {currentSlide.isAlert && (
               <div className="absolute inset-0 z-20 pointer-events-none">
                 <div className="absolute inset-0 bg-red-900/30" />
-                <div className="absolute inset-0 border-[6px] md:border-[16px] border-red-600/80" />
+                <div className="absolute inset-0 border-[6px] lg:border-[16px] border-red-600/80" />
               </div>
             )}
           </div>
         )}
 
-        {/* MODE AVATAR: RESPONSIF UNTUK LAYAR HP MAUPUN DESKTOP */}
+        {/* ================================================================= */}
+        {/* TAMPILAN MOBILE & TABLET (< lg): KARAKTER DI ATAS, DIALOG DI BAWAH */}
+        {/* ================================================================= */}
+        {currentSlide.type === "dialogue" && (
+          <div className="lg:hidden relative z-20 flex-1 min-h-0 flex flex-col justify-end w-full px-3 pb-1.5 gap-2">
+            {/* ZONA PANGGUNG KARAKTER (UTUH & TIDAK TERTUTUP DIALOG) */}
+            {!currentSlide.avatarMode && currentSlide.char && (
+              <div className="flex-1 min-h-0 w-full flex items-end justify-center overflow-hidden pointer-events-none">
+                <img
+                  src={currentSlide.char}
+                  alt={currentSlide.speaker}
+                  className="max-h-full max-w-[92%] w-auto h-auto object-contain object-bottom drop-shadow-[0_4px_24px_rgba(0,0,0,0.9)] animate-[fadeIn_0.25s_ease-out]"
+                />
+              </div>
+            )}
+
+            {/* KARTU DIALOG MOBILE LEBAR PENUH (ANTI TERPOTONG) */}
+            <div className="shrink-0 w-full max-w-2xl mx-auto bg-white/95 backdrop-blur-md text-slate-900 p-3.5 sm:p-5 rounded-2xl shadow-[0_12px_36px_rgba(0,0,0,0.65)] border-2 border-slate-200 max-h-[42dvh] overflow-y-auto">
+              <div className={`flex items-center gap-2.5 border-b-2 pb-1.5 mb-2 ${getSpeakerBadgeColor(currentSlide.speaker)}`}>
+                {currentSlide.avatarMode && currentSlide.char && (
+                  <div className={`w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-slate-900 border-2 border-white overflow-hidden shrink-0 ${getAvatarFrameStyle(currentSlide.speaker)}`}>
+                    <img
+                      src={currentSlide.char}
+                      alt={currentSlide.speaker}
+                      className="w-full h-full object-cover object-top scale-110"
+                    />
+                  </div>
+                )}
+                <div className="font-black text-xs sm:text-base tracking-widest uppercase">
+                  {currentSlide.speaker}
+                </div>
+              </div>
+              <div className="text-[13px] sm:text-base leading-relaxed font-semibold text-slate-800">
+                {displayedText}
+                {isTyping && <span className="inline-block w-1.5 h-3.5 sm:h-4 ml-1 bg-blue-600 animate-pulse align-middle" />}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ================================================================= */}
+        {/* TAMPILAN DESKTOP (>= lg): BALON KOMIK & AVATAR SAMPING            */}
+        {/* ================================================================= */}
         {currentSlide.type === "dialogue" && currentSlide.avatarMode && (
-          <div className="absolute bottom-[max(2.5rem,calc(env(safe-area-inset-bottom)+2rem))] md:bottom-[14%] left-1/2 -translate-x-1/2 w-[94%] max-w-4xl flex items-end sm:items-center gap-3 sm:gap-5 md:gap-7 z-30 animate-[fadeIn_0.3s_ease-out]">
+          <div className="hidden lg:flex absolute bottom-[14%] left-1/2 -translate-x-1/2 w-[90%] max-w-4xl items-center gap-7 z-30 animate-[fadeIn_0.3s_ease-out]">
             {currentSlide.tailPosition === 'left' && currentSlide.char && (
-              <div className={`w-16 h-16 sm:w-22 sm:h-22 md:w-32 md:h-32 rounded-full bg-slate-900/95 border-2 sm:border-[3px] md:border-4 border-white overflow-hidden flex-shrink-0 ${getAvatarFrameStyle(currentSlide.speaker)}`}>
+              <div className={`w-32 h-32 rounded-full bg-slate-900/95 border-4 border-white overflow-hidden flex-shrink-0 ${getAvatarFrameStyle(currentSlide.speaker)}`}>
                 <img
                   src={currentSlide.char}
                   alt={currentSlide.speaker}
@@ -337,23 +389,23 @@ export const IntroSequence: React.FC = () => {
               </div>
             )}
 
-            <div className="flex-1 bg-white text-slate-900 p-4 sm:p-6 md:p-8 rounded-2xl sm:rounded-[2rem] shadow-[0_15px_40px_rgba(0,0,0,0.5)] border-2 sm:border-[3px] border-slate-200 relative max-h-[55dvh] overflow-y-auto">
-              <div className="font-black text-sm sm:text-lg md:text-xl text-blue-800 border-b-2 border-slate-200 pb-1.5 sm:pb-2 mb-2 sm:mb-3 tracking-widest uppercase">
+            <div className="flex-1 bg-white text-slate-900 p-8 rounded-[2rem] shadow-[0_15px_40px_rgba(0,0,0,0.5)] border-[3px] border-slate-200 relative">
+              <div className="font-black text-xl text-blue-800 border-b-2 border-slate-200 pb-2 mb-3 tracking-widest uppercase">
                 {currentSlide.speaker}
               </div>
-              <div className="text-xs sm:text-base md:text-xl leading-relaxed font-semibold">
+              <div className="text-xl leading-relaxed font-semibold">
                 {displayedText}
-                {isTyping && <span className="inline-block w-1.5 sm:w-2 h-3.5 sm:h-4 md:h-5 ml-1 bg-blue-500 animate-pulse align-middle" />}
+                {isTyping && <span className="inline-block w-2 h-5 ml-1 bg-blue-500 animate-pulse align-middle" />}
               </div>
               {currentSlide.tailPosition === 'left' ? (
-                <div className="hidden sm:block absolute top-[50%] -left-5 md:-left-6 w-0 h-0 border-t-[10px] md:border-t-[15px] border-t-transparent border-r-[20px] md:border-r-[25px] border-r-white border-b-[10px] md:border-b-[15px] border-b-transparent -translate-y-1/2 drop-shadow-md"></div>
+                <div className="absolute top-[50%] -left-6 w-0 h-0 border-t-[15px] border-t-transparent border-r-[25px] border-r-white border-b-[15px] border-b-transparent -translate-y-1/2 drop-shadow-md"></div>
               ) : (
-                <div className="hidden sm:block absolute top-[50%] -right-5 md:-right-6 w-0 h-0 border-t-[10px] md:border-t-[15px] border-t-transparent border-l-[20px] md:border-l-[25px] border-l-white border-b-[10px] md:border-b-[15px] border-b-transparent -translate-y-1/2 drop-shadow-md"></div>
+                <div className="absolute top-[50%] -right-6 w-0 h-0 border-t-[15px] border-t-transparent border-l-[25px] border-l-white border-b-[15px] border-b-transparent -translate-y-1/2 drop-shadow-md"></div>
               )}
             </div>
 
             {currentSlide.tailPosition === 'right' && currentSlide.char && (
-              <div className={`w-16 h-16 sm:w-22 sm:h-22 md:w-32 md:h-32 rounded-full bg-slate-900/95 border-2 sm:border-[3px] md:border-4 border-white overflow-hidden flex-shrink-0 ${getAvatarFrameStyle(currentSlide.speaker)}`}>
+              <div className={`w-32 h-32 rounded-full bg-slate-900/95 border-4 border-white overflow-hidden flex-shrink-0 ${getAvatarFrameStyle(currentSlide.speaker)}`}>
                 <img
                   src={currentSlide.char}
                   alt={currentSlide.speaker}
@@ -364,35 +416,37 @@ export const IntroSequence: React.FC = () => {
           </div>
         )}
 
-        {/* MODE KARAKTER PENUH: DI HP BALON DIALOG DI ATAS & KARAKTER DI BAWAH AGAR TIDAK SALING MENUTUPI */}
         {currentSlide.type === "dialogue" && !currentSlide.avatarMode && (
-          <>
+          <div className="hidden lg:block">
             {currentSlide.char && (
               <img
                 src={currentSlide.char}
                 alt={currentSlide.speaker}
-                className={`absolute bottom-0 h-[54dvh] sm:h-[62dvh] md:h-[130dvh] max-w-none object-contain object-bottom md:translate-y-[35%] ${currentSlide.pos} drop-shadow-[0_0_25px_rgba(0,0,0,0.85)] z-20 animate-[fadeIn_0.3s_ease-out] pointer-events-none`}
+                className={`absolute bottom-0 h-[130dvh] max-w-none object-contain object-bottom translate-y-[35%] ${currentSlide.pos} drop-shadow-[0_0_25px_rgba(0,0,0,0.85)] z-20 animate-[fadeIn_0.3s_ease-out] pointer-events-none`}
               />
             )}
-            <div className={`absolute top-14 sm:top-16 left-1/2 -translate-x-1/2 md:translate-x-0 w-[92%] sm:w-[85%] md:max-w-xl bg-white text-slate-900 p-4 sm:p-6 md:p-8 rounded-2xl sm:rounded-[2rem] shadow-[0_15px_40px_rgba(0,0,0,0.5)] border-2 sm:border-[3px] border-slate-200 z-30 ${currentSlide.bubblePos}`}>
-              <div className="font-black text-sm sm:text-lg md:text-xl text-blue-800 border-b-2 border-slate-200 pb-1.5 sm:pb-2 mb-2 sm:mb-3 tracking-widest uppercase">
+            <div className={`absolute max-w-xl bg-white text-slate-900 p-8 rounded-[2rem] shadow-[0_15px_40px_rgba(0,0,0,0.5)] border-[3px] border-slate-200 z-30 ${currentSlide.bubblePos}`}>
+              <div className="font-black text-xl text-blue-800 border-b-2 border-slate-200 pb-2 mb-3 tracking-widest uppercase">
                 {currentSlide.speaker}
               </div>
-              <div className="text-xs sm:text-base md:text-xl leading-relaxed font-semibold">
+              <div className="text-xl leading-relaxed font-semibold">
                 {displayedText}
-                {isTyping && <span className="inline-block w-1.5 sm:w-2 h-3.5 sm:h-4 md:h-5 ml-1 bg-blue-500 animate-pulse align-middle" />}
+                {isTyping && <span className="inline-block w-2 h-5 ml-1 bg-blue-500 animate-pulse align-middle" />}
               </div>
               {currentSlide.tailPosition === 'right' ? (
-                <div className="hidden md:block absolute top-[30%] -right-6 w-0 h-0 border-t-[15px] border-t-transparent border-l-[25px] border-l-white border-b-[15px] border-b-transparent drop-shadow-md"></div>
+                <div className="absolute top-[30%] -right-6 w-0 h-0 border-t-[15px] border-t-transparent border-l-[25px] border-l-white border-b-[15px] border-b-transparent drop-shadow-md"></div>
               ) : (
-                <div className="hidden md:block absolute top-[30%] -left-6 w-0 h-0 border-t-[15px] border-t-transparent border-r-[25px] border-r-white border-b-[15px] border-b-transparent drop-shadow-md"></div>
+                <div className="absolute top-[30%] -left-6 w-0 h-0 border-t-[15px] border-t-transparent border-r-[25px] border-r-white border-b-[15px] border-b-transparent drop-shadow-md"></div>
               )}
             </div>
-          </>
+          </div>
         )}
 
-        <div className="absolute bottom-[max(0.65rem,env(safe-area-inset-bottom))] md:bottom-6 text-white/75 bg-black/45 px-3 py-1 rounded-full text-[10px] md:text-xs font-mono tracking-widest pointer-events-none animate-pulse z-40">
-          KLIK LAYAR UNTUK MELANJUTKAN
+        {/* PETUNJUK TAP LANJUTKAN */}
+        <div className="relative z-40 shrink-0 pb-[max(0.5rem,env(safe-area-inset-bottom))] lg:pb-5 pt-1 flex justify-center pointer-events-none">
+          <span className="text-white/85 bg-black/60 border border-white/15 px-3.5 py-1 rounded-full text-[10px] lg:text-xs font-mono tracking-widest animate-pulse">
+            {isTyping ? 'KLIK LAYAR UNTUK PERCEPAT TEKS' : 'KLIK LAYAR UNTUK MELANJUTKAN'}
+          </span>
         </div>
       </div>
     </>
