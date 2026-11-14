@@ -2,8 +2,33 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { 
   ShieldAlert, MapPin, Award, ArrowLeft, Play, Cpu, 
-  ChevronRight, Terminal, ScanFace, LineChart, Target, Factory, Sparkles, Activity, Compass, HelpCircle
+  ChevronRight, Terminal, ScanFace, LineChart, Target, Factory, Sparkles, Activity, Compass, HelpCircle,
+  Volume2, VolumeX
 } from 'lucide-react';
+import { playSfx, playBgm, toggleMute, getIsMuted } from '../utils/soundEffects';
+
+// ============================================================================
+// TOMBOL PENGATUR AUDIO (MUTE / UNMUTE)
+// ============================================================================
+
+const AudioToggleButton: React.FC<{ className?: string }> = ({ className = '' }) => {
+  const [muted, setMuted] = useState<boolean>(getIsMuted());
+
+  return (
+    <button
+      type="button"
+      onClick={(e) => {
+        e.stopPropagation();
+        const next = toggleMute();
+        setMuted(next);
+      }}
+      title={muted ? 'Nyalakan Suara' : 'Bisukan Suara'}
+      className={`space-btn p-2 bg-[#111D32]/95 border border-[#48DFFF]/50 text-[#48DFFF] hover:bg-[#48DFFF] hover:text-[#070E1C] cursor-pointer backdrop-blur-md flex items-center justify-center ${className}`}
+    >
+      {muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
+    </button>
+  );
+};
 
 // ============================================================================
 // KONFIGURASI FONT & GAYA HOLOGRAM SPACE EXPLORATION × CYBERPUNK
@@ -298,6 +323,10 @@ const MathText: React.FC<{ text: string }> = ({ text }) => {
 export const ConfirmationScreen: React.FC = () => {
   const navigate = useNavigate();
 
+  useEffect(() => {
+    playBgm('/assets/bgm-exploration.mp3');
+  }, []);
+
   return (
     <div className="w-screen h-screen space-nebula-bg relative overflow-hidden select-none font-body text-[#FFFFFF] flex flex-col">
       <SpaceCyberStyles />
@@ -306,7 +335,10 @@ export const ConfirmationScreen: React.FC = () => {
       <header className="relative z-10 w-full px-5 py-3.5 md:px-10 md:py-5 flex justify-between items-center border-b border-[#48DFFF]/25 bg-[#0B1426]/90 backdrop-blur-md">
         <div className="flex items-center gap-3 md:gap-4">
           <button
-            onClick={() => navigate('/intro')}
+            onClick={() => {
+              playSfx('ui-click');
+              navigate('/intro');
+            }}
             className="space-btn p-2 bg-[#111D32] border border-[#48DFFF]/50 text-[#48DFFF] hover:bg-[#48DFFF] hover:text-[#070E1C] cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4 md:w-5 md:h-5" />
@@ -324,11 +356,14 @@ export const ConfirmationScreen: React.FC = () => {
           </div>
         </div>
         
-        <div className="text-right hidden sm:block">
-          <div className="font-tech text-[11px] text-[#CBD5E1] tracking-widest">WAKTU SISTEM</div>
-          <div className="font-heading text-[#48DFFF] tracking-wider text-sm md:text-base">
-            2026.11.10 // 06:03:00
+        <div className="flex items-center gap-4">
+          <div className="text-right hidden sm:block">
+            <div className="font-tech text-[11px] text-[#CBD5E1] tracking-widest">WAKTU SISTEM</div>
+            <div className="font-heading text-[#48DFFF] tracking-wider text-sm md:text-base">
+              2026.11.10 // 06:03:00
+            </div>
           </div>
+          <AudioToggleButton />
         </div>
       </header>
 
@@ -352,7 +387,11 @@ export const ConfirmationScreen: React.FC = () => {
 
           <div className="mt-3 md:mt-5 relative inline-block w-fit">
             <button 
-              onClick={() => navigate('/map')} 
+              onClick={() => {
+                playSfx('ui-click');
+                playBgm('/assets/bgm-exploration.mp3');
+                navigate('/map');
+              }} 
               className="space-btn relative flex items-stretch bg-[#111D32] border border-[#48DFFF] hover:bg-[#48DFFF] text-[#FFFFFF] hover:text-[#070E1C] cursor-pointer shadow-[0_0_24px_rgba(72,223,255,0.25)]"
             >
               <div className="px-7 py-3.5 md:px-9 md:py-4 font-ui font-bold text-base md:text-lg tracking-[0.18em]">MULAI MISI</div>
@@ -376,11 +415,13 @@ export const LevelMap: React.FC = () => {
   const [progress, setProgress] = useState<number>(1);
 
   useEffect(() => {
+    playBgm('/assets/bgm-exploration.mp3');
     const savedProgress = localStorage.getItem('trigoverse_progress');
     if (savedProgress) setProgress(Number(savedProgress));
   }, []);
 
   const resetProgress = () => {
+    playSfx('ui-click');
     localStorage.setItem('trigoverse_progress', '1');
     setProgress(1);
   };
@@ -393,7 +434,11 @@ export const LevelMap: React.FC = () => {
   ];
 
   const handleNodeClick = (nodeId: number, route: string) => {
-    if (nodeId <= progress) navigate(route);
+    if (nodeId <= progress) {
+      playSfx('ui-click');
+      playBgm('/assets/bgm-exploration.mp3');
+      navigate(route);
+    }
   };
 
   return (
@@ -404,7 +449,10 @@ export const LevelMap: React.FC = () => {
       <div className="absolute top-4 left-4 right-4 md:top-6 md:left-8 md:right-8 flex justify-between items-start z-20 pointer-events-none">
         <div className="flex flex-col gap-2">
           <button 
-            onClick={() => navigate('/confirmation')}
+            onClick={() => {
+              playSfx('ui-click');
+              navigate('/confirmation');
+            }}
             className="space-btn pointer-events-auto px-4 py-2 bg-[#111D32]/95 border border-[#48DFFF]/50 text-[#48DFFF] hover:bg-[#48DFFF] hover:text-[#070E1C] text-xs font-bold font-ui tracking-widest flex items-center gap-2 backdrop-blur-md cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" /> KEMBALI KE ARAHAN MISI
@@ -416,14 +464,19 @@ export const LevelMap: React.FC = () => {
           </div>
         </div>
 
-        <div className="text-right hidden sm:flex flex-col items-end gap-1">
-          <div className="flex gap-4 font-tech text-xs text-[#CBD5E1] tracking-widest">
-            <span>NAVIGASI SEKTOR</span>
-            <span>KOORDINAT 23.918</span>
+        <div className="flex items-start gap-3">
+          <div className="text-right hidden sm:flex flex-col items-end gap-1">
+            <div className="flex gap-4 font-tech text-xs text-[#CBD5E1] tracking-widest">
+              <span>NAVIGASI SEKTOR</span>
+              <span>KOORDINAT 23.918</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <div className="h-[1px] w-16 bg-[#48DFFF]/50"></div>
+              <span className="font-heading font-bold text-[#48DFFF] text-sm tracking-widest">PETA TAKTIS OCEANIC</span>
+            </div>
           </div>
-          <div className="flex items-center gap-2">
-            <div className="h-[1px] w-16 bg-[#48DFFF]/50"></div>
-            <span className="font-heading font-bold text-[#48DFFF] text-sm tracking-widest">PETA TAKTIS OCEANIC</span>
+          <div className="pointer-events-auto">
+            <AudioToggleButton />
           </div>
         </div>
       </div>
@@ -741,10 +794,24 @@ export const StoryLevel: React.FC = () => {
   const currentScene = sektor1Sequence[currentStep];
 
   useEffect(() => {
+    playBgm('/assets/bgm-exploration.mp3');
+  }, []);
+
+  // Suara transisi panel hologram / radar
+  useEffect(() => {
+    if (currentScene.type === 'materi') {
+      playSfx('holo-open');
+    } else if (currentScene.type === 'simulation') {
+      playSfx('comm-open');
+    }
+  }, [currentStep, currentScene.type]);
+
+  useEffect(() => {
     if (currentScene.type !== 'dialogue') return;
     setIsTyping(true);
     setDisplayedText('');
     let charIndex = 0;
+    let tickStep = 0;
     const speed = 20; 
     const fullText = currentScene.text || '';
 
@@ -754,6 +821,10 @@ export const StoryLevel: React.FC = () => {
           fullText.startsWith(token, charIndex)
         );
         charIndex += specialToken?.length ?? 1;
+        tickStep++;
+        if (tickStep % 3 === 1) {
+          playSfx('typewriter');
+        }
         setDisplayedText(fullText.slice(0, charIndex));
         typewriterTimeoutRef.current = setTimeout(typeNextChar, speed);
       } else {
@@ -784,7 +855,9 @@ export const StoryLevel: React.FC = () => {
   };
 
   const handleScreenClick = () => {
+    playBgm('/assets/bgm-exploration.mp3');
     if (currentScene.type === 'dialogue') {
+      playSfx('dialogue-next');
       if (isTyping) {
         if (typewriterTimeoutRef.current) clearTimeout(typewriterTimeoutRef.current);
         setDisplayedText(currentScene.text || '');
@@ -803,6 +876,7 @@ export const StoryLevel: React.FC = () => {
   };
 
   const toggleRootS45 = () => {
+    playSfx('symbol-tap');
     const cur = s45Answers[activeS45Field];
     const next = cur.startsWith('√') ? cur.slice(1) : '√' + cur;
     updateS45Field(activeS45Field, next);
@@ -829,10 +903,12 @@ export const StoryLevel: React.FC = () => {
 
     setS45Status(nextStatus);
     if (!Object.values(nextStatus).includes('err')) {
+      playSfx('quiz-success');
       advanceStory();
       return;
     }
 
+    playSfx('error');
     setS45ShakeKey(prev => prev + 1);
     if (nextStatus.miring === 'err') {
       setS45Hint('Bantuan: Gunakan Teorema Pythagoras c² = a² + b² dengan kedua sisi siku-siku a = 1 dan b = 1, lalu tarik akarnya.');
@@ -857,6 +933,7 @@ export const StoryLevel: React.FC = () => {
 
   // === HANDLER SEGITIGA 30°-60°-90° TAHAP 1 ===
   const toggleRootSplit = () => {
+    playSfx('symbol-tap');
     const next = splitInput.startsWith('√') ? splitInput.slice(1) : '√' + splitInput;
     setSplitInput(next);
     if (splitStatus) setSplitStatus(undefined);
@@ -867,8 +944,10 @@ export const StoryLevel: React.FC = () => {
   const handleSplitSubmit = () => {
     if (splitInput.replace(/\s+/g, '') === '√3') {
       setSplitStatus('ok');
+      playSfx('quiz-success');
       advanceStory();
     } else {
+      playSfx('error');
       setSplitStatus('err');
       setSplitShakeKey(prev => prev + 1);
       setSplitHint('Bantuan: Perhatikan salah satu segitiga siku-siku hasil pembagian—sisi miringnya = 2 dan alasnya = 1. Gunakan Teorema Pythagoras (sisi miring² = alas² + sisi tegak²).');
@@ -883,6 +962,7 @@ export const StoryLevel: React.FC = () => {
   };
 
   const toggleRootS3060 = () => {
+    playSfx('symbol-tap');
     const cur = s3060Answers[activeS3060Field];
     const next = cur.startsWith('√') ? cur.slice(1) : '√' + cur;
     updateS3060Field(activeS3060Field, next);
@@ -910,10 +990,12 @@ export const StoryLevel: React.FC = () => {
 
     setS3060Status(nextStatus);
     if (!Object.values(nextStatus).includes('err')) {
+      playSfx('quiz-success');
       advanceStory();
       return;
     }
 
+    playSfx('error');
     setS3060ShakeKey(prev => prev + 1);
     if (nextStatus.tegak === 'err') {
       setS3060Hint('Bantuan: Lengkapi dahulu panjang sisi tegak (?) menggunakan hasil perhitungan Teorema Pythagoras pada tahap sebelumnya.');
@@ -1166,6 +1248,7 @@ export const StoryLevel: React.FC = () => {
   }, [angle, mode, currentScene, currentTarget]);
 
   const triggerWrongScanFeedback = (message: string, hint: string) => {
+    playSfx('error');
     setScanStatusAlert(true);
     setScanStatusMsg(message);
     setScanHintMsg(hint);
@@ -1178,6 +1261,7 @@ export const StoryLevel: React.FC = () => {
 
   const handleScan = () => {
     if (!currentTarget) return;
+    playSfx('radar-scan');
 
     if (mode !== currentTarget.mode) {
       triggerWrongScanFeedback(
@@ -1190,6 +1274,7 @@ export const StoryLevel: React.FC = () => {
     const hitVal = mode === 'SIN' ? Math.sin((angle * Math.PI) / 180) : Math.cos((angle * Math.PI) / 180);
     
     if (Math.abs(hitVal - currentTarget.k) < 1e-9) {
+      playSfx('target-locked');
       const newTargets = [...radarTargets];
       newTargets[currentTargetIndex].found = true;
       setRadarTargets(newTargets);
@@ -1234,11 +1319,19 @@ export const StoryLevel: React.FC = () => {
         
         <div className="absolute top-4 left-4 md:top-5 md:left-5 z-50 pointer-events-auto">
           <button
-            onClick={(e) => { e.stopPropagation(); navigate('/map'); }}
+            onClick={(e) => {
+              e.stopPropagation();
+              playSfx('ui-click');
+              navigate('/map');
+            }}
             className="space-btn px-4 py-2 bg-[#111D32]/95 border border-[#48DFFF]/50 text-[#48DFFF] text-xs font-bold font-ui tracking-wider flex items-center gap-2 hover:bg-[#48DFFF] hover:text-[#070E1C] cursor-pointer backdrop-blur-md"
           >
             <ArrowLeft className="w-4 h-4" /> PETA SEKTOR
           </button>
+        </div>
+
+        <div className="absolute top-4 right-4 md:top-5 md:right-5 z-50 pointer-events-auto">
+          <AudioToggleButton />
         </div>
 
         <div className="absolute bottom-11 md:bottom-12 left-1/2 -translate-x-1/2 w-[92%] max-w-4xl flex items-end gap-4 z-30">
@@ -1337,9 +1430,12 @@ export const StoryLevel: React.FC = () => {
               </div>
             </div>
 
-            <div className="flex items-center gap-2 px-2.5 py-1 rounded-md bg-[#111D32] border border-[#48DFFF]/40 text-xs font-tech text-[#48DFFF]">
-              <span className="w-2 h-2 rounded-full bg-[#48DFFF] animate-pulse"></span>
-              AKTIF
+            <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 px-2.5 py-1 rounded-md bg-[#111D32] border border-[#48DFFF]/40 text-xs font-tech text-[#48DFFF]">
+                <span className="w-2 h-2 rounded-full bg-[#48DFFF] animate-pulse"></span>
+                AKTIF
+              </div>
+              <AudioToggleButton />
             </div>
           </header>
 
@@ -2006,7 +2102,13 @@ export const StoryLevel: React.FC = () => {
                     </tbody>
                   </table>
                 </div>
-                <button onClick={advanceStory} className="space-btn mt-4 px-8 py-2.5 bg-[#48DFFF] hover:bg-[#FFFFFF] text-[#070E1C] font-ui font-bold tracking-wider shadow-[0_0_20px_rgba(72,223,255,0.3)] flex items-center gap-2 cursor-pointer">
+                <button
+                  onClick={() => {
+                    playSfx('ui-click');
+                    advanceStory();
+                  }}
+                  className="space-btn mt-4 px-8 py-2.5 bg-[#48DFFF] hover:bg-[#FFFFFF] text-[#070E1C] font-ui font-bold tracking-wider shadow-[0_0_20px_rgba(72,223,255,0.3)] flex items-center gap-2 cursor-pointer"
+                >
                   LANJUTKAN <ChevronRight className="w-5 h-5"/>
                 </button>
               </div>
@@ -2039,7 +2141,13 @@ export const StoryLevel: React.FC = () => {
                     </div>
                   </div>
                 </div>
-                <button onClick={advanceStory} className="space-btn mt-4 px-8 py-2.5 bg-[#48DFFF] hover:bg-[#FFFFFF] text-[#070E1C] font-ui font-bold tracking-wider shadow-[0_0_20px_rgba(72,223,255,0.3)] flex items-center gap-2 cursor-pointer">
+                <button
+                  onClick={() => {
+                    playSfx('ui-click');
+                    advanceStory();
+                  }}
+                  className="space-btn mt-4 px-8 py-2.5 bg-[#48DFFF] hover:bg-[#FFFFFF] text-[#070E1C] font-ui font-bold tracking-wider shadow-[0_0_20px_rgba(72,223,255,0.3)] flex items-center gap-2 cursor-pointer"
+                >
                   LANJUTKAN <ChevronRight className="w-5 h-5"/>
                 </button>
               </div>
@@ -2154,7 +2262,13 @@ export const StoryLevel: React.FC = () => {
                   <strong className="text-[#48DFFF]">α</strong> adalah sudut acuan dengan <strong className="text-[#FFFFFF]">0° &lt; α &lt; 90°</strong>. Sudut yang terletak tepat pada sumbu koordinat bukan bagian dari kuadran.
                 </p>
 
-                <button onClick={advanceStory} className="space-btn shrink-0 px-8 py-2 bg-[#48DFFF] hover:bg-[#FFFFFF] text-[#070E1C] font-ui font-bold text-xs md:text-sm tracking-wider shadow-[0_0_20px_rgba(72,223,255,0.3)] flex items-center gap-2 cursor-pointer">
+                <button
+                  onClick={() => {
+                    playSfx('ui-click');
+                    advanceStory();
+                  }}
+                  className="space-btn shrink-0 px-8 py-2 bg-[#48DFFF] hover:bg-[#FFFFFF] text-[#070E1C] font-ui font-bold text-xs md:text-sm tracking-wider shadow-[0_0_20px_rgba(72,223,255,0.3)] flex items-center gap-2 cursor-pointer"
+                >
                   LANJUTKAN <ChevronRight className="w-4 h-4"/>
                 </button>
               </div>
@@ -2196,7 +2310,7 @@ export const StoryLevel: React.FC = () => {
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-2" aria-label="Kemajuan sasaran radar">
+          <div className="flex items-center gap-2.5" aria-label="Kemajuan sasaran radar">
             <span className="font-tech text-xs text-[#CBD5E1] hidden sm:inline">SASARAN TERKUNCI:</span>
             {radarTargets.map((t, i) => (
               <div
@@ -2209,6 +2323,7 @@ export const StoryLevel: React.FC = () => {
                 }`}
               ></div>
             ))}
+            <AudioToggleButton className="ml-1" />
           </div>
         </header>
 
@@ -2302,6 +2417,7 @@ export const StoryLevel: React.FC = () => {
                 value={angle} 
                 onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
                   setAngle(Number(e.target.value));
+                  playSfx('angle-tick');
                   if (scanStatusAlert) setScanStatusAlert(false);
                 }} 
                 className="w-full accent-[#48DFFF] cursor-pointer" 
@@ -2311,6 +2427,7 @@ export const StoryLevel: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => {
+                    playSfx('ui-click');
                     setMode('SIN');
                     setScanStatusAlert(false);
                     setScanHintMsg(null);
@@ -2327,6 +2444,7 @@ export const StoryLevel: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => {
+                    playSfx('ui-click');
                     setMode('COS');
                     setScanStatusAlert(false);
                     setScanHintMsg(null);
@@ -2400,7 +2518,13 @@ export const StoryLevel: React.FC = () => {
                     <Target className="w-4 h-4"/> PINDAI SINYAL
                   </button>
                 ) : (
-                  <button onClick={advanceStory} className="space-btn shrink-0 px-5 py-2 bg-[#48DFFF] text-[#070E1C] font-ui font-bold text-xs md:text-sm shadow-[0_0_16px_rgba(72,223,255,0.4)] flex items-center gap-1.5 cursor-pointer">
+                  <button
+                    onClick={() => {
+                      playSfx('ui-click');
+                      advanceStory();
+                    }}
+                    className="space-btn shrink-0 px-5 py-2 bg-[#48DFFF] text-[#070E1C] font-ui font-bold text-xs md:text-sm shadow-[0_0_16px_rgba(72,223,255,0.4)] flex items-center gap-1.5 cursor-pointer"
+                  >
                     LANJUTKAN <ChevronRight className="w-4 h-4" />
                   </button>
                 )}
@@ -2431,6 +2555,10 @@ export const BossStage: React.FC = () => {
   const [bossHp, setBossHp] = useState<number>(100);
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
+
+  useEffect(() => {
+    playBgm('/assets/bgm-exploration.mp3');
+  }, []);
 
   const question = {
     prompt: "Perangkat lunak perusak Kastolan mengunci katup turbin. Jika tan θ = 1 di Kuadran I, berapakah besar sudut θ?",
@@ -2466,10 +2594,12 @@ export const BossStage: React.FC = () => {
     if (selectedAnswer === null) return;
     const opt = question.options.find(o => o.id === selectedAnswer);
     if (opt?.correct) {
+      playSfx('boss-hit');
       setBossHp(0);
       setFeedback("SERANGAN BERHASIL! Enkripsi Kastolan runtuh sepenuhnya!");
       localStorage.setItem('trigoverse_progress', '5');
     } else if (opt) {
+      playSfx('error');
       setFeedback(opt.hint);
     }
   };
@@ -2481,12 +2611,19 @@ export const BossStage: React.FC = () => {
 
       <header className="relative z-10 flex items-center justify-between border-b border-[#D946EF]/40 pb-3">
         <div className="flex items-center gap-3">
-          <button onClick={() => navigate('/map')} className="space-btn cursor-pointer px-3.5 py-1.5 bg-[#111D32] border border-[#D946EF]/55 hover:border-[#48DFFF] text-[#FFFFFF] flex items-center gap-2">
+          <button
+            onClick={() => {
+              playSfx('ui-click');
+              navigate('/map');
+            }}
+            className="space-btn cursor-pointer px-3.5 py-1.5 bg-[#111D32] border border-[#D946EF]/55 hover:border-[#48DFFF] text-[#FFFFFF] flex items-center gap-2"
+          >
             <ArrowLeft className="w-4 h-4" /><span className="text-xs font-ui font-semibold hidden sm:inline">PETA SEKTOR</span>
           </button>
           <ShieldAlert className="w-6 h-6 text-[#D946EF] animate-pulse hidden md:block" />
           <h1 className="font-heading font-bold text-base md:text-xl text-[#FFFFFF]">AMBIL ALIH KILANG!</h1>
         </div>
+        <AudioToggleButton />
       </header>
 
       <main className="relative z-10 max-w-3xl mx-auto w-full my-auto">
@@ -2508,6 +2645,7 @@ export const BossStage: React.FC = () => {
                   <button
                     key={opt.id}
                     onClick={() => {
+                      playSfx('ui-click');
                       setSelectedAnswer(opt.id);
                       setFeedback(null);
                     }}
@@ -2542,7 +2680,13 @@ export const BossStage: React.FC = () => {
           ) : (
             <div className="text-center py-6 space-y-4">
               <h3 className="font-heading font-bold text-2xl text-[#48DFFF]">PROGRAM PERUSAK BERHASIL DIBERSIHKAN!</h3>
-              <button onClick={() => navigate('/quotes')} className="space-btn cursor-pointer px-8 py-3 bg-[#48DFFF] text-[#070E1C] font-ui font-bold flex items-center justify-center mx-auto gap-2">
+              <button
+                onClick={() => {
+                  playSfx('ui-click');
+                  navigate('/quotes');
+                }}
+                className="space-btn cursor-pointer px-8 py-3 bg-[#48DFFF] text-[#070E1C] font-ui font-bold flex items-center justify-center mx-auto gap-2"
+              >
                 LIHAT KESIMPULAN <ChevronRight className="w-4 h-4" />
               </button>
             </div>
@@ -2560,7 +2704,13 @@ export const BossStage: React.FC = () => {
 export const EndQuotes: React.FC = () => {
   const navigate = useNavigate();
 
+  useEffect(() => {
+    playBgm('/assets/bgm-exploration.mp3');
+    playSfx('victory');
+  }, []);
+
   const handlePlayAgain = () => {
+    playSfx('ui-click');
     localStorage.setItem('trigoverse_progress', '1');
     navigate('/');
   };
@@ -2575,12 +2725,18 @@ export const EndQuotes: React.FC = () => {
           <Sparkles className="w-4 h-4" />
           <span>PENUTUP MISI // MISI SELESAI</span>
         </div>
-        <button
-          onClick={() => navigate('/menu')}
-          className="space-btn cursor-pointer px-3.5 py-1.5 bg-[#111D32] border border-[#48DFFF]/45 hover:border-[#48DFFF] text-xs font-ui font-semibold text-[#FFFFFF] flex items-center gap-2"
-        >
-          <ArrowLeft className="w-4 h-4" /> MENU UTAMA
-        </button>
+        <div className="flex items-center gap-2">
+          <AudioToggleButton />
+          <button
+            onClick={() => {
+              playSfx('ui-click');
+              navigate('/menu');
+            }}
+            className="space-btn cursor-pointer px-3.5 py-1.5 bg-[#111D32] border border-[#48DFFF]/45 hover:border-[#48DFFF] text-xs font-ui font-semibold text-[#FFFFFF] flex items-center gap-2"
+          >
+            <ArrowLeft className="w-4 h-4" /> MENU UTAMA
+          </button>
+        </div>
       </header>
 
       <main className="relative z-10 max-w-2xl mx-auto w-full text-center my-auto bg-[#0B1426]/95 border border-[#48DFFF]/45 holo-shell p-7 md:p-10 backdrop-blur-md shadow-[0_0_50px_rgba(7,14,28,0.85)]">
@@ -2608,7 +2764,10 @@ export const EndQuotes: React.FC = () => {
             MAIN LAGI DARI AWAL
           </button>
           <button
-            onClick={() => navigate('/menu')}
+            onClick={() => {
+              playSfx('ui-click');
+              navigate('/menu');
+            }}
             className="space-btn cursor-pointer w-full sm:w-auto px-6 py-3 bg-[#111D32] hover:bg-[#3978F6]/25 border border-[#48DFFF]/45 text-[#FFFFFF] font-ui text-xs md:text-sm font-bold tracking-wider uppercase"
           >
             MENU UTAMA
@@ -2626,6 +2785,16 @@ export const EndQuotes: React.FC = () => {
 export const MainMenu: React.FC = () => {
   const navigate = useNavigate();
 
+  useEffect(() => {
+    playBgm('/assets/bgm-exploration.mp3');
+  }, []);
+
+  const goWithAudio = (path: string) => {
+    playSfx('ui-click');
+    playBgm('/assets/bgm-exploration.mp3');
+    navigate(path);
+  };
+
   return (
     <div className="w-screen h-screen relative overflow-hidden space-nebula-bg text-[#FFFFFF] flex flex-col justify-between p-5 select-none">
       <SpaceCyberStyles />
@@ -2633,13 +2802,16 @@ export const MainMenu: React.FC = () => {
 
       <header className="relative z-10 flex items-center justify-between border-b border-[#48DFFF]/30 pb-3">
         <div className="flex items-center gap-2">
-          <button onClick={() => navigate('/')} className="space-btn cursor-pointer p-2 bg-[#111D32] border border-[#48DFFF]/45 hover:border-[#48DFFF] text-[#48DFFF] mr-2">
+          <button onClick={() => goWithAudio('/')} className="space-btn cursor-pointer p-2 bg-[#111D32] border border-[#48DFFF]/45 hover:border-[#48DFFF] text-[#48DFFF] mr-2">
             <ArrowLeft className="w-4 h-4" />
           </button>
           <span className="w-2.5 h-2.5 rounded-full bg-[#48DFFF] animate-pulse" />
           <span className="font-heading font-bold text-[#FFFFFF] text-base tracking-wider">PUSAT TRIGOVERSE</span>
         </div>
-        <span className="font-tech text-xs text-[#CBD5E1] hidden sm:block">AKADEMI OCEANIC // KONTROL NAVIGASI</span>
+        <div className="flex items-center gap-3">
+          <span className="font-tech text-xs text-[#CBD5E1] hidden sm:block">AKADEMI OCEANIC // KONTROL NAVIGASI</span>
+          <AudioToggleButton />
+        </div>
       </header>
 
       <main className="relative z-10 max-w-md mx-auto w-full my-auto space-y-3">
@@ -2651,7 +2823,7 @@ export const MainMenu: React.FC = () => {
         </div>
 
         <button
-          onClick={() => navigate('/')}
+          onClick={() => goWithAudio('/')}
           className="space-btn cursor-pointer w-full p-3.5 bg-[#111D32] hover:bg-[#3978F6]/25 border border-[#48DFFF]/40 hover:border-[#48DFFF] text-left font-ui text-sm font-bold flex items-center justify-between group"
         >
           <div className="flex items-center gap-3">
@@ -2662,7 +2834,7 @@ export const MainMenu: React.FC = () => {
         </button>
 
         <button
-          onClick={() => navigate('/intro')}
+          onClick={() => goWithAudio('/intro')}
           className="space-btn cursor-pointer w-full p-3.5 bg-[#111D32] hover:bg-[#3978F6]/25 border border-[#48DFFF]/40 hover:border-[#48DFFF] text-left font-ui text-sm font-bold flex items-center justify-between group"
         >
           <div className="flex items-center gap-3">
@@ -2673,7 +2845,7 @@ export const MainMenu: React.FC = () => {
         </button>
 
         <button
-          onClick={() => navigate('/confirmation')}
+          onClick={() => goWithAudio('/confirmation')}
           className="space-btn cursor-pointer w-full p-3.5 bg-[#111D32] hover:bg-[#3978F6]/25 border border-[#48DFFF]/40 hover:border-[#48DFFF] text-left font-ui text-sm font-bold flex items-center justify-between group"
         >
           <div className="flex items-center gap-3">
@@ -2684,7 +2856,7 @@ export const MainMenu: React.FC = () => {
         </button>
 
         <button
-          onClick={() => navigate('/map')}
+          onClick={() => goWithAudio('/map')}
           className="space-btn cursor-pointer w-full p-3.5 bg-[#111D32] hover:bg-[#3978F6]/25 border border-[#48DFFF]/40 hover:border-[#48DFFF] text-left font-ui text-sm font-bold flex items-center justify-between group"
         >
           <div className="flex items-center gap-3">
@@ -2695,7 +2867,7 @@ export const MainMenu: React.FC = () => {
         </button>
 
         <button
-          onClick={() => navigate('/boss')}
+          onClick={() => goWithAudio('/boss')}
           className="space-btn cursor-pointer w-full p-3.5 bg-[#111D32] hover:bg-[#D946EF]/20 border border-[#D946EF]/50 hover:border-[#D946EF] text-left font-ui text-sm font-bold flex items-center justify-between group"
         >
           <div className="flex items-center gap-3">
