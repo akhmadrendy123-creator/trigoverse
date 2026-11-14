@@ -713,7 +713,7 @@ export const StoryLevel: React.FC = () => {
   const currentTarget = currentTargetIndex !== -1 ? radarTargets[currentTargetIndex] : null;
   const isSimulationComplete = currentTargetIndex === -1;
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const animFrameRef = useRef<number>();
+  const animFrameRef = useRef<number | undefined>(undefined);
 
   // State Hologram Segitiga 1 (45°-45°-90°)
   const [s45Answers, setS45Answers] = useState<Segitiga45Fields>(initialSegitiga45Answers);
@@ -1219,12 +1219,15 @@ export const StoryLevel: React.FC = () => {
   };
 
   // ==========================================================================
-  // MENAMPILKAN DIALOG CERITA (HOLOGRAM SPACE-HUD + TULISAN JELAS)
+  // MENAMPILKAN DIALOG CERITA (SELARAS DENGAN INTROSEQUENCE)
   // ==========================================================================
   if (currentScene.type === 'dialogue') {
     const isLeft = currentScene.tail === 'left';
     return (
-      <div className="w-screen h-screen relative bg-[#070E1C] text-[#FFFFFF] flex flex-col justify-end select-none overflow-hidden cursor-pointer" onClick={handleScreenClick}>
+      <div
+        className="w-screen h-screen relative bg-[#070E1C] text-[#FFFFFF] flex flex-col justify-end select-none overflow-hidden cursor-pointer"
+        onClick={handleScreenClick}
+      >
         <SpaceCyberStyles />
         <img src={currentScene.bg || ''} className="absolute inset-0 w-full h-full object-cover opacity-55 pointer-events-none" />
         <div className="absolute inset-0 bg-gradient-to-t from-[#070E1C] via-[#070E1C]/35 to-transparent pointer-events-none"></div>
@@ -1238,7 +1241,7 @@ export const StoryLevel: React.FC = () => {
           </button>
         </div>
 
-        <div className="absolute bottom-[7%] left-1/2 -translate-x-1/2 w-[92%] max-w-4xl flex items-end gap-4 z-30">
+        <div className="absolute bottom-11 md:bottom-12 left-1/2 -translate-x-1/2 w-[92%] max-w-4xl flex items-end gap-4 z-30">
           {isLeft && (
             <img
               src={currentScene.char || ''}
@@ -1270,7 +1273,8 @@ export const StoryLevel: React.FC = () => {
             />
           )}
         </div>
-        <div className="absolute bottom-2.5 left-1/2 -translate-x-1/2 text-[#CBD5E1] text-xs font-tech tracking-widest">
+
+        <div className="absolute bottom-4 md:bottom-6 left-1/2 -translate-x-1/2 text-white/60 text-[10px] md:text-xs font-mono tracking-widest pointer-events-none animate-pulse z-40">
           KLIK LAYAR UNTUK MELANJUTKAN
         </div>
       </div>
