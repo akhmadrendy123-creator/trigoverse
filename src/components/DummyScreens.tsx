@@ -793,7 +793,7 @@ const sektor1Sequence: SceneType[] = [
   { type: 'dialogue', bg: '/assets/bg-kabin-radar1.jpg', char: '/assets/mikael-terbang.png', speaker: 'MIKAEL', tail: 'left', text: 'Misi kita sangat penting untuk pasokan energi negara kita. Ada apa, El? Kenapa radarnya tiba-tiba berbunyi?' },
   { type: 'dialogue', bg: '/assets/bg-kabin-radar1.jpg', char: '/assets/kaela-terbang.png', speaker: 'KAELA', tail: 'right', text: 'Radar kita mendeteksi ada ranjau yang tersebar. Tapi, kita belum tahu di kedalaman seberapa ranjau itu berada. Kita harus memanfaatkan radar sudut istimewa. Radar ini berbentuk grafik sin θ dan grafik cos θ. Kita harus memasukkan sudutnya secara manual supaya kita bisa mengetahui kedalaman pasti ranjau itu berada.' },
   
-  { type: 'simulation' },
+  { type: 'simulation', bg: '/assets/bg-kabin-hologram1.jpg' },
   
   { type: 'dialogue', bg: '/assets/bg-kabin-radar.jpg', char: '/assets/mikael-terbang.png', speaker: 'MIKAEL', tail: 'left', text: 'Fiuh, untung kita berhasil mendeteksi setiap ranjau yang tersebar di berbagai kedalaman. Tapi, kenapa ya kok radar kita baru bisa mendeteksinya secara manual dengan menyesuaikan sudutnya?' },
   { type: 'dialogue', bg: '/assets/bg-kabin-radar.jpg', char: '/assets/kaela-terbang.png', speaker: 'KAELA', tail: 'right', text: 'Itu karena radar kita menggunakan grafik fungsi trigonometri untuk mendeteksi di kedalaman tertentu. Grafik itu akan berubah menyesuaikan sudut yang kita masukkan.' },
@@ -802,26 +802,26 @@ const sektor1Sequence: SceneType[] = [
   { type: 'dialogue', bg: '/assets/bg-kabin-radar.jpg', char: '/assets/mikael-terbang.png', speaker: 'MIKAEL', tail: 'left', text: 'Ohh, begitu. Emang, dari mana nilai sin dan cos dari sudut istimewa tersebut?' },
   { type: 'dialogue', bg: '/assets/bg-kabin-radar.jpg', char: '/assets/kaela-terbang.png', speaker: 'KAELA', tail: 'right', text: 'Coba lihat layar hologram ini, Kel. Misalnya kita punya sebuah segitiga siku-siku sama kaki dengan salah satu sudutnya 45° dan panjang dua sisi siku-sikunya masing-masing 1. Dengan Teorema Pythagoras, kita bisa mencari panjang sisi miringnya terlebih dahulu, lalu menentukan nilai sin(45°) dan cos(45°). Ayo lengkapi perhitungannya!' },
   
-  { type: 'materi', bg: '/assets/bg-kabin-hologram.jpg', materiType: 'segitiga45' },
+  { type: 'materi', bg: '/assets/bg-kabin-hologram1.jpg', materiType: 'segitiga45' },
 
   { type: 'dialogue', bg: '/assets/bg-kabin-hologram.jpg', char: '/assets/mikael-terbang.png', speaker: 'MIKAEL', tail: 'left', text: 'Mantap! Sekarang nilai untuk sudut 45° sudah ketemu. Lalu, dari mana kita mendapatkan nilai sudut istimewa 30° dan 60°, El?' },
   { type: 'dialogue', bg: '/assets/bg-kabin-hologram.jpg', char: '/assets/kaela-terbang.png', speaker: 'KAELA', tail: 'right', text: 'Untuk sudut 30° dan 60°, kita mulai dari sebuah segitiga sama sisi yang panjang setiap sisinya 2, lalu kita bagi dua tepat di tengah sehingga terbentuk dua segitiga siku-siku dengan alas masing-masing 1. Coba perhatikan hologram ini, Kel! Menggunakan Teorema Pythagoras, berapakah panjang sisi tegaknya?' },
   
-  { type: 'materi', bg: '/assets/bg-kabin-hologram.jpg', materiType: 'segitiga3060_split' },
+  { type: 'materi', bg: '/assets/bg-kabin-hologram1.jpg', materiType: 'segitiga3060_split' },
 
   { type: 'dialogue', bg: '/assets/bg-kabin-hologram.jpg', char: '/assets/kaela-terbang.png', speaker: 'KAELA', tail: 'right', text: `Tepat sekali! Panjang sisi tegaknya adalah ${SQRT_3_TOKEN}. Sekarang perhatikan salah satu segitiga siku-siku hasil pembagian tadi yang memiliki sudut 30° dan 60°. Ayo lengkapi perbandingan nilai sin(60°), cos(30°), dan cos(60°) pada layar hologram ini!` },
 
-  { type: 'materi', bg: '/assets/bg-kabin-hologram.jpg', materiType: 'segitiga3060_values' },
+  { type: 'materi', bg: '/assets/bg-kabin-hologram1.jpg', materiType: 'segitiga3060_values' },
 
   { type: 'dialogue', bg: '/assets/bg-kabin-hologram1.jpg', char: '/assets/mikael-terbang.png', speaker: 'MIKAEL', tail: 'left', text: 'Lihat layar hologramku, El! Apakah rangkuman nilai-nilai sudut istimewa itu seperti ini?' },
   { type: 'materi', bg: '/assets/bg-kabin-hologram1.jpg', materiType: 'tabel' },
   { type: 'dialogue', bg: '/assets/bg-kabin-hologram2.jpg', char: '/assets/kaela-terbang.png', speaker: 'KAELA', tail: 'right', text: 'Bagus, Kel! Ada cara yang lebih cepat untuk mengingat polanya. Lihat layar hologram ini!' },
-  { type: 'materi', bg: '/assets/bg-hologram-materi.jpg', materiType: 'cheatcode' },
+  { type: 'materi', bg: '/assets/bg-kabin-hologram1.jpg', materiType: 'cheatcode' },
   { type: 'dialogue', bg: '/assets/bg-kabin-hologram3.jpg', char: '/assets/mikael-terbang.png', speaker: 'MIKAEL', tail: 'left', text: 'Oh, aku paham! Dengan pola ini, kita bisa mencari nilai sin θ dan cos θ dengan lebih mudah. Lalu, bagaimana cara mencari nilai tan θ?' },
   { type: 'dialogue', bg: '/assets/bg-kabin-hologram4.jpg', char: '/assets/kaela-terbang.png', speaker: 'KAELA', tail: 'right', text: `Nah, kalo nilai tan, mudah aja. Karena nilai tan didapatkan dari ${SIN_OVER_COS_TOKEN}, kita bisa langsung membagi n milik sin dengan n milik cos, jadi tan θ = ${TAN_N_FORMULA_TOKEN} (dengan syarat cos θ ≠ 0).` },
   { type: 'dialogue', bg: '/assets/bg-kabin-hologram5.jpg', char: '/assets/mikael-terbang.png', speaker: 'MIKAEL', tail: 'left', text: 'Tabel tadi memuat sudut dari 0° sampai 90°. Bagaimana menentukan nilai fungsi trigonometri untuk sudut yang sisi akhirnya berada di kuadran lain?' },
   { type: 'dialogue', bg: '/assets/bg-kabin-hologram5.jpg', char: '/assets/kaela-terbang.png', speaker: 'KAELA', tail: 'right', text: 'Bidang koordinat dibagi oleh sumbu x dan sumbu y menjadi empat kuadran. Sudut standar diukur dari sumbu x positif berlawanan arah jarum jam. Sudut acuan α adalah sudut lancip antara sisi akhir sudut dan sumbu x. Besar sudut acuan dan tanda fungsi trigonometri bergantung pada kuadrannya. Mari lihat diagramnya!' },
-  { type: 'materi', bg: '/assets/bg-hologram-materi.jpg', materiType: 'kuadran' },
+  { type: 'materi', bg: '/assets/bg-kabin-hologram1.jpg', materiType: 'kuadran' },
   { type: 'dialogue', bg: '/assets/bg-kabin-hologram6.jpg', char: '/assets/kaela-terbang.png', speaker: 'KAELA', tail: 'right', text: `Contohnya, 150° berada di Kuadran II dan sudut acuannya 180° − 150° = 30°. Sinus bernilai positif di Kuadran II, sehingga sin 150° = sin 30° = ${HALF_FRACTION_TOKEN}.` },
   { type: 'dialogue', bg: '/assets/bg-kabin-hologram7.jpg', char: '/assets/mikael-terbang.png', speaker: 'MIKAEL', tail: 'left', text: 'Oh, sekarang aku paham. Terima kasih, El, sudah menjelaskannya kepadaku.' },
   { type: 'dialogue', bg: '/assets/bg-kabin-hologram7.jpg', char: '/assets/kaela-terbang.png', speaker: 'KAELA', tail: 'right', text: 'Sama-sama, Kel. Ayo sekarang kita fokus lagi ke misi. Kilang Ultra Oceanic-X udah dekat. Kita harus mempersiapkan diri untuk menghadapi apapun di sana.' },
@@ -1617,7 +1617,7 @@ export const StoryLevel: React.FC = () => {
       <div className="w-full h-[100dvh] relative space-nebula-bg text-[#FFFFFF] flex items-center justify-center p-2.5 sm:p-3 lg:p-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] select-none overflow-y-auto overflow-x-hidden lg:overflow-hidden">
         <SpaceCyberStyles />
 
-        <img src={currentScene.bg || ''} className="fixed inset-0 w-full h-full object-cover opacity-20 pointer-events-none" />
+        <img src={currentScene.bg || '/assets/bg-kabin-hologram1.jpg'} alt="" className="fixed inset-0 w-full h-full object-cover opacity-20 pointer-events-none" />
         <div className="fixed inset-0 space-grid-overlay pointer-events-none"></div>
 
         <div
@@ -2653,6 +2653,7 @@ export const StoryLevel: React.FC = () => {
     return (
       <div className="w-full h-[100dvh] space-nebula-bg text-[#FFFFFF] flex flex-col relative overflow-y-auto overflow-x-hidden lg:overflow-hidden select-none font-body">
         <SpaceCyberStyles />
+        <img src={currentScene.bg || '/assets/bg-kabin-hologram1.jpg'} alt="" className="fixed inset-0 w-full h-full object-cover opacity-20 pointer-events-none" />
         <div className="fixed inset-0 space-grid-overlay pointer-events-none"></div>
         
         <header className="relative z-10 shrink-0 px-3.5 py-2.5 lg:px-6 border-b border-[#48DFFF]/30 bg-[#0B1426]/95 backdrop-blur-xl flex justify-between items-center gap-2 pt-[max(0.65rem,env(safe-area-inset-top))]">
