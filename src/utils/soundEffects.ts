@@ -35,11 +35,11 @@ const SFX_PATHS: Record<SfxName, string> = {
 
 const SFX_VOLUMES: Partial<Record<SfxName, number>> = {
   'typewriter': 0.12,
+  'comm-open': 0.15,
   'angle-tick': 0.25,
   'dialogue-next': 0.45,
   'ui-click': 0.5,
-  'alarm-alert': 0.55,
-  'radar-scan': 0.6,
+  'alarm-alert': 0.5,
   'target-locked': 0.65,
   'quiz-success': 0.65,
   'victory': 0.7,
@@ -48,9 +48,12 @@ const SFX_VOLUMES: Partial<Record<SfxName, number>> = {
 let isMuted = false;
 let lastTickTime = 0;
 
-// Satu instance khusus untuk efek ketikan agar file berdurasi 3 detik tidak bertumpuk
+// Kontrol khusus agar efek ketikan tidak bertumpuk
 let typewriterAudio: HTMLAudioElement | null = null;
 let typewriterStopTimer: ReturnType<typeof setTimeout> | null = null;
+
+// Kontrol khusus agar comm-open tidak bertumpuk atau berkepanjangan
+let commOpenAudio: HTMLAudioElement | null = null;
 
 const stopTypewriter = () => {
   if (typewriterStopTimer) {
@@ -63,10 +66,20 @@ const stopTypewriter = () => {
   }
 };
 
+const stopCommOpen = () => {
+  if (commOpenAudio) {
+    commOpenAudio.pause();
+    commOpenAudio.currentTime = 0;
+  }
+};
+
 export const playSfx = (name: SfxName) => {
   if (isMuted || typeof window === 'undefined') return;
 
-  // Penanganan khusus suara ketikan berdurasi panjang (non-overlapping + auto-stop)
+  // sfx-radar-scan dinonaktifkan
+  if (name === 'radar-scan') return;
+
+  // Penanganan khusus suara ketikan
   if (name === 'typewriter') {
     try {
       if (!typewriterAudio) {
@@ -87,6 +100,26 @@ export const playSfx = (name: SfxName) => {
       // Abaikan error audio
     }
     return;
+  }
+
+  // Penanganan khusus comm-open (volume lembut & tunggal)
+  if (name === 'comm-open') {
+    try {
+      stopCommOpen();
+      if (!commOpenAudio) {
+        commOpenAudio = new Audio(SFX_PATHS['comm-open']);
+      }
+      commOpenAudio.volume = SFX_VOLUMES['comm-open'] ?? 0.15;
+      commOpenAudio.play().catch(() => {});
+    } catch {
+      // Abaikan error audio
+    }
+    return;
+  }
+
+  // Hentikan comm-open jika pemain langsung melangkah ke dialog/menu berikutnya
+  if (name === 'dialogue-next' || name === 'ui-click') {
+    stopCommOpen();
   }
 
   // Batasi frekuensi suara geser slider sudut agar tidak bertumpuk
@@ -118,6 +151,7 @@ export const toggleMute = (): boolean => {
   isMuted = !isMuted;
   if (isMuted) {
     stopTypewriter();
+    stopCommOpen();
   }
   return isMuted;
 };
