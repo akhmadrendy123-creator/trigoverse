@@ -383,7 +383,7 @@ export const ConfirmationScreen: React.FC = () => {
   }, []);
 
   return (
-    <div className="w-full min-h-[100dvh] space-nebula-bg relative overflow-x-hidden select-none font-body text-[#FFFFFF] flex flex-col justify-between">
+    <div className="w-full h-[100dvh] space-nebula-bg relative overflow-y-auto overflow-x-hidden select-none font-body text-[#FFFFFF] flex flex-col justify-between">
       <SpaceCyberStyles />
       <div className="fixed inset-0 space-grid-overlay pointer-events-none"></div>
 
@@ -497,7 +497,7 @@ export const LevelMap: React.FC = () => {
   };
 
   return (
-    <div className="w-full min-h-[100dvh] lg:h-[100dvh] space-nebula-bg relative overflow-y-auto lg:overflow-hidden select-none flex flex-col justify-between font-body text-[#FFFFFF]">
+    <div className="w-full h-[100dvh] space-nebula-bg relative overflow-y-auto overflow-x-hidden lg:overflow-hidden select-none flex flex-col justify-between font-body text-[#FFFFFF]">
       <SpaceCyberStyles />
       <div className="fixed inset-0 space-grid-overlay pointer-events-none"></div>
 
@@ -803,7 +803,7 @@ export const StoryLevel: React.FC = () => {
   const [scanStatusAlert, setScanStatusAlert] = useState<boolean>(false);
   const [scanShakeKey, setScanShakeKey] = useState<number>(0);
   const [wrongScanMarker, setWrongScanMarker] = useState<WrongScanMarker | null>(null);
-
+  
   const initialTargets = [
     { mode: 'SIN' as const, k: 0.5, kText: HALF_FRACTION_TOKEN, mathText: `sin(θ) = ${HALF_FRACTION_TOKEN}`, found: false, name: 'ALPHA' },
     { mode: 'COS' as const, k: 0.5, kText: HALF_FRACTION_TOKEN, mathText: `cos(θ) = ${HALF_FRACTION_TOKEN}`, found: false, name: 'BETA' },
@@ -1083,12 +1083,12 @@ export const StoryLevel: React.FC = () => {
   };
 
   // ==========================================================================
-  // LOOP KANVAS GRAFIK SINYAL 60FPS STABIL (ANTI-GEPENG & ANTI-HILANG DI HP)
+  // KANVAS GRAFIK RADAR (60FPS STABIL UNTUK HP MAUPUN LAPTOP)
   // ==========================================================================
   useEffect(() => {
     if (currentScene.type !== 'simulation') return;
     let rafId = 0;
-
+    
     const renderGraph = () => {
       const canvas = canvasRef.current;
       if (!canvas) {
@@ -1097,15 +1097,15 @@ export const StoryLevel: React.FC = () => {
       }
 
       const rect = canvas.getBoundingClientRect();
-      const w = Math.max(200, Math.floor(rect.width || canvas.clientWidth || 320));
-      const h = Math.max(150, Math.floor(rect.height || canvas.clientHeight || 210));
+      const w = Math.max(180, Math.floor(rect.width || canvas.clientWidth || 320));
+      const h = Math.max(150, Math.floor(rect.height || canvas.clientHeight || 220));
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const targetPixelW = Math.floor(w * dpr);
-      const targetPixelH = Math.floor(h * dpr);
+      const targetW = Math.floor(w * dpr);
+      const targetH = Math.floor(h * dpr);
 
-      if (canvas.width !== targetPixelW || canvas.height !== targetPixelH) {
-        canvas.width = targetPixelW;
-        canvas.height = targetPixelH;
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
       }
 
       const ctx = canvas.getContext('2d');
@@ -1117,14 +1117,14 @@ export const StoryLevel: React.FC = () => {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
       const isNarrow = w < 380;
-      const padLeft = isNarrow ? 30 : 38;
-      const padRight = isNarrow ? 12 : 20;
-      const padTop = 24;
-      const padBottom = 22;
+      const padLeft = isNarrow ? 30 : 40;
+      const padRight = isNarrow ? 12 : 22;
+      const padTop = 26;
+      const padBottom = 24;
       const plotW = Math.max(20, w - padLeft - padRight);
       const plotH = Math.max(20, h - padTop - padBottom);
       const midY = padTop + plotH / 2;
-
+      
       const time = Date.now();
       const pulse = (Math.sin(time / 260) + 1) / 2;
       const activeMode = modeRef.current;
@@ -1133,8 +1133,7 @@ export const StoryLevel: React.FC = () => {
 
       ctx.clearRect(0, 0, w, h);
 
-      // Grid koordinat
-      ctx.strokeStyle = 'rgba(72, 223, 255, 0.14)';
+      ctx.strokeStyle = 'rgba(72, 223, 255, 0.12)';
       ctx.lineWidth = 1;
       [0, 90, 180, 270, 360].forEach(deg => {
         const gx = padLeft + (deg / 360) * plotW;
@@ -1151,20 +1150,19 @@ export const StoryLevel: React.FC = () => {
         ctx.stroke();
       });
 
-      // Sumbu X dan Y utama
       ctx.beginPath();
       ctx.moveTo(padLeft, padTop);
       ctx.lineTo(padLeft, h - padBottom);
       ctx.moveTo(padLeft, midY);
       ctx.lineTo(w - padRight, midY);
-      ctx.strokeStyle = 'rgba(72, 223, 255, 0.65)';
+      ctx.strokeStyle = 'rgba(72, 223, 255, 0.55)';
       ctx.lineWidth = 1.6;
       ctx.stroke();
 
-      // Label angka sumbu
       ctx.fillStyle = '#FFFFFF';
       ctx.font = `600 ${isNarrow ? 9 : 10}px "Share Tech Mono", monospace`;
       ctx.textBaseline = 'middle';
+
       ctx.textAlign = 'right';
       ctx.fillText('1', padLeft - 5, padTop);
       ctx.fillText('0', padLeft - 5, midY);
@@ -1174,13 +1172,12 @@ export const StoryLevel: React.FC = () => {
       [0, 90, 180, 270, 360].forEach(deg => {
         const gx = padLeft + (deg / 360) * plotW;
         ctx.textAlign = deg === 0 ? 'left' : deg === 360 ? 'right' : 'center';
-        ctx.fillText(`${deg}°`, gx, midY + 4);
+        ctx.fillText(`${deg}°`, gx, midY + 5);
       });
 
       ctx.textAlign = 'left';
       ctx.textBaseline = 'alphabetic';
 
-      // Kurva gelombang sin(θ) / cos(θ)
       const curveColor = activeMode === 'SIN' ? '#48DFFF' : '#D946EF';
       ctx.beginPath();
       for (let x = 0; x <= 360; x += 2) {
@@ -1198,7 +1195,6 @@ export const StoryLevel: React.FC = () => {
       ctx.stroke();
       ctx.shadowBlur = 0;
 
-      // Garis sasaran merah berdenyut
       if (activeTarget) {
         const targetY = midY - activeTarget.k * (plotH / 2);
         const glowAlpha = 0.25 + pulse * 0.75;
@@ -1209,7 +1205,7 @@ export const StoryLevel: React.FC = () => {
         ctx.lineTo(w - padRight, targetY);
         ctx.strokeStyle = `rgba(255, 24, 67, ${0.15 + pulse * 0.35})`;
         ctx.lineWidth = 5 + pulse * 4;
-        ctx.shadowBlur = 8 + pulse * 14;
+        ctx.shadowBlur = 8 + pulse * 16;
         ctx.shadowColor = '#FF1843';
         ctx.stroke();
 
@@ -1218,7 +1214,7 @@ export const StoryLevel: React.FC = () => {
         ctx.lineTo(w - padRight, targetY);
         ctx.strokeStyle = `rgba(255, 45, 85, ${glowAlpha})`;
         ctx.lineWidth = 2.2 + pulse * 0.8;
-        ctx.shadowBlur = 8 + pulse * 12;
+        ctx.shadowBlur = 8 + pulse * 14;
         ctx.shadowColor = '#FF1843';
         ctx.stroke();
 
@@ -1246,7 +1242,6 @@ export const StoryLevel: React.FC = () => {
         drawCanvasMathText(ctx, targetLabel, padLeft + 10, targetBadgeY + 13);
       }
 
-      // Penanda posisi salah terakhir
       const wrongMarker = wrongScanMarkerRef.current;
       if (wrongMarker && wrongMarker.mode === activeMode) {
         const elapsed = time - wrongMarker.timestamp;
@@ -1274,7 +1269,6 @@ export const StoryLevel: React.FC = () => {
         }
       }
 
-      // Titik sudut aktif θ
       const currentRad = (activeAngle * Math.PI) / 180;
       const currentVal = activeMode === 'SIN' ? Math.sin(currentRad) : Math.cos(currentRad);
       const pointX = padLeft + (activeAngle / 360) * plotW;
@@ -1283,7 +1277,7 @@ export const StoryLevel: React.FC = () => {
       ctx.beginPath();
       ctx.moveTo(pointX, midY);
       ctx.lineTo(pointX, pointY);
-      ctx.strokeStyle = activeMode === 'SIN' ? 'rgba(72, 223, 255, 0.55)' : 'rgba(217, 70, 239, 0.55)';
+      ctx.strokeStyle = activeMode === 'SIN' ? 'rgba(72, 223, 255, 0.5)' : 'rgba(217, 70, 239, 0.5)';
       ctx.lineWidth = 1.5;
       ctx.stroke();
 
@@ -1430,7 +1424,7 @@ export const StoryLevel: React.FC = () => {
                 <img
                   src={currentScene.char || ''}
                   alt={currentScene.speaker}
-                  className={`lg:hidden w-10 h-10 sm:w-11 sm:h-11 rounded-lg border bg-[#070E1C] object-cover object-top shrink-0 ${
+                  className={`lg:hidden w-9 h-9 sm:w-11 sm:h-11 rounded-lg border bg-[#070E1C] object-cover object-top shrink-0 ${
                     isLeft ? 'border-[#48DFFF]' : 'border-[#D946EF]'
                   }`}
                 />
@@ -1484,7 +1478,7 @@ export const StoryLevel: React.FC = () => {
           : Boolean(s3060Hint);
 
     return (
-      <div className="w-full min-h-[100dvh] lg:h-[100dvh] relative space-nebula-bg text-[#FFFFFF] flex items-center justify-center p-2.5 sm:p-3 lg:p-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] select-none overflow-y-auto lg:overflow-hidden">
+      <div className="w-full h-[100dvh] relative space-nebula-bg text-[#FFFFFF] flex items-center justify-center p-2.5 sm:p-3 lg:p-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] select-none overflow-y-auto overflow-x-hidden lg:overflow-hidden">
         <SpaceCyberStyles />
 
         <img src={currentScene.bg || ''} className="fixed inset-0 w-full h-full object-cover opacity-20 pointer-events-none" />
@@ -2421,7 +2415,7 @@ export const StoryLevel: React.FC = () => {
   }
 
   // ==========================================================================
-  // TAMPILAN SIMULASI RADAR (1 LAYAR UTUH DI HP: LINGKARAN + GRAFIK + SLIDER)
+  // TAMPILAN SIMULASI RADAR (LAPTOP TETAP SAMA, HP RINGKAS & UTUH 1 LAYAR)
   // ==========================================================================
   if (currentScene.type === 'simulation') {
     const rad = (angle * Math.PI) / 180;
@@ -2429,36 +2423,35 @@ export const StoryLevel: React.FC = () => {
     const tipY = 50 - 44 * Math.sin(rad);
 
     return (
-      <div className="w-full min-h-[100dvh] lg:h-[100dvh] space-nebula-bg text-[#FFFFFF] flex flex-col relative overflow-y-auto lg:overflow-hidden select-none font-body">
+      <div className="w-full h-[100dvh] space-nebula-bg text-[#FFFFFF] flex flex-col relative overflow-y-auto overflow-x-hidden lg:overflow-hidden select-none font-body">
         <SpaceCyberStyles />
         <div className="fixed inset-0 space-grid-overlay pointer-events-none"></div>
         
-        <header className="relative z-10 shrink-0 px-3 py-2 lg:px-6 border-b border-[#48DFFF]/30 bg-[#0B1426]/95 backdrop-blur-xl flex justify-between items-center gap-2 pt-[max(0.55rem,env(safe-area-inset-top))]">
-          <div className="flex items-center gap-2 min-w-0">
-            <div className={`w-8 h-8 shrink-0 rounded-lg border flex items-center justify-center transition-colors ${
+        <header className="relative z-10 shrink-0 px-3.5 py-2.5 lg:px-6 border-b border-[#48DFFF]/30 bg-[#0B1426]/95 backdrop-blur-xl flex justify-between items-center gap-2 pt-[max(0.65rem,env(safe-area-inset-top))]">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className={`w-8 h-8 sm:w-9 sm:h-9 shrink-0 rounded-lg border flex items-center justify-center transition-colors ${
               scanStatusAlert
                 ? 'border-[#FF2D55] bg-[#3B0A18] text-[#FF859D]'
                 : 'border-[#48DFFF]/60 bg-[#111D32] text-[#48DFFF]'
             }`}>
-              <Activity className="w-4 h-4" />
+              <Activity className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
             <div className="min-w-0">
               <h1 className="font-heading font-bold text-xs sm:text-sm lg:text-base text-[#FFFFFF] tracking-wider uppercase truncate">
-                RADAR SUDUT ISTIMEWA
+                PEMANTAU SINYAL RADAR TRIGOVERSE
               </h1>
               <p className="text-[10px] sm:text-xs text-[#48DFFF] font-tech uppercase truncate">
-                STATUS: {isSimulationComplete ? 'MISI SELESAI' : 'PEMINDAIAN AKTIF'}
+                STATUS MISI: {isSimulationComplete ? 'SELESAI' : 'PEMINDAIAN AKTIF'}
               </p>
             </div>
           </div>
-
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0" aria-label="Kemajuan sasaran radar">
-            <span className="font-tech text-xs text-[#CBD5E1] hidden sm:inline">SASARAN:</span>
+          <div className="flex items-center gap-2 shrink-0" aria-label="Kemajuan sasaran radar">
+            <span className="font-tech text-xs text-[#CBD5E1] hidden sm:inline">SASARAN TERKUNCI:</span>
             {radarTargets.map((t, i) => (
               <div
                 key={i}
                 title={`Sasaran ${t.name}: ${t.found ? 'ditemukan' : 'belum ditemukan'}`}
-                className={`w-3 h-3 rounded-full border transition-all ${
+                className={`w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full border transition-all ${
                   t.found
                     ? 'border-[#48DFFF] bg-[#48DFFF] shadow-[0_0_10px_rgba(72,223,255,0.65)]'
                     : 'border-[#64748B] bg-[#111D32]'
@@ -2471,31 +2464,45 @@ export const StoryLevel: React.FC = () => {
 
         <main
           key={scanShakeKey}
-          className={`relative z-10 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-2.5 lg:gap-3 p-2.5 sm:p-3 lg:p-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] items-stretch min-h-0 ${
+          className={`relative z-10 flex-1 grid grid-cols-1 md:grid-cols-2 gap-2.5 lg:gap-3 p-2.5 sm:p-3 lg:p-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] items-stretch min-h-0 overflow-visible lg:overflow-hidden ${
             scanShakeKey > 0 && scanStatusAlert ? 'trigoverse-shake' : ''
           }`}
         >
-          {/* PANEL 1: LINGKARAN SATUAN & PENGATUR SUDUT */}
-          <section className={`lg:col-span-5 bg-[#0B1426]/95 rounded-xl p-3 lg:p-4 flex flex-col justify-between border transition-colors gap-2.5 ${
-            scanStatusAlert ? 'border-[#FF2D55]' : 'border-[#48DFFF]/40'
+          {/* PANEL RADAR SUDUT */}
+          <section className={`bg-[#0B1426]/95 p-3 lg:p-4 flex flex-col justify-between items-center border transition-colors relative overflow-hidden holo-card gap-2 lg:gap-3 ${
+            scanStatusAlert
+              ? 'border-[#FF2D55]'
+              : 'border-[#48DFFF]/35'
           }`}>
-            {/* Di HP: Lingkaran Radar & Telemetri Nilai berdampingan agar hemat tinggi layar */}
-            <div className="flex lg:flex-col items-center justify-between lg:justify-center gap-3">
-              {/* Lingkaran Radar 1:1 (Tegas bulat sempurna, tidak pernah gepeng) */}
-              <div className={`relative w-28 h-28 sm:w-36 sm:h-36 lg:w-48 lg:h-48 aspect-square shrink-0 rounded-full border-2 flex items-center justify-center transition-colors bg-[#070E1C] ${
+            <div className="w-full flex items-center justify-between gap-2">
+              <h2 className="font-ui font-bold text-xs lg:text-sm text-[#48DFFF] tracking-wider uppercase">PENGATUR SUDUT θ</h2>
+              <span className="font-body text-xs lg:text-sm font-semibold text-[#FFFFFF] bg-[#070E1C] px-2.5 py-1 rounded border border-[#48DFFF]/40">
+                {mode.toLowerCase()}({angle}°) = <MathText text={formatTrigValue(mode, angle)} />
+              </span>
+            </div>
+
+            {scanStatusAlert && (
+              <div className="w-full px-3 py-1 rounded bg-[#3B0A18] border border-[#FF2D55] text-[#FFD0D9] font-ui font-semibold text-xs text-center">
+                Sinyal belum tepat — periksa bantuan di bawah
+              </div>
+            )}
+            
+            {/* DI HP (< md): Lingkaran Radar + Tombol sin/cos berdampingan agar hemat tinggi; DI LAPTOP (lg:) persis seperti semula */}
+            <div className="w-full flex md:flex-col items-center justify-around md:justify-center gap-3 my-auto">
+              <div className={`relative w-32 h-32 sm:w-36 sm:h-36 lg:w-52 lg:h-52 aspect-square shrink-0 rounded-full border-2 flex items-center justify-center transition-colors bg-[#070E1C] ${
                 scanStatusAlert
-                  ? 'border-[#FF2D55] shadow-[0_0_20px_rgba(255,45,85,0.3)]'
-                  : 'border-[#48DFFF]/60 shadow-[0_0_20px_rgba(72,223,255,0.18)]'
+                  ? 'border-[#FF2D55] shadow-[0_0_24px_rgba(255,45,85,0.3)]'
+                  : 'border-[#48DFFF]/60 shadow-[0_0_24px_rgba(72,223,255,0.18)]'
               }`}>
                 <div className={`absolute inset-0 rounded-full border border-dashed opacity-50 animate-[spin_14s_linear_infinite] ${scanStatusAlert ? 'border-[#FF2D55]' : 'border-[#48DFFF]'}`}></div>
-                <div className="w-20 h-20 sm:w-24 sm:h-24 lg:w-36 lg:h-36 aspect-square rounded-full border border-[#48DFFF]/25 flex items-center justify-center">
-                  <div className="w-12 h-12 sm:w-14 sm:h-14 lg:w-20 lg:h-20 aspect-square rounded-full border border-[#48DFFF]/25" />
+                <div className="w-24 h-24 sm:w-28 sm:h-28 lg:w-40 lg:h-40 aspect-square rounded-full border border-[#48DFFF]/25 flex items-center justify-center">
+                  <div className="w-14 h-14 sm:w-16 sm:h-16 lg:w-24 lg:h-24 aspect-square rounded-full border border-[#48DFFF]/25" />
                 </div>
                 
-                <span className="absolute right-1.5 top-1/2 -translate-y-1/2 font-tech text-[9px] lg:text-[10px] text-[#FFFFFF]">0°</span>
-                <span className="absolute top-1 left-1/2 -translate-x-1/2 font-tech text-[9px] lg:text-[10px] text-[#FFFFFF]">90°</span>
-                <span className="absolute left-1.5 top-1/2 -translate-y-1/2 font-tech text-[9px] lg:text-[10px] text-[#FFFFFF]">180°</span>
-                <span className="absolute bottom-1 left-1/2 -translate-x-1/2 font-tech text-[9px] lg:text-[10px] text-[#FFFFFF]">270°</span>
+                <span className="absolute right-1.5 lg:right-2 top-1/2 -translate-y-1/2 font-tech text-[9px] lg:text-[10px] text-[#FFFFFF]">0°</span>
+                <span className="absolute top-1 lg:top-1.5 left-1/2 -translate-x-1/2 font-tech text-[9px] lg:text-[10px] text-[#FFFFFF]">90°</span>
+                <span className="absolute left-1.5 lg:left-2 top-1/2 -translate-y-1/2 font-tech text-[9px] lg:text-[10px] text-[#FFFFFF]">180°</span>
+                <span className="absolute bottom-1 lg:bottom-1.5 left-1/2 -translate-x-1/2 font-tech text-[9px] lg:text-[10px] text-[#FFFFFF]">270°</span>
 
                 <svg viewBox="0 0 100 100" className="absolute inset-0 w-full h-full pointer-events-none">
                   <line x1="6" y1="50" x2="94" y2="50" stroke="rgba(72,223,255,0.25)" strokeWidth="0.6" />
@@ -2506,7 +2513,7 @@ export const StoryLevel: React.FC = () => {
                     x2={tipX}
                     y2={tipY}
                     stroke={mode === 'SIN' ? '#48DFFF' : 'rgba(72,223,255,0.25)'}
-                    strokeWidth={mode === 'SIN' ? '2.4' : '0.8'}
+                    strokeWidth={mode === 'SIN' ? '2.2' : '0.8'}
                     strokeDasharray={mode === 'SIN' ? undefined : '2,2'}
                   />
                   <line
@@ -2515,7 +2522,7 @@ export const StoryLevel: React.FC = () => {
                     x2={tipX}
                     y2={tipY}
                     stroke={mode === 'COS' ? '#D946EF' : 'rgba(217,70,239,0.25)'}
-                    strokeWidth={mode === 'COS' ? '2.4' : '0.8'}
+                    strokeWidth={mode === 'COS' ? '2.2' : '0.8'}
                     strokeDasharray={mode === 'COS' ? undefined : '2,2'}
                   />
                   <line
@@ -2524,78 +2531,64 @@ export const StoryLevel: React.FC = () => {
                     x2={tipX}
                     y2={tipY}
                     stroke={mode === 'SIN' ? '#48DFFF' : '#D946EF'}
-                    strokeWidth="2"
+                    strokeWidth="1.8"
                   />
                   <circle
                     cx={tipX}
                     cy={tipY}
-                    r="3.5"
+                    r="3.2"
                     fill={mode === 'SIN' ? '#48DFFF' : '#D946EF'}
                   />
                 </svg>
                 
-                <div className="relative z-20 w-10 h-10 sm:w-12 sm:h-12 lg:w-14 lg:h-14 aspect-square flex items-center justify-center bg-[#0B1426] rounded-full border border-[#48DFFF]/60">
-                  <div className="text-[11px] sm:text-xs lg:text-base font-bold font-heading text-[#FFFFFF]">{angle}°</div>
+                <div className="absolute z-20 w-11 h-11 sm:w-12 sm:h-12 lg:w-14 lg:h-14 aspect-square flex items-center justify-center bg-[#0B1426] rounded-full border border-[#48DFFF]/55">
+                  <div className="text-xs sm:text-sm lg:text-base font-bold font-heading text-[#FFFFFF]">{angle}°</div>
                 </div>
               </div>
 
-              {/* Kotak Pembacaan Sudut & Tombol Fungsi sin(θ) / cos(θ) */}
-              <div className="flex-1 lg:w-full flex flex-col gap-2">
-                <div className="bg-[#070E1C] border border-[#48DFFF]/35 rounded-lg p-2.5 flex flex-col gap-1">
-                  <span className="font-tech text-[10px] text-[#CBD5E1] tracking-wider">PEMBACAAN REAL-TIME</span>
-                  <div className="font-body text-sm sm:text-base font-bold text-[#FFFFFF]">
-                    {mode.toLowerCase()}({angle}°) ={' '}
-                    <span className={mode === 'SIN' ? 'text-[#48DFFF]' : 'text-[#F5D0FE]'}>
-                      <MathText text={formatTrigValue(mode, angle)} />
-                    </span>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-2">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      playSfx('ui-click');
-                      setMode('SIN');
-                      setScanStatusAlert(false);
-                      setScanHintMsg(null);
-                      setScanStatusMsg('Mode grafik sin(θ) aktif. Sesuaikan sudut θ lalu tekan Pindai Sinyal.');
-                    }}
-                    className={`space-btn py-2 font-ui text-xs sm:text-sm font-bold border cursor-pointer ${
-                      mode === 'SIN'
-                        ? 'bg-[#48DFFF]/25 border-[#48DFFF] text-[#FFFFFF] shadow-[0_0_15px_rgba(72,223,255,0.28)]'
-                        : 'bg-[#070E1C] border-[#64748B]/50 text-[#CBD5E1] hover:border-[#48DFFF]/60 hover:text-[#FFFFFF]'
-                    }`}
-                  >
-                    sin(θ)
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      playSfx('ui-click');
-                      setMode('COS');
-                      setScanStatusAlert(false);
-                      setScanHintMsg(null);
-                      setScanStatusMsg('Mode grafik cos(θ) aktif. Sesuaikan sudut θ lalu tekan Pindai Sinyal.');
-                    }}
-                    className={`space-btn py-2 font-ui text-xs sm:text-sm font-bold border cursor-pointer ${
-                      mode === 'COS'
-                        ? 'bg-[#D946EF]/25 border-[#D946EF] text-[#FFFFFF] shadow-[0_0_15px_rgba(217,70,239,0.28)]'
-                        : 'bg-[#070E1C] border-[#64748B]/50 text-[#CBD5E1] hover:border-[#D946EF]/60 hover:text-[#FFFFFF]'
-                    }`}
-                  >
-                    cos(θ)
-                  </button>
-                </div>
+              {/* Tombol pilih sin(θ)/cos(θ) khusus HP (< md) di samping lingkaran */}
+              <div className="flex md:hidden flex-col gap-2 flex-1 max-w-[155px]">
+                <span className="font-tech text-[10px] text-[#CBD5E1] tracking-wider text-center">PILIH FUNGSI</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    playSfx('ui-click');
+                    setMode('SIN');
+                    setScanStatusAlert(false);
+                    setScanHintMsg(null);
+                    setScanStatusMsg('Mode grafik sin(θ) aktif. Sesuaikan sudut θ lalu tekan Pindai Sinyal.');
+                  }}
+                  className={`space-btn w-full py-2 font-ui text-xs font-bold border cursor-pointer ${
+                    mode === 'SIN'
+                      ? 'bg-[#48DFFF]/25 border-[#48DFFF] text-[#FFFFFF] shadow-[0_0_15px_rgba(72,223,255,0.28)]'
+                      : 'bg-[#070E1C] border-[#64748B]/50 text-[#CBD5E1]'
+                  }`}
+                >
+                  sin(θ)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    playSfx('ui-click');
+                    setMode('COS');
+                    setScanStatusAlert(false);
+                    setScanHintMsg(null);
+                    setScanStatusMsg('Mode grafik cos(θ) aktif. Sesuaikan sudut θ lalu tekan Pindai Sinyal.');
+                  }}
+                  className={`space-btn w-full py-2 font-ui text-xs font-bold border cursor-pointer ${
+                    mode === 'COS'
+                      ? 'bg-[#D946EF]/25 border-[#D946EF] text-[#FFFFFF] shadow-[0_0_15px_rgba(217,70,239,0.28)]'
+                      : 'bg-[#070E1C] border-[#64748B]/50 text-[#CBD5E1]'
+                  }`}
+                >
+                  cos(θ)
+                </button>
               </div>
             </div>
 
-            {/* Slider Sudut + Tombol Halus (−5°, −1°, +1°, +5°) */}
-            <div className="w-full space-y-2 bg-[#070E1C]/80 border border-[#48DFFF]/25 rounded-lg p-2.5">
-              <div className="flex items-center justify-between font-tech text-[10px] sm:text-xs text-[#CBD5E1]">
-                <span>0°</span>
-                <span className="text-[#48DFFF]">GESER ATAU ATUR SUDUT θ</span>
-                <span>360°</span>
+            <div className="w-full space-y-2 lg:space-y-2.5">
+              <div className="flex items-center justify-between font-tech text-[11px] sm:text-xs text-[#CBD5E1]">
+                <span>0°</span><span className="text-[#48DFFF]">GESER BESAR SUDUT θ</span><span>360°</span>
               </div>
               <input 
                 type="range" min="0" max="360" step="1" 
@@ -2609,6 +2602,7 @@ export const StoryLevel: React.FC = () => {
                 disabled={isSimulationComplete} 
               />
 
+              {/* TOMBOL PENYESUAIAN PRESISI UNTUK LAYAR SENTUH HP */}
               <div className="grid grid-cols-4 gap-1.5">
                 <button
                   type="button"
@@ -2643,61 +2637,100 @@ export const StoryLevel: React.FC = () => {
                   +5°
                 </button>
               </div>
+
+              {/* Tombol pilih sin(θ)/cos(θ) untuk Tablet & Laptop (md:flex) — sama persis seperti semula */}
+              <div className="hidden md:flex gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    playSfx('ui-click');
+                    setMode('SIN');
+                    setScanStatusAlert(false);
+                    setScanHintMsg(null);
+                    setScanStatusMsg('Mode grafik sin(θ) aktif. Sesuaikan sudut θ lalu tekan Pindai Sinyal.');
+                  }}
+                  className={`space-btn flex-1 py-2 font-ui text-xs lg:text-sm font-bold border cursor-pointer ${
+                    mode === 'SIN'
+                      ? 'bg-[#48DFFF]/25 border-[#48DFFF] text-[#FFFFFF] shadow-[0_0_15px_rgba(72,223,255,0.28)]'
+                      : 'bg-[#070E1C] border-[#64748B]/50 text-[#CBD5E1] hover:border-[#48DFFF]/60 hover:text-[#FFFFFF]'
+                  }`}
+                >
+                  sin(θ)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    playSfx('ui-click');
+                    setMode('COS');
+                    setScanStatusAlert(false);
+                    setScanHintMsg(null);
+                    setScanStatusMsg('Mode grafik cos(θ) aktif. Sesuaikan sudut θ lalu tekan Pindai Sinyal.');
+                  }}
+                  className={`space-btn flex-1 py-2 font-ui text-xs lg:text-sm font-bold border cursor-pointer ${
+                    mode === 'COS'
+                      ? 'bg-[#D946EF]/25 border-[#D946EF] text-[#FFFFFF] shadow-[0_0_15px_rgba(217,70,239,0.28)]'
+                      : 'bg-[#070E1C] border-[#64748B]/50 text-[#CBD5E1] hover:border-[#D946EF]/60 hover:text-[#FFFFFF]'
+                  }`}
+                >
+                  cos(θ)
+                </button>
+              </div>
             </div>
           </section>
 
-          {/* PANEL 2: GRAFIK GELOMBANG SINYAL & PEMINDAIAN */}
-          <section className={`lg:col-span-7 bg-[#0B1426]/95 rounded-xl border flex flex-col justify-between p-3 lg:p-4 transition-colors gap-2 ${
-            scanStatusAlert ? 'border-[#FF2D55]' : 'border-[#48DFFF]/40'
+          {/* PANEL GRAFIK SINYAL */}
+          <section className={`bg-[#0B1426]/95 border flex flex-col p-3 lg:p-4 transition-colors relative overflow-hidden min-h-0 holo-card ${
+            scanStatusAlert
+              ? 'border-[#FF2D55]'
+              : 'border-[#48DFFF]/35'
           }`}>
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="text-xs sm:text-sm font-body text-[#FFFFFF]">
-                <span className="font-ui font-bold text-[#48DFFF] uppercase mr-1.5">
-                  TARGET ({currentTarget ? currentTarget.name : 'SELESAI'}):
-                </span>
-                {isSimulationComplete ? (
-                  'Semua sasaran telah ditemukan.'
-                ) : (
-                  <span className="text-[#FF859D] font-bold">
-                    <MathText text={currentTarget?.mathText ?? ''} />
-                  </span>
-                )}
-              </div>
-
-              <span className={`font-tech text-[11px] px-2 py-0.5 rounded border ${
+            <div className="flex items-center justify-between gap-2 mb-1">
+              <h2 className="font-ui font-bold text-[#FFFFFF] text-xs sm:text-sm lg:text-base tracking-wide uppercase">GRAFIK SINYAL RADAR</h2>
+              <span className={`font-tech text-[11px] sm:text-xs px-2 py-0.5 rounded border ${
                 mode === 'SIN'
                   ? 'border-[#48DFFF]/60 text-[#48DFFF] bg-[#48DFFF]/15'
                   : 'border-[#D946EF]/60 text-[#F5D0FE] bg-[#D946EF]/15'
               }`}>
-                GRAFIK y = {mode.toLowerCase()}(θ)
+                y = {mode.toLowerCase()}(θ)
               </span>
             </div>
+            <p className="text-xs lg:text-sm font-body text-[#FFFFFF] mb-2">
+              Target ({currentTarget ? currentTarget.name : 'SELESAI'}):{' '}
+              {isSimulationComplete ? (
+                'Semua sasaran telah ditemukan.'
+              ) : (
+                <>
+                  Pilih fungsi dan sudut agar{' '}
+                  <span className="text-[#FF859D] font-bold">
+                    <MathText text={currentTarget?.mathText ?? ''} />
+                  </span>
+                </>
+              )}
+            </p>
             
-            {/* Kanvas Grafik Gelombang (Tinggi eksplisit di HP agar tidak pernah collapse/hilang) */}
-            <div className="w-full h-[210px] sm:h-[250px] lg:flex-1 lg:min-h-[250px] bg-[#070E1C] border border-[#48DFFF]/35 rounded-lg relative overflow-hidden">
+            <div className="h-[205px] sm:h-[230px] md:h-auto md:flex-1 w-full bg-[#070E1C] border border-[#48DFFF]/30 rounded-lg relative overflow-hidden">
                <canvas ref={canvasRef} width={600} height={300} className="w-full h-full block"></canvas>
             </div>
             
-            {/* Status Pemindaian & Tombol Pindai */}
-            <div className={`p-2.5 rounded-lg flex flex-col gap-1.5 transition-colors border ${
+            <div className={`mt-2.5 p-2.5 lg:p-3 rounded-lg flex flex-col gap-1.5 transition-colors border ${
               isSimulationComplete
                 ? 'bg-[#48DFFF]/15 border-[#48DFFF]/70'
                 : scanStatusAlert
                   ? 'bg-[#2D0D1A] border-[#FF2D55]'
                   : 'bg-[#111D32] border-[#48DFFF]/25'
             }`}>
-              <div className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2">
+              <div className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5">
                 <div className="min-w-0 flex-1">
-                  <p className={`text-[10px] font-tech tracking-wider ${scanStatusAlert ? 'text-[#FF859D]' : 'text-[#CBD5E1]'}`}>
+                  <p className={`text-[10px] sm:text-[11px] font-tech tracking-wider ${scanStatusAlert ? 'text-[#FF859D]' : 'text-[#CBD5E1]'}`}>
                     {scanStatusAlert ? 'PERINGATAN PEMINDAIAN' : 'STATUS PEMINDAIAN'}
                   </p>
-                  <p className="text-xs sm:text-sm font-body font-medium text-[#FFFFFF] mt-0.5">
+                  <p className="text-xs lg:text-sm font-body font-medium text-[#FFFFFF] mt-0.5">
                     {isSimulationComplete ? 'Semua koordinat ranjau berhasil direkam.' : scanStatusMsg}
                   </p>
                 </div>
                 
                 {!isSimulationComplete ? (
-                  <button onClick={handleScan} className="space-btn shrink-0 w-full sm:w-auto justify-center px-4 py-2.5 bg-[#3978F6] hover:bg-[#48DFFF] text-[#FFFFFF] hover:text-[#070E1C] font-ui font-bold text-xs sm:text-sm shadow-[0_0_16px_rgba(57,120,246,0.35)] flex items-center gap-1.5 cursor-pointer">
+                  <button onClick={handleScan} className="space-btn shrink-0 w-full sm:w-auto justify-center px-4 py-2.5 bg-[#3978F6] hover:bg-[#48DFFF] text-[#FFFFFF] hover:text-[#070E1C] font-ui font-bold text-xs lg:text-sm shadow-[0_0_16px_rgba(57,120,246,0.35)] flex items-center gap-1.5 cursor-pointer">
                     <Target className="w-4 h-4"/> PINDAI SINYAL
                   </button>
                 ) : (
@@ -2706,7 +2739,7 @@ export const StoryLevel: React.FC = () => {
                       playSfx('ui-click');
                       advanceStory();
                     }}
-                    className="space-btn shrink-0 w-full sm:w-auto justify-center px-5 py-2.5 bg-[#48DFFF] text-[#070E1C] font-ui font-bold text-xs sm:text-sm shadow-[0_0_16px_rgba(72,223,255,0.4)] flex items-center gap-1.5 cursor-pointer"
+                    className="space-btn shrink-0 w-full sm:w-auto justify-center px-5 py-2.5 bg-[#48DFFF] text-[#070E1C] font-ui font-bold text-xs lg:text-sm shadow-[0_0_16px_rgba(72,223,255,0.4)] flex items-center gap-1.5 cursor-pointer"
                   >
                     LANJUTKAN <ChevronRight className="w-4 h-4" />
                   </button>
@@ -2788,7 +2821,7 @@ export const BossStage: React.FC = () => {
   };
 
   return (
-    <div className="w-full min-h-[100dvh] relative overflow-y-auto space-nebula-bg text-[#FFFFFF] flex flex-col justify-between p-4 sm:p-5 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] select-none">
+    <div className="w-full h-[100dvh] relative overflow-y-auto overflow-x-hidden space-nebula-bg text-[#FFFFFF] flex flex-col justify-between p-4 sm:p-5 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] select-none">
       <SpaceCyberStyles />
       <div className="fixed inset-0 space-grid-overlay pointer-events-none" />
 
@@ -2899,7 +2932,7 @@ export const EndQuotes: React.FC = () => {
   };
 
   return (
-    <div className="w-full min-h-[100dvh] relative overflow-y-auto space-nebula-bg text-[#FFFFFF] flex flex-col justify-between p-4 sm:p-5 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] select-none">
+    <div className="w-full h-[100dvh] relative overflow-y-auto overflow-x-hidden space-nebula-bg text-[#FFFFFF] flex flex-col justify-between p-4 sm:p-5 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] select-none">
       <SpaceCyberStyles />
       <div className="fixed inset-0 space-grid-overlay pointer-events-none" />
 
@@ -2982,7 +3015,7 @@ export const MainMenu: React.FC = () => {
   };
 
   return (
-    <div className="w-full min-h-[100dvh] relative overflow-y-auto space-nebula-bg text-[#FFFFFF] flex flex-col justify-between p-4 sm:p-5 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] select-none">
+    <div className="w-full h-[100dvh] relative overflow-y-auto overflow-x-hidden space-nebula-bg text-[#FFFFFF] flex flex-col justify-between p-4 sm:p-5 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] select-none">
       <SpaceCyberStyles />
       <div className="fixed inset-0 space-grid-overlay pointer-events-none" />
 
