@@ -1,16 +1,125 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Play } from 'lucide-react';
+import { Play, Maximize2, Minimize2 } from 'lucide-react';
+
+// ============================================================================
+// PENGHENTI OTOMATIS AUDIO ALARM DARURAT SAAT TAP LAYAR / SKIP DI INTRO
+// ============================================================================
+
+const initAlarmAudioGuard = () => {
+  if (typeof window === 'undefined') return;
+  const win = window as any;
+  if (win.__trigoverseAlarmGuardReady) return;
+  win.__trigoverseAlarmGuardReady = true;
+
+  const trackedAudios = new Set<HTMLAudioElement>();
+  win.__trigoverseTrackedAudios = trackedAudios;
+
+  const origPlay = HTMLAudioElement.prototype.play;
+  HTMLAudioElement.prototype.play = function (...args: any[]) {
+    try {
+      trackedAudios.add(this);
+    } catch {
+      // Abaikan jika gagal melacak elemen audio
+    }
+    return origPlay.apply(this, args as []);
+  };
+
+  win.__stopTrigoverseAlarmAudio = () => {
+    trackedAudios.forEach((audio) => {
+      const src = (audio.currentSrc || audio.src || '').toLowerCase();
+      const isBgm = src.includes('bgm');
+      if (!isBgm) {
+        try {
+          audio.pause();
+          audio.currentTime = 0;
+        } catch {
+          // Abaikan error saat menghentikan audio
+        }
+      }
+    });
+  };
+
+  const handleIntroTapOrSkip = () => {
+    const path = `${window.location.pathname}${window.location.hash}`.toLowerCase();
+    if (path.includes('/intro')) {
+      win.__stopTrigoverseAlarmAudio?.();
+    }
+  };
+
+  document.addEventListener('pointerdown', handleIntroTapOrSkip, true);
+  document.addEventListener('keydown', handleIntroTapOrSkip, true);
+};
 
 export const SplashScreen: React.FC = () => {
   const navigate = useNavigate();
+  const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
+
+  useEffect(() => {
+    initAlarmAudioGuard();
+
+    const handleFsChange = () => {
+      const doc = document as any;
+      setIsFullscreen(Boolean(doc.fullscreenElement || doc.webkitFullscreenElement));
+    };
+
+    document.addEventListener('fullscreenchange', handleFsChange);
+    document.addEventListener('webkitfullscreenchange', handleFsChange);
+    return () => {
+      document.removeEventListener('fullscreenchange', handleFsChange);
+      document.removeEventListener('webkitfullscreenchange', handleFsChange);
+    };
+  }, []);
+
+  const handleToggleFullscreen = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    const docEl = document.documentElement as any;
+    const doc = document as any;
+
+    if (!doc.fullscreenElement && !doc.webkitFullscreenElement) {
+      if (docEl.requestFullscreen) {
+        docEl.requestFullscreen().catch(() => {});
+      } else if (docEl.webkitRequestFullscreen) {
+        docEl.webkitRequestFullscreen();
+      }
+    } else {
+      if (doc.exitFullscreen) {
+        doc.exitFullscreen().catch(() => {});
+      } else if (doc.webkitExitFullscreen) {
+        doc.webkitExitFullscreen();
+      }
+    }
+  };
 
   const handleStart = () => {
     navigate('/intro');
   };
 
   return (
-    <div className="w-screen h-screen relative overflow-hidden bg-[#040612] select-none flex items-center justify-center">
+    <div className="w-screen h-[100dvh] relative overflow-hidden bg-[#040612] select-none flex items-center justify-center">
+      {/* Tombol Full Screen (HP, Tablet, & Laptop) */}
+      <div className="fixed top-3.5 right-3.5 sm:top-5 sm:right-5 z-40 pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)]">
+        <button
+          type="button"
+          onClick={handleToggleFullscreen}
+          title={isFullscreen ? 'Keluar Layar Penuh' : 'Layar Penuh'}
+          aria-label={isFullscreen ? 'Keluar Layar Penuh' : 'Layar Penuh'}
+          className="px-3 py-2 sm:px-3.5 sm:py-2 rounded-full bg-slate-950/85 hover:bg-cyan-950/90 text-cyan-300 hover:text-white border border-cyan-400/70 shadow-[0_0_18px_rgba(6,182,212,0.45)] backdrop-blur-md flex items-center gap-2 text-xs font-orbitron tracking-wider uppercase cursor-pointer active:scale-95 transition-all"
+        >
+          {isFullscreen ? (
+            <>
+              <Minimize2 className="w-4 h-4 shrink-0" />
+              <span className="hidden sm:inline">Exit Fullscreen</span>
+            </>
+          ) : (
+            <>
+              <Maximize2 className="w-4 h-4 shrink-0" />
+              <span className="hidden sm:inline">Fullscreen</span>
+            </>
+          )}
+        </button>
+      </div>
+
       {/* 1. Deep Cosmic Nebula Background (Blue-Purple Glow) */}
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_#1e1b4b_0%,_#090d26_50%,_#02040a_100%)] pointer-events-none" />
 
@@ -112,7 +221,6 @@ export const SplashScreen: React.FC = () => {
 
         {/* 2B. TOP LEFT: Unit Circle & Coordinate Grid (Animated Dual Rotation) */}
         <g style={{ transformOrigin: '200px 180px' }}>
-          {/* Outer Ring & Coordinate Crosshair (Slow Clockwise Rotation) */}
           <g
             style={{ transformOrigin: '200px 180px' }}
             className="animate-spin-clockwise-slow"
@@ -130,7 +238,6 @@ export const SplashScreen: React.FC = () => {
             <line x1="126" y1="254" x2="274" y2="106" opacity="0.6" />
           </g>
 
-          {/* Inner Dashed Dial (Counter-Clockwise Rotation) */}
           <g
             style={{ transformOrigin: '200px 180px' }}
             className="animate-spin-counter-slow"
@@ -167,7 +274,7 @@ export const SplashScreen: React.FC = () => {
           <line x1="960" y1="110" x2="960" y2="290" />
         </g>
 
-        {/* 2D. TOP RIGHT: Glowing Triangle with Alpha, Beta, Hypotenuse (Pulsing Neon Breathing) */}
+        {/* 2D. TOP RIGHT: Glowing Triangle with Alpha, Beta, Hypotenuse */}
         <g className="animate-triangle-pulse">
           <polygon
             points="1440,230 1760,230 1760,65"
@@ -176,9 +283,7 @@ export const SplashScreen: React.FC = () => {
             fill="none"
             filter="url(#intenseCyanGlow)"
           />
-          {/* Right angle marker */}
           <polyline points="1730,230 1730,200 1760,200" stroke="#38bdf8" strokeWidth="1.5" fill="none" />
-          {/* Arc for alpha */}
           <path d="M 1490 230 A 50 50 0 0 0 1485 210" stroke="#38bdf8" strokeWidth="1.5" fill="none" />
         </g>
         <g fill="#bae6fd" fontFamily="'Orbitron', sans-serif" opacity="0.8" fontSize="13" className="animate-formula-b">
@@ -189,8 +294,7 @@ export const SplashScreen: React.FC = () => {
           <text x="1575" y="132" textAnchor="middle">c (miring)</text>
         </g>
 
-        {/* 2E. GLOWING MATHEMATICAL FORMULAS (Floating Gently with Breathing Glow) */}
-        {/* Top Left Pythagorean Identity */}
+        {/* 2E. GLOWING MATHEMATICAL FORMULAS */}
         <g className="animate-formula-a">
           <text
             x="440"
@@ -217,7 +321,6 @@ export const SplashScreen: React.FC = () => {
           </text>
         </g>
 
-        {/* Top Center-Right Law of Sines */}
         <g className="animate-formula-b">
           <text
             x="1180"
@@ -233,7 +336,6 @@ export const SplashScreen: React.FC = () => {
           </text>
         </g>
 
-        {/* Right Side Formulas: SOH CAH TOA & tan θ */}
         <g className="animate-formula-a">
           <text
             x="1580"
@@ -269,7 +371,6 @@ export const SplashScreen: React.FC = () => {
           </text>
         </g>
 
-        {/* Bottom Floating Formulas */}
         <g className="animate-formula-b">
           <text
             x="390"
@@ -295,14 +396,12 @@ export const SplashScreen: React.FC = () => {
           </text>
         </g>
 
-        {/* 2F. 3D SYNTHWAVE WIREFRAME MOUNTAINS (Pulsing Neon Grid Glow) */}
+        {/* 2F. 3D SYNTHWAVE WIREFRAME MOUNTAINS */}
         <g className="animate-mountain-glow">
-          {/* Left Mountain Ridges */}
           <g stroke="url(#mountainFade)" strokeWidth="1.6" fill="none" filter="url(#cyanGlowSoft)">
             <polyline points="0,780 140,660 260,740 380,590 520,720 680,570 780,690 880,820" />
             <polyline points="0,830 160,720 300,800 420,670 580,780 740,650 840,760 930,880" />
             <polyline points="0,880 200,780 360,860 500,750 660,840 820,730 920,840 980,940" />
-            {/* Vertical Ribs */}
             <line x1="140" y1="660" x2="220" y2="1080" />
             <line x1="260" y1="740" x2="340" y2="1080" />
             <line x1="380" y1="590" x2="480" y2="1080" />
@@ -311,12 +410,10 @@ export const SplashScreen: React.FC = () => {
             <line x1="780" y1="690" x2="880" y2="1080" />
           </g>
 
-          {/* Right Mountain Ridges */}
           <g stroke="url(#mountainFade)" strokeWidth="1.6" fill="none" filter="url(#cyanGlowSoft)">
             <polyline points="1040,820 1140,690 1240,570 1400,720 1540,590 1660,740 1780,660 1920,780" />
             <polyline points="990,880 1080,760 1180,650 1340,780 1500,670 1620,800 1760,720 1920,830" />
             <polyline points="940,940 1000,840 1100,730 1260,840 1420,750 1560,860 1720,780 1920,880" />
-            {/* Vertical Ribs */}
             <line x1="1140" y1="690" x2="1060" y2="1080" />
             <line x1="1240" y1="570" x2="1160" y2="1080" />
             <line x1="1400" y1="720" x2="1320" y2="1080" />
@@ -326,7 +423,7 @@ export const SplashScreen: React.FC = () => {
           </g>
         </g>
 
-        {/* 2G. BOTTOM CENTER: 3D Polar Coordinate Rose / Ground Compass (Animated Slow Rotation) */}
+        {/* 2G. BOTTOM CENTER: 3D Polar Coordinate Rose / Ground Compass */}
         <g
           style={{ transformOrigin: '960px 940px' }}
           className="animate-spin-clockwise-slow"
@@ -351,7 +448,7 @@ export const SplashScreen: React.FC = () => {
           <text x="960" y="1075" textAnchor="middle">180°</text>
         </g>
 
-        {/* 2H. CONTINUOUSLY FLOWING NEON SINE & COSINE WAVES (Flowing Dash Laser Light) */}
+        {/* 2H. CONTINUOUSLY FLOWING NEON SINE & COSINE WAVES */}
         <path
           d="M 0 540 Q 240 380 480 540 T 960 540 T 1440 540 T 1920 540"
           fill="none"
@@ -372,52 +469,45 @@ export const SplashScreen: React.FC = () => {
         />
       </svg>
 
-      {/* 3. Glowing Center Cosmic Portal / Orb behind Title with Rotating Plasma Aura */}
+      {/* 3. Glowing Center Cosmic Portal / Orb behind Title */}
       <div className="absolute z-10 flex items-center justify-center pointer-events-none">
-        {/* Rotating outer plasma rays */}
         <div className="w-[450px] sm:w-[540px] md:w-[650px] h-[450px] sm:h-[540px] md:h-[650px] rounded-full bg-gradient-to-tr from-cyan-500 via-sky-400 to-indigo-600 blur-[90px] opacity-40 animate-orb-rays" />
-        
-        {/* Pulsing Core Glowing Sphere */}
         <div className="absolute w-[240px] sm:w-[300px] md:w-[360px] h-[240px] sm:h-[300px] md:h-[360px] rounded-full bg-[radial-gradient(circle_at_35%_35%,_#bae6fd_0%,_#38bdf8_30%,_#0284c7_65%,_#0f172a_100%)] shadow-[0_0_90px_rgba(56,189,248,0.8)] opacity-90 animate-pulse-portal" />
       </div>
 
-      {/* 4. LEFT CHARACTER: Agen Mikael (76vh-88vh, Flying Action Pose, Floating Animation) */}
+      {/* 4. LEFT CHARACTER: Agen Mikael */}
       <div className="absolute left-0 lg:left-4 bottom-0 z-20 pointer-events-none select-none flex items-end">
         <img
           src="/assets/mikael-terbang.png"
           alt="Agen Mikael Terbang"
-          className="h-[76vh] md:h-[82vh] lg:h-[88vh] w-auto max-w-[44vw] object-contain drop-shadow-[0_0_35px_rgba(6,182,212,0.55)] animate-float-left origin-bottom-left transition-transform duration-700"
+          className="h-[72vh] sm:h-[76vh] md:h-[82vh] lg:h-[88vh] w-auto max-w-[44vw] object-contain drop-shadow-[0_0_35px_rgba(6,182,212,0.55)] animate-float-left origin-bottom-left transition-transform duration-700"
         />
       </div>
 
-      {/* 5. RIGHT CHARACTER: Agen Kaela (76vh-88vh, Flying Action Pose, Floating Animation) */}
+      {/* 5. RIGHT CHARACTER: Agen Kaela */}
       <div className="absolute right-0 lg:right-4 bottom-0 z-20 pointer-events-none select-none flex items-end justify-end">
         <img
           src="/assets/kaela-terbang.png"
           alt="Agen Kaela Terbang"
-          className="h-[76vh] md:h-[82vh] lg:h-[88vh] w-auto max-w-[44vw] object-contain drop-shadow-[0_0_35px_rgba(236,72,153,0.55)] animate-float-right origin-bottom-right transition-transform duration-700"
+          className="h-[72vh] sm:h-[76vh] md:h-[82vh] lg:h-[88vh] w-auto max-w-[44vw] object-contain drop-shadow-[0_0_35px_rgba(236,72,153,0.55)] animate-float-right origin-bottom-right transition-transform duration-700"
         />
       </div>
 
       {/* 6. CENTER MASSIVE 3D TITLE & MINIMALIST SCI-FI START BUTTON */}
       <main className="relative z-30 flex flex-col items-center justify-center text-center px-4 max-w-xl md:max-w-3xl">
-        {/* Massive 3D Title "TRIGOVERSE" */}
         <h1
-          className="title-3d-poster text-6xl sm:text-7xl md:text-8xl lg:text-[7.5rem] xl:text-[8.5rem] tracking-[0.06em] uppercase select-none leading-none mb-6 drop-shadow-2xl"
+          className="title-3d-poster text-5xl sm:text-7xl md:text-8xl lg:text-[7.5rem] xl:text-[8.5rem] tracking-[0.06em] uppercase select-none leading-none mb-6 drop-shadow-2xl"
         >
           TRIGOVERSE
         </h1>
 
-        {/* Minimalist Sci-Fi "START MISSION" Button */}
         <div className="relative group mt-1">
-          {/* Outer Cyan Halo */}
           <div className="absolute -inset-1 bg-gradient-to-r from-cyan-400 via-sky-300 to-indigo-500 rounded-full blur-md opacity-70 group-hover:opacity-100 transition duration-300 group-hover:scale-105" />
 
           <button
             onClick={handleStart}
-            className="relative px-10 sm:px-14 py-3.5 sm:py-4 rounded-full bg-slate-950/95 hover:bg-cyan-950/90 text-white font-orbitron font-bold text-base sm:text-lg tracking-[0.2em] uppercase flex items-center justify-center gap-3 border-2 border-cyan-400 shadow-[0_0_25px_rgba(6,182,212,0.7)] hover:shadow-[0_0_40px_rgba(6,182,212,1)] hover:border-cyan-300 active:scale-95 transition-all cursor-pointer overflow-hidden backdrop-blur-md"
+            className="relative px-8 sm:px-14 py-3.5 sm:py-4 rounded-full bg-slate-950/95 hover:bg-cyan-950/90 text-white font-orbitron font-bold text-sm sm:text-lg tracking-[0.2em] uppercase flex items-center justify-center gap-3 border-2 border-cyan-400 shadow-[0_0_25px_rgba(6,182,212,0.7)] hover:shadow-[0_0_40px_rgba(6,182,212,1)] hover:border-cyan-300 active:scale-95 transition-all cursor-pointer overflow-hidden backdrop-blur-md"
           >
-            {/* Shimmer light bar across button */}
             <span className="absolute inset-0 w-1/4 bg-gradient-to-r from-transparent via-cyan-300/35 to-transparent -skew-x-12 group-hover:translate-x-[400%] transition-transform duration-1000 ease-in-out" />
 
             <Play className="w-5 h-5 fill-cyan-400 text-cyan-400 group-hover:scale-115 transition-transform" />
