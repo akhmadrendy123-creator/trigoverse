@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { 
   ShieldAlert, MapPin, Award, ArrowLeft, Play, Cpu, 
   ChevronRight, Terminal, ScanFace, LineChart, Target, Factory, Sparkles, Activity, Compass, HelpCircle,
@@ -610,6 +610,135 @@ export const LevelMap: React.FC = () => {
 };
 
 // ============================================================================
+// LAYAR SEKTOR DALAM PROSES PENGEMBANGAN (/story/2, /story/3, DST.)
+// ============================================================================
+
+const WIP_SECTORS: Record<string, {
+  code: string;
+  title: string;
+  subtitle: string;
+  nextProgress: number;
+  nextRoute: string;
+  nextLabel: string;
+}> = {
+  '2': {
+    code: 'SEC-02',
+    title: 'KODE IDENTITAS',
+    subtitle: 'Dekripsi Identitas Dasar & Manipulasi Trigonometri',
+    nextProgress: 3,
+    nextRoute: '/story/3',
+    nextLabel: 'SKIP KE SEKTOR 03 (JEBAKAN TRIGONOMETRI)',
+  },
+  '3': {
+    code: 'SEC-03',
+    title: 'JEBAKAN TRIGONOMETRI',
+    subtitle: 'Deteksi Anomali & Analisis Kesalahan Konseptual',
+    nextProgress: 4,
+    nextRoute: '/boss',
+    nextLabel: 'SKIP KE AMBIL ALIH KILANG!',
+  },
+};
+
+const SectorInProgress: React.FC<{ sectorId: string }> = ({ sectorId }) => {
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    playBgm('/assets/bgm-exploration.mp3');
+  }, []);
+
+  const sectorInfo = WIP_SECTORS[sectorId] ?? {
+    code: `SEC-0${sectorId}`,
+    title: 'SEKTOR MISI',
+    subtitle: 'Modul Skenario Interaktif Trigoverse',
+    nextProgress: 4,
+    nextRoute: '/boss',
+    nextLabel: 'SKIP KE AMBIL ALIH KILANG!',
+  };
+
+  const handleSkipSector = () => {
+    playSfx('ui-click');
+    const saved = Number(localStorage.getItem('trigoverse_progress')) || 1;
+    if (saved < sectorInfo.nextProgress) {
+      localStorage.setItem('trigoverse_progress', String(sectorInfo.nextProgress));
+    }
+    navigate(sectorInfo.nextRoute);
+  };
+
+  return (
+    <div className="w-full h-[100dvh] space-nebula-bg text-[#FFFFFF] flex flex-col justify-between p-4 sm:p-5 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] select-none relative overflow-y-auto overflow-x-hidden">
+      <SpaceCyberStyles />
+      <div className="fixed inset-0 space-grid-overlay pointer-events-none" />
+
+      <header className="relative z-10 shrink-0 flex items-center justify-between gap-2 border-b border-[#48DFFF]/30 pb-3">
+        <button
+          type="button"
+          onClick={() => {
+            playSfx('ui-click');
+            navigate('/map');
+          }}
+          className="space-btn cursor-pointer px-3 py-1.5 lg:px-4 lg:py-2 bg-[#111D32]/95 border border-[#48DFFF]/50 text-[#48DFFF] hover:bg-[#48DFFF] hover:text-[#070E1C] text-xs font-bold font-ui tracking-wider flex items-center gap-1.5"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          <span>PETA SEKTOR</span>
+        </button>
+
+        <AudioToggleButton />
+      </header>
+
+      <main className="relative z-10 max-w-xl mx-auto w-full my-auto py-4">
+        <div className="bg-[#0B1426]/95 border border-[#48DFFF]/45 holo-shell p-5 sm:p-7 lg:p-9 backdrop-blur-xl shadow-[0_0_45px_rgba(7,14,28,0.9)] text-center relative">
+          <div className="pointer-events-none absolute top-0 left-10 right-10 h-[1.5px] bg-gradient-to-r from-[#3978F6] via-[#48DFFF] to-[#D946EF]" />
+
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded bg-[#D946EF]/20 border border-[#D946EF]/60 text-[#F5D0FE] font-tech text-xs tracking-[0.2em] mb-4">
+            <Terminal className="w-3.5 h-3.5" />
+            <span>[{sectorInfo.code}] // DALAM PROSES</span>
+          </div>
+
+          <h1 className="font-heading font-extrabold text-xl sm:text-2xl lg:text-3xl text-[#FFFFFF] tracking-wider uppercase mb-1.5">
+            {sectorInfo.title}
+          </h1>
+          <p className="font-ui text-xs sm:text-sm text-[#48DFFF] font-semibold mb-5">
+            {sectorInfo.subtitle}
+          </p>
+
+          <div className="bg-[#111D32] border border-[#48DFFF]/30 holo-card p-4 sm:p-5 mb-6">
+            <p className="font-body text-sm sm:text-base text-[#E2E8F0] leading-relaxed">
+              Bagian ini masih dalam proses penyusunan skenario. Kamu dapat langsung melewati sektor ini untuk melanjutkan perjalanan ke tahap berikutnya.
+            </p>
+          </div>
+
+          <div className="flex flex-col gap-2.5">
+            <button
+              type="button"
+              onClick={handleSkipSector}
+              className="space-btn cursor-pointer w-full py-3.5 px-5 bg-[#48DFFF] hover:bg-[#FFFFFF] text-[#070E1C] font-ui font-bold text-xs sm:text-sm tracking-wider shadow-[0_0_22px_rgba(72,223,255,0.35)] flex items-center justify-center gap-2"
+            >
+              <span>{sectorInfo.nextLabel}</span>
+              <ChevronRight className="w-4 h-4 shrink-0" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                playSfx('ui-click');
+                navigate('/map');
+              }}
+              className="space-btn cursor-pointer w-full py-2.5 px-4 bg-[#111D32] hover:bg-[#3978F6]/25 border border-[#48DFFF]/40 text-[#E2E8F0] hover:text-[#FFFFFF] font-ui font-semibold text-xs tracking-wider"
+            >
+              KEMBALI KE PETA SEKTOR
+            </button>
+          </div>
+        </div>
+      </main>
+
+      <footer className="relative z-10 shrink-0 text-center text-[11px] font-tech text-[#CBD5E1]">
+        TRIGOVERSE // MODULE STATUS: UNDER CONSTRUCTION
+      </footer>
+    </div>
+  );
+};
+
+// ============================================================================
 // TIPE DATA & URUTAN ADEGAN SEKTOR 1
 // ============================================================================
 
@@ -789,6 +918,7 @@ const initialSegitiga3060Answers: Segitiga3060Fields = {
 
 export const StoryLevel: React.FC = () => {
   const navigate = useNavigate();
+  const { id } = useParams<{ id: string }>();
 
   const [currentStep, setCurrentStep] = useState(0);
   const [displayedText, setDisplayedText] = useState('');
@@ -849,6 +979,7 @@ export const StoryLevel: React.FC = () => {
   const [s3060ShakeKey, setS3060ShakeKey] = useState<number>(0);
   const s3060InputRefs = useRef<Partial<Record<keyof Segitiga3060Fields, HTMLInputElement | null>>>({});
 
+  const isSectorOne = !id || id === '1';
   const currentScene = sektor1Sequence[currentStep];
 
   useEffect(() => {
@@ -856,15 +987,16 @@ export const StoryLevel: React.FC = () => {
   }, []);
 
   useEffect(() => {
+    if (!isSectorOne) return;
     if (currentScene.type === 'materi') {
       playSfx('holo-open');
     } else if (currentScene.type === 'simulation') {
       playSfx('comm-open');
     }
-  }, [currentStep, currentScene.type]);
+  }, [isSectorOne, currentStep, currentScene.type]);
 
   useEffect(() => {
-    if (currentScene.type !== 'dialogue') return;
+    if (!isSectorOne || currentScene.type !== 'dialogue') return;
     setIsTyping(true);
     setDisplayedText('');
     let charIndex = 0;
@@ -893,7 +1025,7 @@ export const StoryLevel: React.FC = () => {
     return () => {
       if (typewriterTimeoutRef.current) clearTimeout(typewriterTimeoutRef.current);
     };
-  }, [currentStep, currentScene]);
+  }, [isSectorOne, currentStep, currentScene]);
 
   const advanceStory = () => {
     if (currentStep < sektor1Sequence.length - 1) {
@@ -1086,7 +1218,7 @@ export const StoryLevel: React.FC = () => {
   // KANVAS GRAFIK RADAR (60FPS STABIL UNTUK HP MAUPUN LAPTOP)
   // ==========================================================================
   useEffect(() => {
-    if (currentScene.type !== 'simulation') return;
+    if (!isSectorOne || currentScene.type !== 'simulation') return;
     let rafId = 0;
     
     const renderGraph = () => {
@@ -1316,7 +1448,11 @@ export const StoryLevel: React.FC = () => {
 
     rafId = requestAnimationFrame(renderGraph);
     return () => cancelAnimationFrame(rafId);
-  }, [currentScene.type]);
+  }, [isSectorOne, currentScene.type]);
+
+  if (!isSectorOne && id) {
+    return <SectorInProgress sectorId={id} />;
+  }
 
   const triggerWrongScanFeedback = (message: string, hint: string) => {
     playSfx('error');
@@ -2261,50 +2397,140 @@ export const StoryLevel: React.FC = () => {
                   </h2>
                 </div>
 
-                {/* TAMPILAN KHUSUS HP & TABLET (< lg): GRID RAPI ANTI-TUMPANG TINDIH */}
-                <div className="w-full lg:hidden grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-[#070E1C] border border-[#48DFFF]/45 p-3 holo-card">
-                  <div className="holo-card border border-[#48DFFF]/70 bg-[#111D32]/95 p-2.5">
-                    <div className="flex items-center justify-between gap-1 border-b border-[#FFFFFF]/15 pb-1 mb-1">
-                      <span className="text-[#48DFFF] font-heading font-bold text-xs">KUADRAN I (x+, y+)</span>
-                      <span className="font-tech text-[10px] text-[#FFFFFF] bg-[#070E1C] px-1.5 py-0.5 rounded">0° &lt; θ &lt; 90°</span>
-                    </div>
-                    <p className="font-body text-xs text-[#FFFFFF] leading-snug">
-                      <strong className="text-[#48DFFF]">sin, cos, tan semua positif</strong>
-                    </p>
-                    <p className="font-body font-bold text-xs text-[#BAE6FD] mt-0.5">θ = α</p>
+                {/* TAMPILAN KHUSUS HP & TABLET (< lg): DIAGRAM SUMBU X-Y + KARTU KUADRAN */}
+                <div className="w-full lg:hidden flex flex-col gap-2.5 bg-[#070E1C] border border-[#48DFFF]/45 p-2.5 sm:p-3 holo-card">
+                  {/* Diagram Bidang Koordinat Kartesius (Sumbu X & Sumbu Y terlihat jelas) */}
+                  <div className="relative w-full h-[185px] sm:h-[205px] border border-[#48DFFF]/40 rounded-lg overflow-hidden bg-[#081020]">
+                    <div className="absolute inset-0 space-grid-overlay pointer-events-none" />
+                    <svg
+                      viewBox="0 0 360 190"
+                      preserveAspectRatio="xMidYMid meet"
+                      className="relative z-10 w-full h-full pointer-events-none"
+                    >
+                      {/* Garis Sumbu Y (Vertikal) */}
+                      <line x1="180" y1="14" x2="180" y2="176" stroke="#48DFFF" strokeWidth="2.4" />
+                      <polygon points="180,7 175,18 185,18" fill="#48DFFF" />
+                      <polygon points="180,183 175,172 185,172" fill="#48DFFF" />
+
+                      {/* Garis Sumbu X (Horizontal) */}
+                      <line x1="12" y1="95" x2="348" y2="95" stroke="#48DFFF" strokeWidth="2.4" />
+                      <polygon points="355,95 344,90 344,100" fill="#48DFFF" />
+                      <polygon points="5,95 16,90 16,100" fill="#48DFFF" />
+
+                      {/* Titik Pusat O(0,0) */}
+                      <circle cx="180" cy="95" r="4.2" fill="#FFFFFF" stroke="#48DFFF" strokeWidth="2" />
+                      <rect x="186" y="100" width="38" height="14" rx="3" fill="#0B1426" stroke="#48DFFF" strokeOpacity="0.45" strokeWidth="0.9" />
+                      <text x="205" y="110" textAnchor="middle" fill="#FFFFFF" fontSize="8.5" fontFamily="Share Tech Mono, monospace" fontWeight="700">
+                        O(0,0)
+                      </text>
+
+                      {/* Label Sumbu y (+) */}
+                      <rect x="188" y="8" width="66" height="16" rx="3" fill="#0B1426" stroke="#48DFFF" strokeWidth="1" />
+                      <text x="221" y="19" textAnchor="middle" fill="#48DFFF" fontSize="9.5" fontFamily="Oxanium, sans-serif" fontWeight="700">
+                        Sumbu y (+)
+                      </text>
+
+                      {/* Label Sumbu y (−) */}
+                      <rect x="188" y="166" width="66" height="16" rx="3" fill="#0B1426" stroke="#48DFFF" strokeOpacity="0.55" strokeWidth="1" />
+                      <text x="221" y="177" textAnchor="middle" fill="#CBD5E1" fontSize="9" fontFamily="Oxanium, sans-serif" fontWeight="700">
+                        Sumbu y (−)
+                      </text>
+
+                      {/* Label Sumbu x (+) */}
+                      <rect x="276" y="72" width="66" height="16" rx="3" fill="#0B1426" stroke="#48DFFF" strokeWidth="1" />
+                      <text x="309" y="83" textAnchor="middle" fill="#48DFFF" fontSize="9.5" fontFamily="Oxanium, sans-serif" fontWeight="700">
+                        Sumbu x (+)
+                      </text>
+
+                      {/* Label Sumbu x (−) */}
+                      <rect x="18" y="72" width="66" height="16" rx="3" fill="#0B1426" stroke="#48DFFF" strokeOpacity="0.55" strokeWidth="1" />
+                      <text x="51" y="83" textAnchor="middle" fill="#CBD5E1" fontSize="9" fontFamily="Oxanium, sans-serif" fontWeight="700">
+                        Sumbu x (−)
+                      </text>
+
+                      {/* Penanda Posisi Kuadran II (Kiri Atas) */}
+                      <rect x="34" y="34" width="112" height="24" rx="4" fill="#111D32" stroke="#3978F6" strokeWidth="1.1" />
+                      <text x="90" y="45" textAnchor="middle" fill="#48DFFF" fontSize="9.5" fontFamily="Oxanium, sans-serif" fontWeight="700">
+                        KUADRAN II
+                      </text>
+                      <text x="90" y="55" textAnchor="middle" fill="#E2E8F0" fontSize="8" fontFamily="Share Tech Mono, monospace">
+                        (x−, y+) • sin (+)
+                      </text>
+
+                      {/* Penanda Posisi Kuadran I (Kanan Atas) */}
+                      <rect x="214" y="34" width="112" height="24" rx="4" fill="#111D32" stroke="#48DFFF" strokeWidth="1.1" />
+                      <text x="270" y="45" textAnchor="middle" fill="#48DFFF" fontSize="9.5" fontFamily="Oxanium, sans-serif" fontWeight="700">
+                        KUADRAN I
+                      </text>
+                      <text x="270" y="55" textAnchor="middle" fill="#E2E8F0" fontSize="8" fontFamily="Share Tech Mono, monospace">
+                        (x+, y+) • semua (+)
+                      </text>
+
+                      {/* Penanda Posisi Kuadran III (Kiri Bawah) */}
+                      <rect x="34" y="132" width="112" height="24" rx="4" fill="#111D32" stroke="#D946EF" strokeWidth="1.1" />
+                      <text x="90" y="143" textAnchor="middle" fill="#F5D0FE" fontSize="9.5" fontFamily="Oxanium, sans-serif" fontWeight="700">
+                        KUADRAN III
+                      </text>
+                      <text x="90" y="153" textAnchor="middle" fill="#E2E8F0" fontSize="8" fontFamily="Share Tech Mono, monospace">
+                        (x−, y−) • tan (+)
+                      </text>
+
+                      {/* Penanda Posisi Kuadran IV (Kanan Bawah) */}
+                      <rect x="214" y="132" width="112" height="24" rx="4" fill="#111D32" stroke="#D946EF" strokeWidth="1.1" />
+                      <text x="270" y="143" textAnchor="middle" fill="#F5D0FE" fontSize="9.5" fontFamily="Oxanium, sans-serif" fontWeight="700">
+                        KUADRAN IV
+                      </text>
+                      <text x="270" y="153" textAnchor="middle" fill="#E2E8F0" fontSize="8" fontFamily="Share Tech Mono, monospace">
+                        (x+, y−) • cos (+)
+                      </text>
+                    </svg>
                   </div>
 
-                  <div className="holo-card border border-[#3978F6]/70 bg-[#111D32]/95 p-2.5">
-                    <div className="flex items-center justify-between gap-1 border-b border-[#FFFFFF]/15 pb-1 mb-1">
-                      <span className="text-[#48DFFF] font-heading font-bold text-xs">KUADRAN II (x−, y+)</span>
-                      <span className="font-tech text-[10px] text-[#FFFFFF] bg-[#070E1C] px-1.5 py-0.5 rounded">90° &lt; θ &lt; 180°</span>
+                  {/* Rincian Formula & Tanda Tiap Kuadran */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <div className="holo-card border border-[#48DFFF]/70 bg-[#111D32]/95 p-2.5">
+                      <div className="flex items-center justify-between gap-1 border-b border-[#FFFFFF]/15 pb-1 mb-1">
+                        <span className="text-[#48DFFF] font-heading font-bold text-xs">KUADRAN I (x+, y+)</span>
+                        <span className="font-tech text-[10px] text-[#FFFFFF] bg-[#070E1C] px-1.5 py-0.5 rounded">0° &lt; θ &lt; 90°</span>
+                      </div>
+                      <p className="font-body text-xs text-[#FFFFFF] leading-snug">
+                        <strong className="text-[#48DFFF]">sin, cos, tan semua positif</strong>
+                      </p>
+                      <p className="font-body font-bold text-xs text-[#BAE6FD] mt-0.5">θ = α</p>
                     </div>
-                    <p className="font-body text-xs text-[#FFFFFF] leading-snug">
-                      <strong className="text-[#48DFFF]">sin positif</strong>; cos dan tan negatif
-                    </p>
-                    <p className="font-body font-bold text-xs text-[#BAE6FD] mt-0.5">θ = 180° − α</p>
-                  </div>
 
-                  <div className="holo-card border border-[#D946EF]/65 bg-[#111D32]/95 p-2.5">
-                    <div className="flex items-center justify-between gap-1 border-b border-[#FFFFFF]/15 pb-1 mb-1">
-                      <span className="text-[#F5D0FE] font-heading font-bold text-xs">KUADRAN III (x−, y−)</span>
-                      <span className="font-tech text-[10px] text-[#FFFFFF] bg-[#070E1C] px-1.5 py-0.5 rounded">180° &lt; θ &lt; 270°</span>
+                    <div className="holo-card border border-[#3978F6]/70 bg-[#111D32]/95 p-2.5">
+                      <div className="flex items-center justify-between gap-1 border-b border-[#FFFFFF]/15 pb-1 mb-1">
+                        <span className="text-[#48DFFF] font-heading font-bold text-xs">KUADRAN II (x−, y+)</span>
+                        <span className="font-tech text-[10px] text-[#FFFFFF] bg-[#070E1C] px-1.5 py-0.5 rounded">90° &lt; θ &lt; 180°</span>
+                      </div>
+                      <p className="font-body text-xs text-[#FFFFFF] leading-snug">
+                        <strong className="text-[#48DFFF]">sin positif</strong>; cos dan tan negatif
+                      </p>
+                      <p className="font-body font-bold text-xs text-[#BAE6FD] mt-0.5">θ = 180° − α</p>
                     </div>
-                    <p className="font-body text-xs text-[#FFFFFF] leading-snug">
-                      <strong className="text-[#F5D0FE]">tan positif</strong>; sin dan cos negatif
-                    </p>
-                    <p className="font-body font-bold text-xs text-[#F5D0FE] mt-0.5">θ = 180° + α</p>
-                  </div>
 
-                  <div className="holo-card border border-[#D946EF]/65 bg-[#111D32]/95 p-2.5">
-                    <div className="flex items-center justify-between gap-1 border-b border-[#FFFFFF]/15 pb-1 mb-1">
-                      <span className="text-[#F5D0FE] font-heading font-bold text-xs">KUADRAN IV (x+, y−)</span>
-                      <span className="font-tech text-[10px] text-[#FFFFFF] bg-[#070E1C] px-1.5 py-0.5 rounded">270° &lt; θ &lt; 360°</span>
+                    <div className="holo-card border border-[#D946EF]/65 bg-[#111D32]/95 p-2.5">
+                      <div className="flex items-center justify-between gap-1 border-b border-[#FFFFFF]/15 pb-1 mb-1">
+                        <span className="text-[#F5D0FE] font-heading font-bold text-xs">KUADRAN III (x−, y−)</span>
+                        <span className="font-tech text-[10px] text-[#FFFFFF] bg-[#070E1C] px-1.5 py-0.5 rounded">180° &lt; θ &lt; 270°</span>
+                      </div>
+                      <p className="font-body text-xs text-[#FFFFFF] leading-snug">
+                        <strong className="text-[#F5D0FE]">tan positif</strong>; sin dan cos negatif
+                      </p>
+                      <p className="font-body font-bold text-xs text-[#F5D0FE] mt-0.5">θ = 180° + α</p>
                     </div>
-                    <p className="font-body text-xs text-[#FFFFFF] leading-snug">
-                      <strong className="text-[#F5D0FE]">cos positif</strong>; sin dan tan negatif
-                    </p>
-                    <p className="font-body font-bold text-xs text-[#F5D0FE] mt-0.5">θ = 360° − α</p>
+
+                    <div className="holo-card border border-[#D946EF]/65 bg-[#111D32]/95 p-2.5">
+                      <div className="flex items-center justify-between gap-1 border-b border-[#FFFFFF]/15 pb-1 mb-1">
+                        <span className="text-[#F5D0FE] font-heading font-bold text-xs">KUADRAN IV (x+, y−)</span>
+                        <span className="font-tech text-[10px] text-[#FFFFFF] bg-[#070E1C] px-1.5 py-0.5 rounded">270° &lt; θ &lt; 360°</span>
+                      </div>
+                      <p className="font-body text-xs text-[#FFFFFF] leading-snug">
+                        <strong className="text-[#F5D0FE]">cos positif</strong>; sin dan tan negatif
+                      </p>
+                      <p className="font-body font-bold text-xs text-[#F5D0FE] mt-0.5">θ = 360° − α</p>
+                    </div>
                   </div>
                 </div>
 
