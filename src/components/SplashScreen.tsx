@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Play, Maximize2, Minimize2 } from 'lucide-react';
+import { playSfx } from '../utils/soundEffects';
 
 // ============================================================================
 // PENGHENTI OTOMATIS AUDIO ALARM DARURAT SAAT TAP LAYAR / SKIP DI INTRO
@@ -73,6 +74,7 @@ export const SplashScreen: React.FC = () => {
 
   const handleToggleFullscreen = (e: React.MouseEvent) => {
     e.stopPropagation();
+    playSfx('ui-click');
     const docEl = document.documentElement as any;
     const doc = document as any;
 
@@ -92,6 +94,7 @@ export const SplashScreen: React.FC = () => {
   };
 
   const handleStart = () => {
+    playSfx('holo-open');
     navigate('/intro');
   };
 
