@@ -379,55 +379,76 @@ export const IntroSequence: React.FC = () => {
         )}
 
         {/* ================================================================= */}
-        {/* MODE KARAKTER BESAR (SLIDE 2–9): MENEMPEL KIRI / KANAN & DI-ZOOM  */}
+        {/* MODE KARAKTER BESAR (SLIDE 2–9)                                   */}
+        {/* HP (< lg): KARAKTER DI BELAKANG (KIRI/KANAN), DIALOG DI BAWAHNYA  */}
+        {/* DESKTOP (>= lg): TETAP SAMA SEPERTI SEMULA                        */}
         {/* ================================================================= */}
         {currentSlide.type === "dialogue" && !currentSlide.avatarMode && (
           <>
-            {/* KARAKTER MENEMPEL DI SISI KIRI ATAU KANAN BAWAH (DIPERBESAR / ZOOMED) */}
-            {currentSlide.char && (
-              <img
-                src={currentSlide.char}
-                alt={currentSlide.speaker}
-                className={`absolute bottom-0 h-[82dvh] sm:h-[92dvh] lg:h-[130dvh] w-auto max-w-none object-contain object-bottom translate-y-[10%] sm:translate-y-[15%] lg:translate-y-[35%] ${
-                  currentSlide.tailPosition === 'right'
-                    ? '-right-8 sm:-right-4 lg:right-0'
-                    : '-left-8 sm:-left-4 lg:left-0'
-                } drop-shadow-[0_0_25px_rgba(0,0,0,0.85)] z-20 animate-[fadeIn_0.3s_ease-out] pointer-events-none`}
-              />
-            )}
-
-            {/* BALON DIALOG DI SISI BERLAWANAN AGAR TIDAK MENUTUPI KARAKTER & TIDAK TERPOTONG */}
-            <div
-              className={`absolute bg-white/95 backdrop-blur-md text-slate-900 p-3.5 sm:p-5 lg:p-8 rounded-2xl lg:rounded-[2rem] shadow-[0_15px_40px_rgba(0,0,0,0.55)] border-2 lg:border-[3px] border-slate-200 z-30 max-h-[50dvh] lg:max-h-none overflow-y-auto lg:overflow-visible ${
-                !currentSlide.char
-                  ? 'top-[15%] left-4 right-4 max-w-lg mx-auto lg:mx-0 lg:left-auto lg:right-[10%] lg:top-[20%] lg:max-w-xl'
-                  : currentSlide.tailPosition === 'right'
-                    ? 'top-[12%] left-3 w-[63%] sm:w-[56%] max-w-md lg:w-auto lg:max-w-xl lg:top-[15%] lg:left-auto lg:right-[32%]'
-                    : 'top-[12%] right-3 w-[63%] sm:w-[56%] max-w-md lg:w-auto lg:max-w-xl lg:top-[15%] lg:right-auto lg:left-[32%]'
-              }`}
-            >
-              <div className={`font-black text-xs sm:text-base lg:text-xl border-b-2 border-slate-200 pb-1.5 lg:pb-2 mb-2 lg:mb-3 tracking-widest uppercase ${getSpeakerTextColor(currentSlide.speaker)}`}>
-                {currentSlide.speaker}
-              </div>
-              <div className="text-[13px] sm:text-base lg:text-xl leading-relaxed font-semibold">
-                {displayedText}
-                {isTyping && <span className="inline-block w-1.5 lg:w-2 h-3.5 lg:h-5 ml-1 bg-blue-500 animate-pulse align-middle" />}
-              </div>
-
+            {/* TAMPILAN HP & TABLET (< lg) */}
+            <div className="lg:hidden">
               {currentSlide.char && (
-                currentSlide.tailPosition === 'right' ? (
-                  <div className="hidden lg:block absolute top-[30%] -right-6 w-0 h-0 border-t-[15px] border-t-transparent border-l-[25px] border-l-white border-b-[15px] border-b-transparent drop-shadow-md"></div>
-                ) : (
-                  <div className="hidden lg:block absolute top-[30%] -left-6 w-0 h-0 border-t-[15px] border-t-transparent border-r-[25px] border-r-white border-b-[15px] border-b-transparent drop-shadow-md"></div>
-                )
+                <img
+                  src={currentSlide.char}
+                  alt={currentSlide.speaker}
+                  className={`absolute bottom-0 h-[86dvh] sm:h-[92dvh] w-auto max-w-none object-contain object-bottom translate-y-[10%] sm:translate-y-[14%] ${
+                    currentSlide.tailPosition === 'right'
+                      ? '-right-4 sm:right-2'
+                      : '-left-4 sm:left-2'
+                  } drop-shadow-[0_0_25px_rgba(0,0,0,0.85)] z-20 animate-[fadeIn_0.3s_ease-out] pointer-events-none`}
+                />
               )}
+
+              <div className="absolute bottom-[max(2.35rem,calc(env(safe-area-inset-bottom)+1.85rem))] left-3 right-3 max-w-xl mx-auto bg-white/95 backdrop-blur-md text-slate-900 p-3.5 sm:p-5 rounded-2xl shadow-[0_12px_36px_rgba(0,0,0,0.65)] border-2 border-slate-200 z-30 max-h-[42dvh] overflow-y-auto">
+                {/* Ekor balon mengarah ke atas menuju karakter di belakang */}
+                {currentSlide.char && (
+                  <div
+                    className={`absolute -top-3 w-0 h-0 border-l-[11px] border-l-transparent border-r-[11px] border-r-transparent border-b-[13px] border-b-white drop-shadow-sm ${
+                      currentSlide.tailPosition === 'right' ? 'right-10 sm:right-16' : 'left-10 sm:left-16'
+                    }`}
+                  />
+                )}
+
+                <div className={`font-black text-xs sm:text-base border-b-2 border-slate-200 pb-1.5 mb-2 tracking-widest uppercase ${getSpeakerTextColor(currentSlide.speaker)}`}>
+                  {currentSlide.speaker}
+                </div>
+                <div className="text-[13px] sm:text-base leading-relaxed font-semibold text-slate-800">
+                  {displayedText}
+                  {isTyping && <span className="inline-block w-1.5 h-3.5 ml-1 bg-blue-500 animate-pulse align-middle" />}
+                </div>
+              </div>
+            </div>
+
+            {/* TAMPILAN LAPTOP / PC (>= lg) — TIDAK DIUBAH */}
+            <div className="hidden lg:block">
+              {currentSlide.char && (
+                <img
+                  src={currentSlide.char}
+                  alt={currentSlide.speaker}
+                  className={`absolute bottom-0 h-[130dvh] max-w-none object-contain object-bottom translate-y-[35%] ${currentSlide.pos} drop-shadow-[0_0_25px_rgba(0,0,0,0.85)] z-20 animate-[fadeIn_0.3s_ease-out] pointer-events-none`}
+                />
+              )}
+              <div className={`absolute max-w-xl bg-white text-slate-900 p-8 rounded-[2rem] shadow-[0_15px_40px_rgba(0,0,0,0.5)] border-[3px] border-slate-200 z-30 ${currentSlide.bubblePos}`}>
+                <div className="font-black text-xl text-blue-800 border-b-2 border-slate-200 pb-2 mb-3 tracking-widest uppercase">
+                  {currentSlide.speaker}
+                </div>
+                <div className="text-xl leading-relaxed font-semibold">
+                  {displayedText}
+                  {isTyping && <span className="inline-block w-2 h-5 ml-1 bg-blue-500 animate-pulse align-middle" />}
+                </div>
+                {currentSlide.tailPosition === 'right' ? (
+                  <div className="absolute top-[30%] -right-6 w-0 h-0 border-t-[15px] border-t-transparent border-l-[25px] border-l-white border-b-[15px] border-b-transparent drop-shadow-md"></div>
+                ) : (
+                  <div className="absolute top-[30%] -left-6 w-0 h-0 border-t-[15px] border-t-transparent border-r-[25px] border-r-white border-b-[15px] border-b-transparent drop-shadow-md"></div>
+                )}
+              </div>
             </div>
           </>
         )}
 
         {/* PETUNJUK TAP LANJUTKAN */}
-        <div className="absolute bottom-[max(0.5rem,env(safe-area-inset-bottom))] lg:bottom-5 left-0 right-0 z-40 flex justify-center pointer-events-none">
-          <span className="text-white/90 bg-black/65 border border-white/15 px-3.5 py-1 rounded-full text-[10px] lg:text-xs font-mono tracking-widest animate-pulse">
+        <div className="absolute bottom-[max(0.45rem,env(safe-area-inset-bottom))] lg:bottom-5 left-0 right-0 z-40 flex justify-center pointer-events-none">
+          <span className="text-white/90 bg-black/65 border border-white/15 px-3.5 py-0.5 lg:py-1 rounded-full text-[10px] lg:text-xs font-mono tracking-widest animate-pulse">
             {isTyping ? 'KLIK LAYAR UNTUK PERCEPAT TEKS' : 'KLIK LAYAR UNTUK MELANJUTKAN'}
           </span>
         </div>
