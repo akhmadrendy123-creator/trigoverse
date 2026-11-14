@@ -1,12 +1,14 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { FastForward, ArrowLeft } from 'lucide-react';
+import { FastForward, ArrowLeft, Volume2, VolumeX } from 'lucide-react';
+import { playSfx, playBgm, toggleMute, getIsMuted } from '../utils/soundEffects';
 
 export const IntroSequence: React.FC = () => {
   const navigate = useNavigate();
   const [currentDialogIndex, setCurrentDialogIndex] = useState<number>(0);
   const [isTyping, setIsTyping] = useState<boolean>(true);
   const [displayedText, setDisplayedText] = useState<string>('');
+  const [muted, setMuted] = useState<boolean>(getIsMuted());
   
   const typewriterTimeoutRef = useRef<any>(null);
 
@@ -95,6 +97,20 @@ export const IntroSequence: React.FC = () => {
   const currentSlide = comicSlides[currentDialogIndex] || comicSlides[0];
   const fullText = currentSlide.text || "";
 
+  // Mulai BGM saat halaman dimuat
+  useEffect(() => {
+    playBgm('/assets/bgm-exploration.mp3');
+  }, []);
+
+  // Efek suara khusus berdasarkan adegan cerita
+  useEffect(() => {
+    if (currentSlide.type === "full-image" && currentSlide.isAlert) {
+      playSfx('alarm-alert');
+    } else if (currentSlide.id === 6 || currentSlide.id === 8) {
+      playSfx('comm-open');
+    }
+  }, [currentDialogIndex, currentSlide]);
+
   useEffect(() => {
     if (currentSlide.type === "full-image") {
       setIsTyping(false);
@@ -109,6 +125,9 @@ export const IntroSequence: React.FC = () => {
       if (charIndex < fullText.length) {
         charIndex++;
         setDisplayedText(fullText.slice(0, charIndex));
+        if (charIndex % 3 === 1) {
+          playSfx('typewriter');
+        }
         typewriterTimeoutRef.current = setTimeout(typeNextChar, speed);
       } else {
         setIsTyping(false);
@@ -122,6 +141,7 @@ export const IntroSequence: React.FC = () => {
   }, [currentDialogIndex, fullText, currentSlide.type]);
 
   const advanceDialogue = () => {
+    playSfx('dialogue-next');
     if (currentDialogIndex < comicSlides.length - 1) {
       setCurrentDialogIndex((prev) => prev + 1);
     } else {
@@ -130,10 +150,12 @@ export const IntroSequence: React.FC = () => {
   };
 
   const handleScreenClick = () => {
+    playBgm('/assets/bgm-exploration.mp3');
     if (isTyping && currentSlide.type !== "full-image") {
       if (typewriterTimeoutRef.current) clearTimeout(typewriterTimeoutRef.current);
       setDisplayedText(fullText);
       setIsTyping(false);
+      playSfx('dialogue-next');
     } else {
       advanceDialogue();
     }
@@ -180,7 +202,11 @@ export const IntroSequence: React.FC = () => {
         {/* TOMBOL KEMBALI (KIRI ATAS) */}
         <div className="absolute top-4 left-4 md:top-6 md:left-6 z-50 pointer-events-auto">
           <button
-            onClick={(e) => { e.stopPropagation(); navigate('/'); }}
+            onClick={(e) => {
+              e.stopPropagation();
+              playSfx('ui-click');
+              navigate('/');
+            }}
             className="px-3 py-2 md:px-4 md:py-2 rounded-lg bg-black/60 border border-slate-600 text-white text-xs font-bold tracking-widest uppercase flex items-center gap-2 hover:bg-white hover:text-black transition-all cursor-pointer shadow-lg"
           >
             <ArrowLeft className="w-4 h-4" />
@@ -188,10 +214,27 @@ export const IntroSequence: React.FC = () => {
           </button>
         </div>
 
-        {/* TOMBOL SKIP (KANAN ATAS) */}
-        <div className="absolute top-4 right-4 md:top-6 md:right-6 z-50 pointer-events-auto">
+        {/* TOMBOL AUDIO & SKIP (KANAN ATAS) */}
+        <div className="absolute top-4 right-4 md:top-6 md:right-6 z-50 pointer-events-auto flex items-center gap-2">
           <button
-            onClick={(e) => { e.stopPropagation(); navigate('/confirmation'); }}
+            onClick={(e) => {
+              e.stopPropagation();
+              const next = toggleMute();
+              setMuted(next);
+            }}
+            title={muted ? 'Nyalakan Suara' : 'Bisukan Suara'}
+            className="p-2 rounded-lg bg-black/60 border border-slate-600 text-white hover:bg-white hover:text-black transition-all cursor-pointer shadow-lg"
+          >
+            {muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
+          </button>
+
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              playSfx('ui-click');
+              playBgm('/assets/bgm-exploration.mp3');
+              navigate('/confirmation');
+            }}
             className="px-3 py-2 md:px-4 md:py-2 rounded-lg bg-black/60 border border-slate-600 text-white text-xs font-bold tracking-widest uppercase flex items-center gap-2 hover:bg-white hover:text-black transition-all cursor-pointer shadow-lg"
           >
             <span className="hidden md:inline">SKIP INTRO</span>
