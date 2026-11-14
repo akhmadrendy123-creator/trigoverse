@@ -46,48 +46,48 @@ export const IntroSequence: React.FC = () => {
       id: 9, type: "dialogue", bg: "/assets/bg-hologram.jpg", char: "/assets/jenderal.png", pos: "left-[-10%] md:left-0", bubblePos: "top-[10%] md:top-[15%] left-[10%] md:left-[32%]", tailPosition: "left", speaker: "TUAN JENDERAL", 
       text: "Selamat datang di Markas V-Nic..." 
     },
-     { 
-      id: 11, type: "dialogue", avatarMode: true, bg: "/assets/bg-pesawat.jpg", char: "/assets/jenderal.png", tailPosition: "right", speaker: "TUAN JENDERAL", 
+    { 
+      id: 10, type: "dialogue", avatarMode: true, bg: "/assets/bg-pesawat.jpg", char: "/assets/jenderal.png", tailPosition: "right", speaker: "TUAN JENDERAL", 
       text: "Tiga puluh menit yang lalu, Kilang Minyak Raksasa ‘Ultra Oceanic-X' milik negara di Laut Selatan disusupi dan dikuasai sepenuhnya oleh kelompok teroris ‘Phoenix Network'." 
     },
     { 
-      id: 10, type: "dialogue", avatarMode: true, bg: "/assets/bg-pesawat.jpg", char: "/assets/mikael-terbang.png", tailPosition: "left", speaker: "MIKAEL", 
+      id: 11, type: "dialogue", avatarMode: true, bg: "/assets/bg-pesawat.jpg", char: "/assets/mikael-terbang.png", tailPosition: "left", speaker: "MIKAEL", 
       text: "Kilang 'Ultra Oceanic-X'? Bukankah itu penopang 60% pasokan energi negara kita, Jenderal?" 
     },
     { 
-      id: 11, type: "dialogue", avatarMode: true, bg: "/assets/bg-pesawat.jpg", char: "/assets/jenderal.png", tailPosition: "right", speaker: "TUAN JENDERAL", 
+      id: 12, type: "dialogue", avatarMode: true, bg: "/assets/bg-pesawat.jpg", char: "/assets/jenderal.png", tailPosition: "right", speaker: "TUAN JENDERAL", 
       text: "Tepat. Mereka memblokir seluruh jalur. Mereka mengunci seluruh sistem menggunakan kode khusus. Dari pengamatan mata-mata kita, kode enkripsi tersebut menggunakan Fungsi dan Persamaan Trigonometri." 
     },
     { 
-      id: 12, type: "dialogue", avatarMode: true, bg: "/assets/bg-pesawat.jpg", char: "/assets/jenderal.png", tailPosition: "right", speaker: "TUAN JENDERAL", 
+      id: 13, type: "dialogue", avatarMode: true, bg: "/assets/bg-pesawat.jpg", char: "/assets/jenderal.png", tailPosition: "right", speaker: "TUAN JENDERAL", 
       text: "Tugas kalian berdua adalah menyusup ke kilang tersebut dan ambil alih sistemnya diam-diam. Hati-hati! Jika penyusupan ketahuan dan kilang meledak, hanya dalam hitungan minggu negara kita lumpuh." 
     },
     { 
-      id: 13, type: "dialogue", avatarMode: true, bg: "/assets/bg-pesawat.jpg", char: "/assets/mikael-terbang.png", tailPosition: "left", speaker: "MIKAEL", 
+      id: 14, type: "dialogue", avatarMode: true, bg: "/assets/bg-pesawat.jpg", char: "/assets/mikael-terbang.png", tailPosition: "left", speaker: "MIKAEL", 
       text: "Siap laksanakan, Jenderal! Kami akan berusaha sebaik mungkin." 
     },
     { 
-      id: 14, type: "dialogue", avatarMode: true, bg: "/assets/bg-pesawat.jpg", char: "/assets/kaela-terbang.png", tailPosition: "right", speaker: "KAELA", 
+      id: 15, type: "dialogue", avatarMode: true, bg: "/assets/bg-pesawat.jpg", char: "/assets/kaela-terbang.png", tailPosition: "right", speaker: "KAELA", 
       text: "Ayo berangkat, Mikael! Kita lewat jalur rahasia menuju dermaga. Kita harus bergerak lewat laut untuk menghindari kecurigaan mereka." 
     },
     { 
-      id: 15, type: "dialogue", avatarMode: true, bg: "/assets/bg-peta-laut.jpg", char: "/assets/jenderal.png", tailPosition: "left", speaker: "TUAN JENDERAL", 
+      id: 16, type: "dialogue", avatarMode: true, bg: "/assets/bg-peta-laut.jpg", char: "/assets/jenderal.png", tailPosition: "left", speaker: "TUAN JENDERAL", 
       text: "Misi utama kalian adalah mengambil alih kilang. Tapi hati-hati! Kalian akan menggunakan radar sudut istimewa untuk berjaga-jaga jika ada jebakan di tengah laut." 
     },
     { 
-      id: 16, type: "dialogue", avatarMode: true, bg: "/assets/bg-peta-laut.jpg", char: "/assets/jenderal.png", tailPosition: "left", speaker: "TUAN JENDERAL", 
+      id: 17, type: "dialogue", avatarMode: true, bg: "/assets/bg-peta-laut.jpg", char: "/assets/jenderal.png", tailPosition: "left", speaker: "TUAN JENDERAL", 
       text: "Lalu, ketika masuk ke dalam kilang, kalian harus memecahkan kode masuk menggunakan identitas trigonometri. Kita belum tahu pasti, tapi jebakan itu pasti tentang fungsi trigonometri." 
     },
     { 
-      id: 17, type: "dialogue", avatarMode: true, bg: "/assets/bg-peta-laut.jpg", char: "/assets/jenderal.png", tailPosition: "left", speaker: "TUAN JENDERAL", 
+      id: 18, type: "dialogue", avatarMode: true, bg: "/assets/bg-peta-laut.jpg", char: "/assets/jenderal.png", tailPosition: "left", speaker: "TUAN JENDERAL", 
       text: "Hologram peta yang sudah kujelaskan tadi sudah kukirim ke kalian. Segeralah kembali setelah menyelesaikan misi!" 
     },
     { 
-      id: 18, type: "dialogue", avatarMode: true, bg: "/assets/bg-peta-laut.jpg", char: "/assets/kaela-terbang.png", tailPosition: "right", speaker: "KAELA", 
+      id: 19, type: "dialogue", avatarMode: true, bg: "/assets/bg-peta-laut.jpg", char: "/assets/kaela-terbang.png", tailPosition: "right", speaker: "KAELA", 
       text: "Siap, Jenderal. Terimakasih atas arahannya, kami tidak akan mengecewakanmu!" 
     },
     { 
-      id: 19, type: "dialogue", avatarMode: true, bg: "/assets/bg-peta-laut.jpg", char: "/assets/mikael-terbang.png", tailPosition: "left", speaker: "MIKAEL", 
+      id: 20, type: "dialogue", avatarMode: true, bg: "/assets/bg-peta-laut.jpg", char: "/assets/mikael-terbang.png", tailPosition: "left", speaker: "MIKAEL", 
       text: "Ayo kita siapkan kapal kita, El!" 
     }
   ];
@@ -137,6 +137,17 @@ export const IntroSequence: React.FC = () => {
     } else {
       advanceDialogue();
     }
+  };
+
+  // Menyesuaikan warna aksen bingkai avatar berdasarkan karakter pembicara
+  const getAvatarFrameStyle = (speaker?: string) => {
+    if (speaker === 'TUAN JENDERAL') {
+      return 'ring-4 ring-amber-400/80 shadow-[0_12px_32px_rgba(245,158,11,0.35)]';
+    }
+    if (speaker === 'KAELA') {
+      return 'ring-4 ring-cyan-400/80 shadow-[0_12px_32px_rgba(6,182,212,0.35)]';
+    }
+    return 'ring-4 ring-blue-500/80 shadow-[0_12px_32px_rgba(59,130,246,0.35)]';
   };
 
   return (
@@ -219,29 +230,47 @@ export const IntroSequence: React.FC = () => {
           </div>
         )}
 
+        {/* MODE AVATAR: GELEMBUNG KOMIK PUTIH SERAGAM DENGAN LOKASI PERTAMA */}
         {currentSlide.type === "dialogue" && currentSlide.avatarMode && (
-          <div className="absolute bottom-[10%] md:bottom-[15%] left-1/2 -translate-x-1/2 w-[90%] max-w-4xl flex items-end gap-4 md:gap-6 z-30 animate-[fadeIn_0.3s_ease-out]">
+          <div className="absolute bottom-[11%] md:bottom-[14%] left-1/2 -translate-x-1/2 w-[92%] max-w-4xl flex items-center gap-5 md:gap-7 z-30 animate-[fadeIn_0.3s_ease-out]">
             {currentSlide.tailPosition === 'left' && currentSlide.char && (
-              <img src={currentSlide.char} className="w-20 h-20 md:w-32 md:h-32 rounded-full border-[3px] md:border-4 border-blue-400 object-cover object-top shadow-[0_0_20px_rgba(59,130,246,0.6)] flex-shrink-0" />
+              <div className={`w-24 h-24 md:w-32 md:h-32 rounded-full bg-slate-900/95 border-[3px] md:border-4 border-white overflow-hidden flex-shrink-0 ${getAvatarFrameStyle(currentSlide.speaker)}`}>
+                <img
+                  src={currentSlide.char}
+                  alt={currentSlide.speaker}
+                  className="w-full h-full object-cover object-top scale-110"
+                />
+              </div>
             )}
-            <div className="flex-1 bg-white/95 backdrop-blur-sm text-slate-900 p-5 md:p-6 rounded-2xl md:rounded-3xl shadow-[0_15px_40px_rgba(0,0,0,0.5)] border-[3px] border-slate-200 relative">
-              <div className="font-black text-sm md:text-lg text-blue-800 border-b-2 border-slate-200 pb-2 mb-2 tracking-widest uppercase">{currentSlide.speaker}</div>
-              <div className="text-sm md:text-xl leading-relaxed font-semibold">
+
+            <div className="flex-1 bg-white text-slate-900 p-6 md:p-8 rounded-[2rem] shadow-[0_15px_40px_rgba(0,0,0,0.5)] border-[3px] border-slate-200 relative">
+              <div className="font-black text-lg md:text-xl text-blue-800 border-b-2 border-slate-200 pb-2 mb-3 tracking-widest uppercase">
+                {currentSlide.speaker}
+              </div>
+              <div className="text-base md:text-xl leading-relaxed font-semibold">
                 {displayedText}
                 {isTyping && <span className="inline-block w-2 h-4 md:h-5 ml-1 bg-blue-500 animate-pulse align-middle" />}
               </div>
               {currentSlide.tailPosition === 'left' ? (
-                <div className="absolute top-[50%] -left-4 md:-left-5 w-0 h-0 border-t-[10px] border-t-transparent border-r-[15px] md:border-r-[20px] border-r-white border-b-[10px] border-b-transparent translate-y-[-50%] drop-shadow-md"></div>
+                <div className="absolute top-[50%] -left-5 md:-left-6 w-0 h-0 border-t-[10px] md:border-t-[15px] border-t-transparent border-r-[20px] md:border-r-[25px] border-r-white border-b-[10px] md:border-b-[15px] border-b-transparent -translate-y-1/2 drop-shadow-md"></div>
               ) : (
-                <div className="absolute top-[50%] -right-4 md:-right-5 w-0 h-0 border-t-[10px] border-t-transparent border-l-[15px] md:border-l-[20px] border-l-white border-b-[10px] border-b-transparent translate-y-[-50%] drop-shadow-md"></div>
+                <div className="absolute top-[50%] -right-5 md:-right-6 w-0 h-0 border-t-[10px] md:border-t-[15px] border-t-transparent border-l-[20px] md:border-l-[25px] border-l-white border-b-[10px] md:border-b-[15px] border-b-transparent -translate-y-1/2 drop-shadow-md"></div>
               )}
             </div>
+
             {currentSlide.tailPosition === 'right' && currentSlide.char && (
-              <img src={currentSlide.char} className="w-20 h-20 md:w-32 md:h-32 rounded-full border-[3px] md:border-4 border-cyan-400 object-cover object-top shadow-[0_0_20px_rgba(6,182,212,0.6)] flex-shrink-0" />
+              <div className={`w-24 h-24 md:w-32 md:h-32 rounded-full bg-slate-900/95 border-[3px] md:border-4 border-white overflow-hidden flex-shrink-0 ${getAvatarFrameStyle(currentSlide.speaker)}`}>
+                <img
+                  src={currentSlide.char}
+                  alt={currentSlide.speaker}
+                  className="w-full h-full object-cover object-top scale-110"
+                />
+              </div>
             )}
           </div>
         )}
 
+        {/* MODE KARAKTER PENUH (LOKASI PERTAMA & ADEGAN JENDERAL AWAL) */}
         {currentSlide.type === "dialogue" && !currentSlide.avatarMode && (
           <>
             {currentSlide.char && (
