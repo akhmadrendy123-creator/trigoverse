@@ -212,10 +212,10 @@ export const IntroSequence: React.FC = () => {
     return 'ring-2 lg:ring-4 ring-blue-500/90 shadow-[0_6px_20px_rgba(59,130,246,0.35)]';
   };
 
-  const getSpeakerBadgeColor = (speaker?: string) => {
-    if (speaker === 'TUAN JENDERAL') return 'text-amber-700 border-amber-300';
-    if (speaker === 'KAELA') return 'text-cyan-800 border-cyan-300';
-    return 'text-blue-800 border-blue-200';
+  const getSpeakerTextColor = (speaker?: string) => {
+    if (speaker === 'TUAN JENDERAL') return 'text-amber-700';
+    if (speaker === 'KAELA') return 'text-cyan-800';
+    return 'text-blue-800';
   };
 
   return (
@@ -243,10 +243,10 @@ export const IntroSequence: React.FC = () => {
 
       <div
         onClick={handleScreenClick}
-        className="w-full h-[100dvh] relative overflow-hidden select-none cursor-pointer flex flex-col justify-between bg-black"
+        className="w-full h-[100dvh] relative overflow-hidden select-none cursor-pointer bg-black"
       >
         {/* BARIS TOMBOL ATAS */}
-        <div className="relative z-50 shrink-0 w-full px-3 pt-[max(0.65rem,env(safe-area-inset-top))] pb-1 lg:px-6 lg:pt-6 flex items-center justify-between pointer-events-none">
+        <div className="absolute top-0 left-0 right-0 z-50 px-3 pt-[max(0.65rem,env(safe-area-inset-top))] pb-1 lg:px-6 lg:pt-6 flex items-center justify-between pointer-events-none">
           <button
             onClick={(e) => {
               e.stopPropagation();
@@ -302,11 +302,11 @@ export const IntroSequence: React.FC = () => {
           </div>
         </div>
 
-        {/* LATAR BELAKANG */}
+        {/* SLIDE 1: INTRO VIDEO */}
         {currentSlide.type === "intro-video" && (
           <>
             <video src={currentSlide.src} autoPlay muted loop playsInline className="absolute inset-0 w-full h-full object-cover z-0 opacity-70 pointer-events-none" />
-            <div className="relative z-10 flex-1 flex items-center justify-center text-white text-2xl sm:text-3xl lg:text-5xl font-mono tracking-widest text-center animate-pulse drop-shadow-[0_0_15px_rgba(0,0,0,1)] px-6">
+            <div className="relative z-10 w-full h-full flex items-center justify-center text-white text-2xl sm:text-3xl lg:text-5xl font-mono tracking-widest text-center animate-pulse drop-shadow-[0_0_15px_rgba(0,0,0,1)] px-6">
               <div>
                 {displayedText}
                 {isTyping && <span className="inline-block w-2.5 sm:w-3 h-7 sm:h-8 lg:h-12 ml-2 bg-white align-middle shadow-[0_0_10px_rgba(255,255,255,0.8)]" />}
@@ -315,6 +315,7 @@ export const IntroSequence: React.FC = () => {
           </>
         )}
 
+        {/* LATAR BELAKANG DIALOG */}
         {currentSlide.type === "dialogue" && (
           <div className="absolute inset-0 w-full h-full z-0 pointer-events-none">
             <img src={currentSlide.bg} alt="Latar Belakang" className={`absolute inset-0 w-full h-full object-cover ${currentSlide.isDark ? 'opacity-80' : ''}`} />
@@ -322,6 +323,7 @@ export const IntroSequence: React.FC = () => {
           </div>
         )}
 
+        {/* SLIDE 5: PANEL ALERT */}
         {currentSlide.type === "full-image" && (
           <div className={`absolute inset-0 w-full h-full z-10 pointer-events-none ${currentSlide.isAlert ? 'animate-custom-shake' : ''}`}>
             <img src={currentSlide.src} alt="Panel Komik" className="absolute inset-0 w-full h-full object-cover" />
@@ -335,52 +337,12 @@ export const IntroSequence: React.FC = () => {
         )}
 
         {/* ================================================================= */}
-        {/* TAMPILAN MOBILE & TABLET (< lg): KARAKTER DI ATAS, DIALOG DI BAWAH */}
-        {/* ================================================================= */}
-        {currentSlide.type === "dialogue" && (
-          <div className="lg:hidden relative z-20 flex-1 min-h-0 flex flex-col justify-end w-full px-3 pb-1.5 gap-2">
-            {/* ZONA PANGGUNG KARAKTER (UTUH & TIDAK TERTUTUP DIALOG) */}
-            {!currentSlide.avatarMode && currentSlide.char && (
-              <div className="flex-1 min-h-0 w-full flex items-end justify-center overflow-hidden pointer-events-none">
-                <img
-                  src={currentSlide.char}
-                  alt={currentSlide.speaker}
-                  className="max-h-full max-w-[92%] w-auto h-auto object-contain object-bottom drop-shadow-[0_4px_24px_rgba(0,0,0,0.9)] animate-[fadeIn_0.25s_ease-out]"
-                />
-              </div>
-            )}
-
-            {/* KARTU DIALOG MOBILE LEBAR PENUH (ANTI TERPOTONG) */}
-            <div className="shrink-0 w-full max-w-2xl mx-auto bg-white/95 backdrop-blur-md text-slate-900 p-3.5 sm:p-5 rounded-2xl shadow-[0_12px_36px_rgba(0,0,0,0.65)] border-2 border-slate-200 max-h-[42dvh] overflow-y-auto">
-              <div className={`flex items-center gap-2.5 border-b-2 pb-1.5 mb-2 ${getSpeakerBadgeColor(currentSlide.speaker)}`}>
-                {currentSlide.avatarMode && currentSlide.char && (
-                  <div className={`w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-slate-900 border-2 border-white overflow-hidden shrink-0 ${getAvatarFrameStyle(currentSlide.speaker)}`}>
-                    <img
-                      src={currentSlide.char}
-                      alt={currentSlide.speaker}
-                      className="w-full h-full object-cover object-top scale-110"
-                    />
-                  </div>
-                )}
-                <div className="font-black text-xs sm:text-base tracking-widest uppercase">
-                  {currentSlide.speaker}
-                </div>
-              </div>
-              <div className="text-[13px] sm:text-base leading-relaxed font-semibold text-slate-800">
-                {displayedText}
-                {isTyping && <span className="inline-block w-1.5 h-3.5 sm:h-4 ml-1 bg-blue-600 animate-pulse align-middle" />}
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* ================================================================= */}
-        {/* TAMPILAN DESKTOP (>= lg): BALON KOMIK & AVATAR SAMPING            */}
+        {/* MODE AVATAR (SLIDE 10–20): AVATAR BULAT DI SAMPING BALON DIALOG   */}
         {/* ================================================================= */}
         {currentSlide.type === "dialogue" && currentSlide.avatarMode && (
-          <div className="hidden lg:flex absolute bottom-[14%] left-1/2 -translate-x-1/2 w-[90%] max-w-4xl items-center gap-7 z-30 animate-[fadeIn_0.3s_ease-out]">
+          <div className="absolute bottom-[9%] lg:bottom-[14%] left-1/2 -translate-x-1/2 w-[94%] lg:w-[90%] max-w-4xl flex items-center gap-3 sm:gap-5 lg:gap-7 z-30 animate-[fadeIn_0.3s_ease-out]">
             {currentSlide.tailPosition === 'left' && currentSlide.char && (
-              <div className={`w-32 h-32 rounded-full bg-slate-900/95 border-4 border-white overflow-hidden flex-shrink-0 ${getAvatarFrameStyle(currentSlide.speaker)}`}>
+              <div className={`w-16 h-16 sm:w-22 sm:h-22 lg:w-32 lg:h-32 rounded-full bg-slate-900/95 border-2 lg:border-4 border-white overflow-hidden shrink-0 ${getAvatarFrameStyle(currentSlide.speaker)}`}>
                 <img
                   src={currentSlide.char}
                   alt={currentSlide.speaker}
@@ -389,23 +351,23 @@ export const IntroSequence: React.FC = () => {
               </div>
             )}
 
-            <div className="flex-1 bg-white text-slate-900 p-8 rounded-[2rem] shadow-[0_15px_40px_rgba(0,0,0,0.5)] border-[3px] border-slate-200 relative">
-              <div className="font-black text-xl text-blue-800 border-b-2 border-slate-200 pb-2 mb-3 tracking-widest uppercase">
+            <div className="flex-1 bg-white text-slate-900 p-4 sm:p-5 lg:p-8 rounded-2xl lg:rounded-[2rem] shadow-[0_15px_40px_rgba(0,0,0,0.5)] border-2 lg:border-[3px] border-slate-200 relative max-h-[52dvh] overflow-y-auto">
+              <div className={`font-black text-xs sm:text-base lg:text-xl border-b-2 border-slate-200 pb-1.5 lg:pb-2 mb-2 lg:mb-3 tracking-widest uppercase ${getSpeakerTextColor(currentSlide.speaker)}`}>
                 {currentSlide.speaker}
               </div>
-              <div className="text-xl leading-relaxed font-semibold">
+              <div className="text-xs sm:text-base lg:text-xl leading-relaxed font-semibold">
                 {displayedText}
-                {isTyping && <span className="inline-block w-2 h-5 ml-1 bg-blue-500 animate-pulse align-middle" />}
+                {isTyping && <span className="inline-block w-1.5 lg:w-2 h-3.5 lg:h-5 ml-1 bg-blue-500 animate-pulse align-middle" />}
               </div>
               {currentSlide.tailPosition === 'left' ? (
-                <div className="absolute top-[50%] -left-6 w-0 h-0 border-t-[15px] border-t-transparent border-r-[25px] border-r-white border-b-[15px] border-b-transparent -translate-y-1/2 drop-shadow-md"></div>
+                <div className="hidden sm:block absolute top-[50%] -left-4 lg:-left-6 w-0 h-0 border-t-[10px] lg:border-t-[15px] border-t-transparent border-r-[16px] lg:border-r-[25px] border-r-white border-b-[10px] lg:border-b-[15px] border-b-transparent -translate-y-1/2 drop-shadow-md"></div>
               ) : (
-                <div className="absolute top-[50%] -right-6 w-0 h-0 border-t-[15px] border-t-transparent border-l-[25px] border-l-white border-b-[15px] border-b-transparent -translate-y-1/2 drop-shadow-md"></div>
+                <div className="hidden sm:block absolute top-[50%] -right-4 lg:-right-6 w-0 h-0 border-t-[10px] lg:border-t-[15px] border-t-transparent border-l-[16px] lg:border-l-[25px] border-l-white border-b-[10px] lg:border-b-[15px] border-b-transparent -translate-y-1/2 drop-shadow-md"></div>
               )}
             </div>
 
             {currentSlide.tailPosition === 'right' && currentSlide.char && (
-              <div className={`w-32 h-32 rounded-full bg-slate-900/95 border-4 border-white overflow-hidden flex-shrink-0 ${getAvatarFrameStyle(currentSlide.speaker)}`}>
+              <div className={`w-16 h-16 sm:w-22 sm:h-22 lg:w-32 lg:h-32 rounded-full bg-slate-900/95 border-2 lg:border-4 border-white overflow-hidden shrink-0 ${getAvatarFrameStyle(currentSlide.speaker)}`}>
                 <img
                   src={currentSlide.char}
                   alt={currentSlide.speaker}
@@ -416,35 +378,56 @@ export const IntroSequence: React.FC = () => {
           </div>
         )}
 
+        {/* ================================================================= */}
+        {/* MODE KARAKTER BESAR (SLIDE 2–9): MENEMPEL KIRI / KANAN & DI-ZOOM  */}
+        {/* ================================================================= */}
         {currentSlide.type === "dialogue" && !currentSlide.avatarMode && (
-          <div className="hidden lg:block">
+          <>
+            {/* KARAKTER MENEMPEL DI SISI KIRI ATAU KANAN BAWAH (DIPERBESAR / ZOOMED) */}
             {currentSlide.char && (
               <img
                 src={currentSlide.char}
                 alt={currentSlide.speaker}
-                className={`absolute bottom-0 h-[130dvh] max-w-none object-contain object-bottom translate-y-[35%] ${currentSlide.pos} drop-shadow-[0_0_25px_rgba(0,0,0,0.85)] z-20 animate-[fadeIn_0.3s_ease-out] pointer-events-none`}
+                className={`absolute bottom-0 h-[82dvh] sm:h-[92dvh] lg:h-[130dvh] w-auto max-w-none object-contain object-bottom translate-y-[10%] sm:translate-y-[15%] lg:translate-y-[35%] ${
+                  currentSlide.tailPosition === 'right'
+                    ? '-right-8 sm:-right-4 lg:right-0'
+                    : '-left-8 sm:-left-4 lg:left-0'
+                } drop-shadow-[0_0_25px_rgba(0,0,0,0.85)] z-20 animate-[fadeIn_0.3s_ease-out] pointer-events-none`}
               />
             )}
-            <div className={`absolute max-w-xl bg-white text-slate-900 p-8 rounded-[2rem] shadow-[0_15px_40px_rgba(0,0,0,0.5)] border-[3px] border-slate-200 z-30 ${currentSlide.bubblePos}`}>
-              <div className="font-black text-xl text-blue-800 border-b-2 border-slate-200 pb-2 mb-3 tracking-widest uppercase">
+
+            {/* BALON DIALOG DI SISI BERLAWANAN AGAR TIDAK MENUTUPI KARAKTER & TIDAK TERPOTONG */}
+            <div
+              className={`absolute bg-white/95 backdrop-blur-md text-slate-900 p-3.5 sm:p-5 lg:p-8 rounded-2xl lg:rounded-[2rem] shadow-[0_15px_40px_rgba(0,0,0,0.55)] border-2 lg:border-[3px] border-slate-200 z-30 max-h-[50dvh] lg:max-h-none overflow-y-auto lg:overflow-visible ${
+                !currentSlide.char
+                  ? 'top-[15%] left-4 right-4 max-w-lg mx-auto lg:mx-0 lg:left-auto lg:right-[10%] lg:top-[20%] lg:max-w-xl'
+                  : currentSlide.tailPosition === 'right'
+                    ? 'top-[12%] left-3 w-[63%] sm:w-[56%] max-w-md lg:w-auto lg:max-w-xl lg:top-[15%] lg:left-auto lg:right-[32%]'
+                    : 'top-[12%] right-3 w-[63%] sm:w-[56%] max-w-md lg:w-auto lg:max-w-xl lg:top-[15%] lg:right-auto lg:left-[32%]'
+              }`}
+            >
+              <div className={`font-black text-xs sm:text-base lg:text-xl border-b-2 border-slate-200 pb-1.5 lg:pb-2 mb-2 lg:mb-3 tracking-widest uppercase ${getSpeakerTextColor(currentSlide.speaker)}`}>
                 {currentSlide.speaker}
               </div>
-              <div className="text-xl leading-relaxed font-semibold">
+              <div className="text-[13px] sm:text-base lg:text-xl leading-relaxed font-semibold">
                 {displayedText}
-                {isTyping && <span className="inline-block w-2 h-5 ml-1 bg-blue-500 animate-pulse align-middle" />}
+                {isTyping && <span className="inline-block w-1.5 lg:w-2 h-3.5 lg:h-5 ml-1 bg-blue-500 animate-pulse align-middle" />}
               </div>
-              {currentSlide.tailPosition === 'right' ? (
-                <div className="absolute top-[30%] -right-6 w-0 h-0 border-t-[15px] border-t-transparent border-l-[25px] border-l-white border-b-[15px] border-b-transparent drop-shadow-md"></div>
-              ) : (
-                <div className="absolute top-[30%] -left-6 w-0 h-0 border-t-[15px] border-t-transparent border-r-[25px] border-r-white border-b-[15px] border-b-transparent drop-shadow-md"></div>
+
+              {currentSlide.char && (
+                currentSlide.tailPosition === 'right' ? (
+                  <div className="hidden lg:block absolute top-[30%] -right-6 w-0 h-0 border-t-[15px] border-t-transparent border-l-[25px] border-l-white border-b-[15px] border-b-transparent drop-shadow-md"></div>
+                ) : (
+                  <div className="hidden lg:block absolute top-[30%] -left-6 w-0 h-0 border-t-[15px] border-t-transparent border-r-[25px] border-r-white border-b-[15px] border-b-transparent drop-shadow-md"></div>
+                )
               )}
             </div>
-          </div>
+          </>
         )}
 
         {/* PETUNJUK TAP LANJUTKAN */}
-        <div className="relative z-40 shrink-0 pb-[max(0.5rem,env(safe-area-inset-bottom))] lg:pb-5 pt-1 flex justify-center pointer-events-none">
-          <span className="text-white/85 bg-black/60 border border-white/15 px-3.5 py-1 rounded-full text-[10px] lg:text-xs font-mono tracking-widest animate-pulse">
+        <div className="absolute bottom-[max(0.5rem,env(safe-area-inset-bottom))] lg:bottom-5 left-0 right-0 z-40 flex justify-center pointer-events-none">
+          <span className="text-white/90 bg-black/65 border border-white/15 px-3.5 py-1 rounded-full text-[10px] lg:text-xs font-mono tracking-widest animate-pulse">
             {isTyping ? 'KLIK LAYAR UNTUK PERCEPAT TEKS' : 'KLIK LAYAR UNTUK MELANJUTKAN'}
           </span>
         </div>
