@@ -34,7 +34,7 @@ const SFX_PATHS: Record<SfxName, string> = {
 };
 
 const SFX_VOLUMES: Partial<Record<SfxName, number>> = {
-  'typewriter': 0.2,
+  'typewriter': 0.12,
   'angle-tick': 0.25,
   'dialogue-next': 0.45,
   'ui-click': 0.5,
@@ -47,12 +47,49 @@ const SFX_VOLUMES: Partial<Record<SfxName, number>> = {
 
 let isMuted = false;
 let lastTickTime = 0;
-let activeBgm: HTMLAudioElement | null = null;
-let currentBgmSrc = '';
+
+// Satu instance khusus untuk efek ketikan agar file berdurasi 3 detik tidak bertumpuk
+let typewriterAudio: HTMLAudioElement | null = null;
+let typewriterStopTimer: ReturnType<typeof setTimeout> | null = null;
+
+const stopTypewriter = () => {
+  if (typewriterStopTimer) {
+    clearTimeout(typewriterStopTimer);
+    typewriterStopTimer = null;
+  }
+  if (typewriterAudio) {
+    typewriterAudio.pause();
+    typewriterAudio.currentTime = 0;
+  }
+};
 
 export const playSfx = (name: SfxName) => {
   if (isMuted || typeof window === 'undefined') return;
 
+  // Penanganan khusus suara ketikan berdurasi panjang (non-overlapping + auto-stop)
+  if (name === 'typewriter') {
+    try {
+      if (!typewriterAudio) {
+        typewriterAudio = new Audio(SFX_PATHS['typewriter']);
+        typewriterAudio.loop = true;
+        typewriterAudio.volume = SFX_VOLUMES['typewriter'] ?? 0.12;
+      }
+
+      if (typewriterAudio.paused) {
+        typewriterAudio.play().catch(() => {});
+      }
+
+      if (typewriterStopTimer) clearTimeout(typewriterStopTimer);
+      typewriterStopTimer = setTimeout(() => {
+        stopTypewriter();
+      }, 180);
+    } catch {
+      // Abaikan error audio
+    }
+    return;
+  }
+
+  // Batasi frekuensi suara geser slider sudut agar tidak bertumpuk
   if (name === 'angle-tick') {
     const now = Date.now();
     if (now - lastTickTime < 55) return;
@@ -68,50 +105,19 @@ export const playSfx = (name: SfxName) => {
   }
 };
 
-export const playBgm = (src: string = '/assets/bgm-exploration.mp3', volume: number = 0.28) => {
-  if (typeof window === 'undefined') return;
-
-  if (activeBgm && currentBgmSrc === src) {
-    if (!isMuted && activeBgm.paused) {
-      activeBgm.play().catch(() => {});
-    }
-    return;
-  }
-
-  stopBgm();
-
-  try {
-    const bgm = new Audio(src);
-    bgm.loop = true;
-    bgm.volume = volume;
-    bgm.muted = isMuted;
-    activeBgm = bgm;
-    currentBgmSrc = src;
-
-    if (!isMuted) {
-      bgm.play().catch(() => {});
-    }
-  } catch {
-    // Abaikan error BGM
-  }
+// Musik latar dinonaktifkan sementara hingga file musik buatan sendiri ditambahkan
+export const playBgm = (_src?: string, _volume?: number) => {
+  return;
 };
 
 export const stopBgm = () => {
-  if (activeBgm) {
-    activeBgm.pause();
-    activeBgm.currentTime = 0;
-    activeBgm = null;
-    currentBgmSrc = '';
-  }
+  return;
 };
 
 export const toggleMute = (): boolean => {
   isMuted = !isMuted;
-  if (activeBgm) {
-    activeBgm.muted = isMuted;
-    if (!isMuted && activeBgm.paused) {
-      activeBgm.play().catch(() => {});
-    }
+  if (isMuted) {
+    stopTypewriter();
   }
   return isMuted;
 };
