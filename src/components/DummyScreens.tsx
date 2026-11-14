@@ -1098,7 +1098,7 @@ export const StoryLevel: React.FC = () => {
 
       const rect = canvas.getBoundingClientRect();
       const w = Math.max(180, Math.floor(rect.width || canvas.clientWidth || 320));
-      const h = Math.max(150, Math.floor(rect.height || canvas.clientHeight || 220));
+      const h = Math.max(180, Math.floor(rect.height || canvas.clientHeight || 255));
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const targetW = Math.floor(w * dpr);
       const targetH = Math.floor(h * dpr);
@@ -1117,7 +1117,7 @@ export const StoryLevel: React.FC = () => {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
       const isNarrow = w < 380;
-      const padLeft = isNarrow ? 30 : 40;
+      const padLeft = isNarrow ? 28 : 40;
       const padRight = isNarrow ? 12 : 22;
       const padTop = 26;
       const padBottom = 24;
@@ -2415,7 +2415,9 @@ export const StoryLevel: React.FC = () => {
   }
 
   // ==========================================================================
-  // TAMPILAN SIMULASI RADAR (LAPTOP TETAP SAMA, HP RINGKAS & UTUH 1 LAYAR)
+  // TAMPILAN SIMULASI RADAR
+  // HP (< lg): TAMPIL PENUH & PROPORSIONAL (ANTI-GEPENG, TOMBOL SIN/COS JELAS)
+  // LAPTOP (>= lg): TETAP SAMA PERSIS SEPERTI SEBELUMNYA
   // ==========================================================================
   if (currentScene.type === 'simulation') {
     const rad = (angle * Math.PI) / 180;
@@ -2464,12 +2466,12 @@ export const StoryLevel: React.FC = () => {
 
         <main
           key={scanShakeKey}
-          className={`relative z-10 flex-1 grid grid-cols-1 md:grid-cols-2 gap-2.5 lg:gap-3 p-2.5 sm:p-3 lg:p-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] items-stretch min-h-0 overflow-visible lg:overflow-hidden ${
+          className={`relative z-10 shrink-0 lg:shrink lg:flex-1 grid grid-cols-1 lg:grid-cols-2 gap-3 p-3 lg:p-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] lg:pb-4 items-stretch lg:min-h-0 overflow-visible lg:overflow-hidden ${
             scanShakeKey > 0 && scanStatusAlert ? 'trigoverse-shake' : ''
           }`}
         >
           {/* PANEL RADAR SUDUT */}
-          <section className={`bg-[#0B1426]/95 p-3 lg:p-4 flex flex-col justify-between items-center border transition-colors relative overflow-hidden holo-card gap-2 lg:gap-3 ${
+          <section className={`bg-[#0B1426]/95 p-3 lg:p-4 flex flex-col justify-between items-center border transition-colors relative overflow-visible lg:overflow-hidden holo-card gap-2.5 lg:gap-3 ${
             scanStatusAlert
               ? 'border-[#FF2D55]'
               : 'border-[#48DFFF]/35'
@@ -2487,8 +2489,8 @@ export const StoryLevel: React.FC = () => {
               </div>
             )}
             
-            {/* DI HP (< md): Lingkaran Radar + Tombol sin/cos berdampingan agar hemat tinggi; DI LAPTOP (lg:) persis seperti semula */}
-            <div className="w-full flex md:flex-col items-center justify-around md:justify-center gap-3 my-auto">
+            {/* DI HP (< lg): Lingkaran Radar + Tombol sin(θ)/cos(θ) berdampingan; DI LAPTOP (lg:): Persis seperti semula */}
+            <div className="w-full flex lg:flex-col items-center justify-around lg:justify-center gap-3 my-auto">
               <div className={`relative w-32 h-32 sm:w-36 sm:h-36 lg:w-52 lg:h-52 aspect-square shrink-0 rounded-full border-2 flex items-center justify-center transition-colors bg-[#070E1C] ${
                 scanStatusAlert
                   ? 'border-[#FF2D55] shadow-[0_0_24px_rgba(255,45,85,0.3)]'
@@ -2546,9 +2548,9 @@ export const StoryLevel: React.FC = () => {
                 </div>
               </div>
 
-              {/* Tombol pilih sin(θ)/cos(θ) khusus HP (< md) di samping lingkaran */}
-              <div className="flex md:hidden flex-col gap-2 flex-1 max-w-[155px]">
-                <span className="font-tech text-[10px] text-[#CBD5E1] tracking-wider text-center">PILIH FUNGSI</span>
+              {/* Tombol pilih sin(θ)/cos(θ) khusus HP (< lg) di samping lingkaran radar */}
+              <div className="flex lg:hidden flex-col gap-2 flex-1 max-w-[175px]">
+                <span className="font-tech text-[10px] text-[#CBD5E1] tracking-wider text-center">FUNGSI RADAR</span>
                 <button
                   type="button"
                   onClick={() => {
@@ -2558,7 +2560,7 @@ export const StoryLevel: React.FC = () => {
                     setScanHintMsg(null);
                     setScanStatusMsg('Mode grafik sin(θ) aktif. Sesuaikan sudut θ lalu tekan Pindai Sinyal.');
                   }}
-                  className={`space-btn w-full py-2 font-ui text-xs font-bold border cursor-pointer ${
+                  className={`space-btn w-full py-2.5 font-ui text-xs font-bold border cursor-pointer ${
                     mode === 'SIN'
                       ? 'bg-[#48DFFF]/25 border-[#48DFFF] text-[#FFFFFF] shadow-[0_0_15px_rgba(72,223,255,0.28)]'
                       : 'bg-[#070E1C] border-[#64748B]/50 text-[#CBD5E1]'
@@ -2575,7 +2577,7 @@ export const StoryLevel: React.FC = () => {
                     setScanHintMsg(null);
                     setScanStatusMsg('Mode grafik cos(θ) aktif. Sesuaikan sudut θ lalu tekan Pindai Sinyal.');
                   }}
-                  className={`space-btn w-full py-2 font-ui text-xs font-bold border cursor-pointer ${
+                  className={`space-btn w-full py-2.5 font-ui text-xs font-bold border cursor-pointer ${
                     mode === 'COS'
                       ? 'bg-[#D946EF]/25 border-[#D946EF] text-[#FFFFFF] shadow-[0_0_15px_rgba(217,70,239,0.28)]'
                       : 'bg-[#070E1C] border-[#64748B]/50 text-[#CBD5E1]'
@@ -2638,8 +2640,8 @@ export const StoryLevel: React.FC = () => {
                 </button>
               </div>
 
-              {/* Tombol pilih sin(θ)/cos(θ) untuk Tablet & Laptop (md:flex) — sama persis seperti semula */}
-              <div className="hidden md:flex gap-2.5">
+              {/* Tombol pilih sin(θ)/cos(θ) khusus Laptop/PC (lg:flex) — sama persis seperti semula */}
+              <div className="hidden lg:flex gap-2.5">
                 <button
                   type="button"
                   onClick={() => {
@@ -2679,7 +2681,7 @@ export const StoryLevel: React.FC = () => {
           </section>
 
           {/* PANEL GRAFIK SINYAL */}
-          <section className={`bg-[#0B1426]/95 border flex flex-col p-3 lg:p-4 transition-colors relative overflow-hidden min-h-0 holo-card ${
+          <section className={`bg-[#0B1426]/95 border flex flex-col p-3 lg:p-4 transition-colors relative overflow-visible lg:overflow-hidden lg:min-h-0 holo-card ${
             scanStatusAlert
               ? 'border-[#FF2D55]'
               : 'border-[#48DFFF]/35'
@@ -2708,7 +2710,7 @@ export const StoryLevel: React.FC = () => {
               )}
             </p>
             
-            <div className="h-[205px] sm:h-[230px] md:h-auto md:flex-1 w-full bg-[#070E1C] border border-[#48DFFF]/30 rounded-lg relative overflow-hidden">
+            <div className="h-[255px] sm:h-[280px] lg:h-auto lg:flex-1 shrink-0 lg:shrink w-full bg-[#070E1C] border border-[#48DFFF]/30 rounded-lg relative overflow-hidden">
                <canvas ref={canvasRef} width={600} height={300} className="w-full h-full block"></canvas>
             </div>
             
