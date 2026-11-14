@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Play, Maximize2, Minimize2 } from 'lucide-react';
+import { Play, Maximize2, Minimize2, Shield, Radar } from 'lucide-react';
 import { playSfx } from '../utils/soundEffects';
 
 // ============================================================================
@@ -55,6 +55,7 @@ const initAlarmAudioGuard = () => {
 export const SplashScreen: React.FC = () => {
   const navigate = useNavigate();
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
+  const [activeAgent, setActiveAgent] = useState<'mikael' | 'kaela' | null>(null);
 
   useEffect(() => {
     initAlarmAudioGuard();
@@ -98,8 +99,30 @@ export const SplashScreen: React.FC = () => {
     navigate('/intro');
   };
 
+  const handleAgentPointerEnter = (e: React.PointerEvent, agent: 'mikael' | 'kaela') => {
+    if (e.pointerType === 'mouse') {
+      playSfx('angle-tick');
+      setActiveAgent(agent);
+    }
+  };
+
+  const handleAgentPointerLeave = (e: React.PointerEvent) => {
+    if (e.pointerType === 'mouse') {
+      setActiveAgent(null);
+    }
+  };
+
+  const handleAgentTap = (e: React.MouseEvent, agent: 'mikael' | 'kaela') => {
+    e.stopPropagation();
+    playSfx('angle-tick');
+    setActiveAgent((prev) => (prev === agent ? null : agent));
+  };
+
   return (
-    <div className="w-screen h-[100dvh] relative overflow-hidden bg-[#040612] select-none flex items-center justify-center">
+    <div
+      onClick={() => setActiveAgent(null)}
+      className="w-screen h-[100dvh] relative overflow-hidden bg-[#040612] select-none flex items-center justify-center"
+    >
       {/* Tombol Full Screen (HP, Tablet, & Laptop) */}
       <div className="fixed top-3.5 right-3.5 sm:top-5 sm:right-5 z-40 pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)]">
         <button
@@ -478,22 +501,122 @@ export const SplashScreen: React.FC = () => {
         <div className="absolute w-[240px] sm:w-[300px] md:w-[360px] h-[240px] sm:h-[300px] md:h-[360px] rounded-full bg-[radial-gradient(circle_at_35%_35%,_#bae6fd_0%,_#38bdf8_30%,_#0284c7_65%,_#0f172a_100%)] shadow-[0_0_90px_rgba(56,189,248,0.8)] opacity-90 animate-pulse-portal" />
       </div>
 
-      {/* 4. LEFT CHARACTER: Agen Mikael */}
-      <div className="absolute left-0 lg:left-4 bottom-0 z-20 pointer-events-none select-none flex items-end">
+      {/* 4. LEFT CHARACTER: Agen Mikael + Hover/Tap Identity Card */}
+      <div
+        onPointerEnter={(e) => handleAgentPointerEnter(e, 'mikael')}
+        onPointerLeave={handleAgentPointerLeave}
+        onClick={(e) => handleAgentTap(e, 'mikael')}
+        className="group absolute left-0 lg:left-4 bottom-0 z-20 select-none flex items-end cursor-pointer"
+      >
         <img
           src="/assets/mikael-terbang.png"
           alt="Agen Mikael Terbang"
-          className="h-[72vh] sm:h-[76vh] md:h-[82vh] lg:h-[88vh] w-auto max-w-[44vw] object-contain drop-shadow-[0_0_35px_rgba(6,182,212,0.55)] animate-float-left origin-bottom-left transition-transform duration-700"
+          className={`h-[72vh] sm:h-[76vh] md:h-[82vh] lg:h-[88vh] w-auto max-w-[44vw] object-contain animate-float-left origin-bottom-left transition-all duration-500 ${
+            activeAgent === 'mikael'
+              ? 'scale-[1.03] drop-shadow-[0_0_48px_rgba(6,182,212,0.9)]'
+              : 'drop-shadow-[0_0_35px_rgba(6,182,212,0.55)] group-hover:scale-[1.03] group-hover:drop-shadow-[0_0_48px_rgba(6,182,212,0.9)]'
+          }`}
         />
+
+        {/* Indikator Tag Interaktif Kecil */}
+        <div
+          className={`absolute bottom-4 left-3 sm:bottom-6 sm:left-6 px-2.5 py-1 rounded-full bg-slate-950/85 border border-cyan-400/60 text-cyan-300 font-orbitron text-[10px] sm:text-xs tracking-wider uppercase flex items-center gap-1.5 backdrop-blur-md shadow-[0_0_15px_rgba(6,182,212,0.4)] transition-all duration-300 ${
+            activeAgent === 'mikael'
+              ? 'opacity-0 translate-y-2 pointer-events-none'
+              : 'opacity-85 group-hover:opacity-0 group-hover:translate-y-2'
+          }`}
+        >
+          <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-ping" />
+          <span>ID // MIKAEL</span>
+        </div>
+
+        {/* Kartu Identitas Agen Mikael */}
+        <div
+          className={`absolute bottom-4 left-3 sm:bottom-7 sm:left-6 w-[250px] sm:w-[295px] md:w-[325px] rounded-2xl bg-slate-950/90 border border-cyan-400/80 p-3.5 sm:p-4 text-left backdrop-blur-xl shadow-[0_0_32px_rgba(6,182,212,0.5)] transition-all duration-300 pointer-events-none ${
+            activeAgent === 'mikael'
+              ? 'opacity-100 translate-y-0 scale-100'
+              : 'opacity-0 translate-y-4 scale-95 group-hover:opacity-100 group-hover:translate-y-0 group-hover:scale-100'
+          }`}
+        >
+          <div className="flex items-center justify-between gap-2 mb-1.5">
+            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-cyan-500/15 border border-cyan-400/40 text-cyan-300 font-orbitron text-[10px] font-semibold tracking-widest uppercase">
+              <Shield className="w-3 h-3 text-cyan-400" />
+              AGENT // 01
+            </span>
+            <span className="text-[10px] font-mono text-cyan-200/75 uppercase">
+              OCEANIC OPS
+            </span>
+          </div>
+
+          <h2 className="font-orbitron font-bold text-base sm:text-lg text-white tracking-wider drop-shadow-[0_0_10px_rgba(6,182,212,0.8)]">
+            AGEN MIKAEL
+          </h2>
+          <p className="text-[11px] sm:text-xs font-semibold text-cyan-300 mb-2">
+            Spesialis Navigasi Sudut &amp; Operasi Lapangan
+          </p>
+          <p className="text-[11px] sm:text-xs text-slate-300 leading-relaxed">
+            Agen lapangan unit khusus Oceanic yang santai namun sigap membaca sudut elevasi dan lintasan target di medan misi Ultra Oceanic-X.
+          </p>
+        </div>
       </div>
 
-      {/* 5. RIGHT CHARACTER: Agen Kaela */}
-      <div className="absolute right-0 lg:right-4 bottom-0 z-20 pointer-events-none select-none flex items-end justify-end">
+      {/* 5. RIGHT CHARACTER: Agen Kaela + Hover/Tap Identity Card */}
+      <div
+        onPointerEnter={(e) => handleAgentPointerEnter(e, 'kaela')}
+        onPointerLeave={handleAgentPointerLeave}
+        onClick={(e) => handleAgentTap(e, 'kaela')}
+        className="group absolute right-0 lg:right-4 bottom-0 z-20 select-none flex items-end justify-end cursor-pointer"
+      >
         <img
           src="/assets/kaela-terbang.png"
           alt="Agen Kaela Terbang"
-          className="h-[72vh] sm:h-[76vh] md:h-[82vh] lg:h-[88vh] w-auto max-w-[44vw] object-contain drop-shadow-[0_0_35px_rgba(236,72,153,0.55)] animate-float-right origin-bottom-right transition-transform duration-700"
+          className={`h-[72vh] sm:h-[76vh] md:h-[82vh] lg:h-[88vh] w-auto max-w-[44vw] object-contain animate-float-right origin-bottom-right transition-all duration-500 ${
+            activeAgent === 'kaela'
+              ? 'scale-[1.03] drop-shadow-[0_0_48px_rgba(236,72,153,0.9)]'
+              : 'drop-shadow-[0_0_35px_rgba(236,72,153,0.55)] group-hover:scale-[1.03] group-hover:drop-shadow-[0_0_48px_rgba(236,72,153,0.9)]'
+          }`}
         />
+
+        {/* Indikator Tag Interaktif Kecil */}
+        <div
+          className={`absolute bottom-4 right-3 sm:bottom-6 sm:right-6 px-2.5 py-1 rounded-full bg-slate-950/85 border border-pink-400/60 text-pink-300 font-orbitron text-[10px] sm:text-xs tracking-wider uppercase flex items-center gap-1.5 backdrop-blur-md shadow-[0_0_15px_rgba(236,72,153,0.4)] transition-all duration-300 ${
+            activeAgent === 'kaela'
+              ? 'opacity-0 translate-y-2 pointer-events-none'
+              : 'opacity-85 group-hover:opacity-0 group-hover:translate-y-2'
+          }`}
+        >
+          <span className="w-1.5 h-1.5 rounded-full bg-pink-400 animate-ping" />
+          <span>ID // KAELA</span>
+        </div>
+
+        {/* Kartu Identitas Agen Kaela */}
+        <div
+          className={`absolute bottom-4 right-3 sm:bottom-7 sm:right-6 w-[250px] sm:w-[295px] md:w-[325px] rounded-2xl bg-slate-950/90 border border-pink-400/80 p-3.5 sm:p-4 text-left backdrop-blur-xl shadow-[0_0_32px_rgba(236,72,153,0.5)] transition-all duration-300 pointer-events-none ${
+            activeAgent === 'kaela'
+              ? 'opacity-100 translate-y-0 scale-100'
+              : 'opacity-0 translate-y-4 scale-95 group-hover:opacity-100 group-hover:translate-y-0 group-hover:scale-100'
+          }`}
+        >
+          <div className="flex items-center justify-between gap-2 mb-1.5">
+            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-pink-500/15 border border-pink-400/40 text-pink-300 font-orbitron text-[10px] font-semibold tracking-widest uppercase">
+              <Radar className="w-3 h-3 text-pink-400" />
+              AGENT // 02
+            </span>
+            <span className="text-[10px] font-mono text-pink-200/75 uppercase">
+              INTEL &amp; RADAR
+            </span>
+          </div>
+
+          <h2 className="font-orbitron font-bold text-base sm:text-lg text-white tracking-wider drop-shadow-[0_0_10px_rgba(236,72,153,0.8)]">
+            AGEN KAELA
+          </h2>
+          <p className="text-[11px] sm:text-xs font-semibold text-pink-300 mb-2">
+            Spesialis Analisis Trigonometri &amp; Sistem Radar
+          </p>
+          <p className="text-[11px] sm:text-xs text-slate-300 leading-relaxed">
+            Rekan taktis yang analitis dan presisi, memetakan gelombang sinyal serta kalkulasi rasio trigonometri untuk melindungi kepulauan Oceanic.
+          </p>
+        </div>
       </div>
 
       {/* 6. CENTER MASSIVE 3D TITLE & MINIMALIST SCI-FI START BUTTON */}
