@@ -1,119 +1,165 @@
 import React, { useEffect, useRef } from 'react';
 
-interface CursorGlowLayerProps {
-  primaryColor?: string;
-  secondaryColor?: string;
-  showGrid?: boolean;
-  className?: string;
-}
-
-export const CursorGlowLayer: React.FC<CursorGlowLayerProps> = ({
-  primaryColor = 'rgba(56, 189, 248, 0.30)',
-  secondaryColor = 'rgba(192, 132, 252, 0.22)',
-  showGrid = true,
-  className = 'z-[5]',
-}) => {
-  const layerRef = useRef<HTMLDivElement | null>(null);
+export const CursorGlowLayer: React.FC = () => {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   useEffect(() => {
-    const el = layerRef.current;
-    if (!el) return;
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
 
-    let targetX = window.innerWidth / 2;
-    let targetY = window.innerHeight / 2;
-    let trailX = targetX;
-    let trailY = targetY;
-    let isVisible = false;
     let rafId = 0;
+    const MAX_POINTS = 32;
+    const points: Array<{ x: number; y: number }> = [];
+    const target = { x: -999, y: -999, active: false };
 
-    const handlePointerMove = (e: PointerEvent) => {
-      targetX = e.clientX;
-      targetY = e.clientY;
+    const resizeCanvas = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+      canvas.style.width = `${w}px`;
+      canvas.style.height = `${h}px`;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
 
-      if (!isVisible) {
-        isVisible = true;
-        el.style.setProperty('--cursor-opacity', '1');
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+
+    const handleMouseMove = (e: MouseEvent) => {
+      target.x = e.clientX;
+      target.y = e.clientY;
+      if (!target.active) {
+        target.active = true;
+        points.length = 0;
+        for (let i = 0; i < MAX_POINTS; i++) {
+          points.push({ x: e.clientX, y: e.clientY });
+        }
+      }
+    };
+
+    const handleMouseLeave = () => {
+      target.active = false;
+    };
+
+    window.addEventListener('mousemove', handleMouseMove, { passive: true });
+    document.addEventListener('mouseleave', handleMouseLeave);
+
+    const render = () => {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      ctx.clearRect(0, 0, w, h);
+
+      if (points.length > 1) {
+        if (target.active) {
+          points[0].x += (target.x - points[0].x) * 0.42;
+          points[0].y += (target.y - points[0].y) * 0.42;
+
+          for (let i = 1; i < points.length; i++) {
+            const prev = points[i - 1];
+            const curr = points[i];
+            const followSpeed = Math.max(0.24, 0.48 - i * 0.006);
+            curr.x += (prev.x - curr.x) * followSpeed;
+            curr.y += (prev.y - curr.y) * followSpeed;
+          }
+        } else {
+          for (let i = 1; i < points.length; i++) {
+            points[i].x += (points[0].x - points[i].x) * 0.25;
+            points[i].y += (points[0].y - points[i].y) * 0.25;
+          }
+          const tailDist = Math.hypot(
+            points[points.length - 1].x - points[0].x,
+            points[points.length - 1].y - points[0].y
+          );
+          if (tailDist < 1.5) {
+            points.length = 0;
+          }
+        }
       }
 
-      el.style.setProperty('--x', `${targetX}px`);
-      el.style.setProperty('--y', `${targetY}px`);
+      if (points.length > 2) {
+        const head = points[0];
+        const tail = points[points.length - 1];
+        const bodyLength = Math.hypot(head.x - tail.x, head.y - tail.y);
+
+        if (bodyLength > 0.8) {
+          ctx.save();
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+
+          for (let i = points.length - 2; i >= 1; i--) {
+            const progress = 1 - i / (points.length - 1);
+            const p0 = points[i + 1];
+            const p1 = points[i];
+            const p2 = points[i - 1];
+
+            const mid1X = (p0.x + p1.x) * 0.5;
+            const mid1Y = (p0.y + p1.y) * 0.5;
+            const mid2X = (p1.x + p2.x) * 0.5;
+            const mid2Y = (p1.y + p2.y) * 0.5;
+
+            const outerWidth = 2 + Math.pow(progress, 1.35) * 18;
+            ctx.beginPath();
+            ctx.moveTo(mid1X, mid1Y);
+            ctx.quadraticCurveTo(p1.x, p1.y, mid2X, mid2Y);
+            ctx.strokeStyle =
+              progress > 0.45
+                ? `rgba(72, 223, 255, ${0.06 + progress * 0.2})`
+                : `rgba(217, 70, 239, ${0.04 + progress * 0.22})`;
+            ctx.lineWidth = outerWidth;
+            ctx.stroke();
+
+            const midWidth = 1 + Math.pow(progress, 1.2) * 7.5;
+            ctx.beginPath();
+            ctx.moveTo(mid1X, mid1Y);
+            ctx.quadraticCurveTo(p1.x, p1.y, mid2X, mid2Y);
+            ctx.strokeStyle =
+              progress > 0.35
+                ? `rgba(72, 223, 255, ${0.15 + progress * 0.65})`
+                : `rgba(57, 120, 246, ${0.1 + progress * 0.55})`;
+            ctx.lineWidth = midWidth;
+            ctx.stroke();
+
+            if (progress > 0.35) {
+              const coreWidth = (progress - 0.35) * 4.5;
+              ctx.beginPath();
+              ctx.moveTo(mid1X, mid1Y);
+              ctx.quadraticCurveTo(p1.x, p1.y, mid2X, mid2Y);
+              ctx.strokeStyle = `rgba(224, 248, 255, ${(progress - 0.35) * 1.15})`;
+              ctx.lineWidth = coreWidth;
+              ctx.stroke();
+            }
+          }
+
+          const headGlow = ctx.createRadialGradient(head.x, head.y, 0, head.x, head.y, 16);
+          headGlow.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
+          headGlow.addColorStop(0.35, 'rgba(72, 223, 255, 0.65)');
+          headGlow.addColorStop(1, 'rgba(72, 223, 255, 0)');
+          ctx.fillStyle = headGlow;
+          ctx.beginPath();
+          ctx.arc(head.x, head.y, 16, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.restore();
+        }
+      }
+
+      rafId = requestAnimationFrame(render);
     };
 
-    const handlePointerLeave = () => {
-      isVisible = false;
-      el.style.setProperty('--cursor-opacity', '0');
-    };
-
-    const animateTrail = () => {
-      trailX += (targetX - trailX) * 0.12;
-      trailY += (targetY - trailY) * 0.12;
-      el.style.setProperty('--trail-x', `${trailX.toFixed(1)}px`);
-      el.style.setProperty('--trail-y', `${trailY.toFixed(1)}px`);
-      rafId = requestAnimationFrame(animateTrail);
-    };
-
-    window.addEventListener('pointermove', handlePointerMove, { passive: true });
-    document.addEventListener('mouseleave', handlePointerLeave);
-    rafId = requestAnimationFrame(animateTrail);
+    rafId = requestAnimationFrame(render);
 
     return () => {
-      window.removeEventListener('pointermove', handlePointerMove);
-      document.removeEventListener('mouseleave', handlePointerLeave);
       cancelAnimationFrame(rafId);
+      window.removeEventListener('resize', resizeCanvas);
+      window.removeEventListener('mousemove', handleMouseMove);
+      document.removeEventListener('mouseleave', handleMouseLeave);
     };
   }, []);
 
-  return (
-    <div
-      ref={layerRef}
-      aria-hidden="true"
-      style={
-        {
-          '--x': '50%',
-          '--y': '50%',
-          '--trail-x': '50%',
-          '--trail-y': '50%',
-          '--cursor-opacity': '0',
-        } as React.CSSProperties
-      }
-      className={`pointer-events-none fixed inset-0 overflow-hidden ${className}`}
-    >
-      {/* 1. Aura Warna Sekunder dengan Ekor Halus */}
-      <div
-        className="absolute inset-0 transition-opacity duration-500"
-        style={{
-          opacity: 'var(--cursor-opacity)',
-          background: `radial-gradient(540px circle at var(--trail-x) var(--trail-y), ${secondaryColor}, transparent 75%)`,
-        }}
-      />
-
-      {/* 2. Sorotan Warna Utama Tepat di Posisi Kursor */}
-      <div
-        className="absolute inset-0 transition-opacity duration-300"
-        style={{
-          opacity: 'var(--cursor-opacity)',
-          background: `radial-gradient(280px circle at var(--x) var(--y), ${primaryColor}, transparent 72%)`,
-        }}
-      />
-
-      {/* 3. Kisi Koordinat Taktis yang Menyala di Sekitar Kursor */}
-      {showGrid && (
-        <div
-          className="absolute inset-0 transition-opacity duration-300"
-          style={{
-            opacity: 'calc(var(--cursor-opacity) * 0.6)',
-            backgroundImage:
-              'linear-gradient(to right, rgba(56, 189, 248, 0.24) 1px, transparent 1px), linear-gradient(to bottom, rgba(56, 189, 248, 0.24) 1px, transparent 1px)',
-            backgroundSize: '44px 44px',
-            WebkitMaskImage:
-              'radial-gradient(240px circle at var(--x) var(--y), black 0%, transparent 75%)',
-            maskImage:
-              'radial-gradient(240px circle at var(--x) var(--y), black 0%, transparent 75%)',
-          }}
-        />
-      )}
-    </div>
-  );
+  return <canvas ref={canvasRef} className="fixed inset-0 pointer-events-none z-[1]" />;
 };
 
 export default CursorGlowLayer;
