@@ -429,7 +429,6 @@ const CursorWormTrail: React.FC = () => {
 
       if (points.length > 1) {
         if (target.active) {
-          // Kepala mengikuti kursor dengan respons halus, segmen tubuh mengikuti berantai seperti cacing
           points[0].x += (target.x - points[0].x) * 0.42;
           points[0].y += (target.y - points[0].y) * 0.42;
 
@@ -441,7 +440,6 @@ const CursorWormTrail: React.FC = () => {
             curr.y += (prev.y - curr.y) * followSpeed;
           }
         } else {
-          // Saat kursor keluar layar, ekor menyusul ke kepala hingga menghilang
           for (let i = 1; i < points.length; i++) {
             points[i].x += (points[0].x - points[i].x) * 0.25;
             points[i].y += (points[0].y - points[i].y) * 0.25;
@@ -466,9 +464,8 @@ const CursorWormTrail: React.FC = () => {
           ctx.lineCap = 'round';
           ctx.lineJoin = 'round';
 
-          // Gambar tiap segmen dengan kurva kuadratik halus & ketebalan meruncing dari ekor ke kepala
           for (let i = points.length - 2; i >= 1; i--) {
-            const progress = 1 - i / (points.length - 1); // 0 di ekor -> 1 di kepala
+            const progress = 1 - i / (points.length - 1);
             const p0 = points[i + 1];
             const p1 = points[i];
             const p2 = points[i - 1];
@@ -478,7 +475,6 @@ const CursorWormTrail: React.FC = () => {
             const mid2X = (p1.x + p2.x) * 0.5;
             const mid2Y = (p1.y + p2.y) * 0.5;
 
-            // Lapisan 1: Aura luar lembut (cyan ke magenta di bagian ekor)
             const outerWidth = 2 + Math.pow(progress, 1.35) * 18;
             ctx.beginPath();
             ctx.moveTo(mid1X, mid1Y);
@@ -490,7 +486,6 @@ const CursorWormTrail: React.FC = () => {
             ctx.lineWidth = outerWidth;
             ctx.stroke();
 
-            // Lapisan 2: Tubuh neon utama
             const midWidth = 1 + Math.pow(progress, 1.2) * 7.5;
             ctx.beginPath();
             ctx.moveTo(mid1X, mid1Y);
@@ -502,7 +497,6 @@ const CursorWormTrail: React.FC = () => {
             ctx.lineWidth = midWidth;
             ctx.stroke();
 
-            // Lapisan 3: Inti cahaya putih-cyan terang di bagian depan
             if (progress > 0.35) {
               const coreWidth = (progress - 0.35) * 4.5;
               ctx.beginPath();
@@ -514,7 +508,6 @@ const CursorWormTrail: React.FC = () => {
             }
           }
 
-          // Kepala cacing cahaya bersinar lembut
           const headGlow = ctx.createRadialGradient(head.x, head.y, 0, head.x, head.y, 16);
           headGlow.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
           headGlow.addColorStop(0.35, 'rgba(72, 223, 255, 0.65)');
@@ -843,6 +836,7 @@ const SectorInProgress: React.FC<{ sectorId: string }> = ({ sectorId }) => {
     <div className="w-full h-[100dvh] space-nebula-bg text-[#FFFFFF] flex flex-col justify-between p-4 sm:p-5 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] select-none relative overflow-y-auto overflow-x-hidden">
       <SpaceCyberStyles />
       <div className="fixed inset-0 space-grid-overlay pointer-events-none" />
+      <CursorWormTrail />
 
       <header className="relative z-10 shrink-0 flex items-center justify-between gap-2 border-b border-[#48DFFF]/30 pb-3">
         <button
@@ -1794,6 +1788,7 @@ export const StoryLevel: React.FC = () => {
 
         <img src={currentScene.bg || '/assets/bg-kabin-hologram1.jpg'} alt="" className="fixed inset-0 w-full h-full object-cover opacity-20 pointer-events-none" />
         <div className="fixed inset-0 space-grid-overlay pointer-events-none"></div>
+        <CursorWormTrail />
 
         <div
           key={activeShakeKey}
@@ -2574,7 +2569,6 @@ export const StoryLevel: React.FC = () => {
 
                 {/* TAMPILAN KHUSUS HP & TABLET (< lg): DIAGRAM SUMBU X-Y + KARTU KUADRAN */}
                 <div className="w-full lg:hidden flex flex-col gap-2.5 bg-[#070E1C] border border-[#48DFFF]/45 p-2.5 sm:p-3 holo-card">
-                  {/* Diagram Bidang Koordinat Kartesius (Sumbu X & Sumbu Y terlihat jelas) */}
                   <div className="relative w-full h-[185px] sm:h-[205px] border border-[#48DFFF]/40 rounded-lg overflow-hidden bg-[#081020]">
                     <div className="absolute inset-0 space-grid-overlay pointer-events-none" />
                     <svg
@@ -2582,48 +2576,40 @@ export const StoryLevel: React.FC = () => {
                       preserveAspectRatio="xMidYMid meet"
                       className="relative z-10 w-full h-full pointer-events-none"
                     >
-                      {/* Garis Sumbu Y (Vertikal) */}
                       <line x1="180" y1="14" x2="180" y2="176" stroke="#48DFFF" strokeWidth="2.4" />
                       <polygon points="180,7 175,18 185,18" fill="#48DFFF" />
                       <polygon points="180,183 175,172 185,172" fill="#48DFFF" />
 
-                      {/* Garis Sumbu X (Horizontal) */}
                       <line x1="12" y1="95" x2="348" y2="95" stroke="#48DFFF" strokeWidth="2.4" />
                       <polygon points="355,95 344,90 344,100" fill="#48DFFF" />
                       <polygon points="5,95 16,90 16,100" fill="#48DFFF" />
 
-                      {/* Titik Pusat O(0,0) */}
                       <circle cx="180" cy="95" r="4.2" fill="#FFFFFF" stroke="#48DFFF" strokeWidth="2" />
                       <rect x="186" y="100" width="38" height="14" rx="3" fill="#0B1426" stroke="#48DFFF" strokeOpacity="0.45" strokeWidth="0.9" />
                       <text x="205" y="110" textAnchor="middle" fill="#FFFFFF" fontSize="8.5" fontFamily="Share Tech Mono, monospace" fontWeight="700">
                         O(0,0)
                       </text>
 
-                      {/* Label Sumbu y (+) */}
                       <rect x="188" y="8" width="66" height="16" rx="3" fill="#0B1426" stroke="#48DFFF" strokeWidth="1" />
                       <text x="221" y="19" textAnchor="middle" fill="#48DFFF" fontSize="9.5" fontFamily="Oxanium, sans-serif" fontWeight="700">
                         Sumbu y (+)
                       </text>
 
-                      {/* Label Sumbu y (−) */}
                       <rect x="188" y="166" width="66" height="16" rx="3" fill="#0B1426" stroke="#48DFFF" strokeOpacity="0.55" strokeWidth="1" />
                       <text x="221" y="177" textAnchor="middle" fill="#CBD5E1" fontSize="9" fontFamily="Oxanium, sans-serif" fontWeight="700">
                         Sumbu y (−)
                       </text>
 
-                      {/* Label Sumbu x (+) */}
                       <rect x="276" y="72" width="66" height="16" rx="3" fill="#0B1426" stroke="#48DFFF" strokeWidth="1" />
                       <text x="309" y="83" textAnchor="middle" fill="#48DFFF" fontSize="9.5" fontFamily="Oxanium, sans-serif" fontWeight="700">
                         Sumbu x (+)
                       </text>
 
-                      {/* Label Sumbu x (−) */}
                       <rect x="18" y="72" width="66" height="16" rx="3" fill="#0B1426" stroke="#48DFFF" strokeOpacity="0.55" strokeWidth="1" />
                       <text x="51" y="83" textAnchor="middle" fill="#CBD5E1" fontSize="9" fontFamily="Oxanium, sans-serif" fontWeight="700">
                         Sumbu x (−)
                       </text>
 
-                      {/* Penanda Posisi Kuadran II (Kiri Atas) */}
                       <rect x="34" y="34" width="112" height="24" rx="4" fill="#111D32" stroke="#3978F6" strokeWidth="1.1" />
                       <text x="90" y="45" textAnchor="middle" fill="#48DFFF" fontSize="9.5" fontFamily="Oxanium, sans-serif" fontWeight="700">
                         KUADRAN II
@@ -2632,7 +2618,6 @@ export const StoryLevel: React.FC = () => {
                         (x−, y+) • sin (+)
                       </text>
 
-                      {/* Penanda Posisi Kuadran I (Kanan Atas) */}
                       <rect x="214" y="34" width="112" height="24" rx="4" fill="#111D32" stroke="#48DFFF" strokeWidth="1.1" />
                       <text x="270" y="45" textAnchor="middle" fill="#48DFFF" fontSize="9.5" fontFamily="Oxanium, sans-serif" fontWeight="700">
                         KUADRAN I
@@ -2641,7 +2626,6 @@ export const StoryLevel: React.FC = () => {
                         (x+, y+) • semua (+)
                       </text>
 
-                      {/* Penanda Posisi Kuadran III (Kiri Bawah) */}
                       <rect x="34" y="132" width="112" height="24" rx="4" fill="#111D32" stroke="#D946EF" strokeWidth="1.1" />
                       <text x="90" y="143" textAnchor="middle" fill="#F5D0FE" fontSize="9.5" fontFamily="Oxanium, sans-serif" fontWeight="700">
                         KUADRAN III
@@ -2650,7 +2634,6 @@ export const StoryLevel: React.FC = () => {
                         (x−, y−) • tan (+)
                       </text>
 
-                      {/* Penanda Posisi Kuadran IV (Kanan Bawah) */}
                       <rect x="214" y="132" width="112" height="24" rx="4" fill="#111D32" stroke="#D946EF" strokeWidth="1.1" />
                       <text x="270" y="143" textAnchor="middle" fill="#F5D0FE" fontSize="9.5" fontFamily="Oxanium, sans-serif" fontWeight="700">
                         KUADRAN IV
@@ -2661,7 +2644,6 @@ export const StoryLevel: React.FC = () => {
                     </svg>
                   </div>
 
-                  {/* Rincian Formula & Tanda Tiap Kuadran */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     <div className="holo-card border border-[#48DFFF]/70 bg-[#111D32]/95 p-2.5">
                       <div className="flex items-center justify-between gap-1 border-b border-[#FFFFFF]/15 pb-1 mb-1">
@@ -2817,8 +2799,6 @@ export const StoryLevel: React.FC = () => {
 
   // ==========================================================================
   // TAMPILAN SIMULASI RADAR
-  // HP (< lg): TAMPIL PENUH & PROPORSIONAL (ANTI-GEPENG, TOMBOL SIN/COS JELAS)
-  // LAPTOP (>= lg): TETAP SAMA PERSIS SEPERTI SEBELUMNYA
   // ==========================================================================
   if (currentScene.type === 'simulation') {
     const rad = (angle * Math.PI) / 180;
@@ -2830,6 +2810,7 @@ export const StoryLevel: React.FC = () => {
         <SpaceCyberStyles />
         <img src={currentScene.bg || '/assets/bg-kabin-hologram1.jpg'} alt="" className="fixed inset-0 w-full h-full object-cover opacity-20 pointer-events-none" />
         <div className="fixed inset-0 space-grid-overlay pointer-events-none"></div>
+        <CursorWormTrail />
         
         <header className="relative z-10 shrink-0 px-3.5 py-2.5 lg:px-6 border-b border-[#48DFFF]/30 bg-[#0B1426]/95 backdrop-blur-xl flex justify-between items-center gap-2 pt-[max(0.65rem,env(safe-area-inset-top))]">
           <div className="flex items-center gap-2.5 min-w-0">
@@ -2891,7 +2872,6 @@ export const StoryLevel: React.FC = () => {
               </div>
             )}
             
-            {/* DI HP (< lg): Lingkaran Radar + Tombol sin(θ)/cos(θ) berdampingan; DI LAPTOP (lg:): Persis seperti semula */}
             <div className="w-full flex lg:flex-col items-center justify-around lg:justify-center gap-3 my-auto">
               <div className={`relative w-32 h-32 sm:w-36 sm:h-36 lg:w-52 lg:h-52 aspect-square shrink-0 rounded-full border-2 flex items-center justify-center transition-colors bg-[#070E1C] ${
                 scanStatusAlert
@@ -2950,7 +2930,6 @@ export const StoryLevel: React.FC = () => {
                 </div>
               </div>
 
-              {/* Tombol pilih sin(θ)/cos(θ) khusus HP (< lg) di samping lingkaran radar */}
               <div className="flex lg:hidden flex-col gap-2 flex-1 max-w-[175px]">
                 <span className="font-tech text-[10px] text-[#CBD5E1] tracking-wider text-center">FUNGSI RADAR</span>
                 <button
@@ -3006,7 +2985,6 @@ export const StoryLevel: React.FC = () => {
                 disabled={isSimulationComplete} 
               />
 
-              {/* TOMBOL PENYESUAIAN PRESISI UNTUK LAYAR SENTUH HP */}
               <div className="grid grid-cols-4 gap-1.5">
                 <button
                   type="button"
@@ -3042,7 +3020,6 @@ export const StoryLevel: React.FC = () => {
                 </button>
               </div>
 
-              {/* Tombol pilih sin(θ)/cos(θ) khusus Laptop/PC (lg:flex) — sama persis seperti semula */}
               <div className="hidden lg:flex gap-2.5">
                 <button
                   type="button"
@@ -3228,6 +3205,7 @@ export const BossStage: React.FC = () => {
     <div className="w-full h-[100dvh] relative overflow-y-auto overflow-x-hidden space-nebula-bg text-[#FFFFFF] flex flex-col justify-between p-4 sm:p-5 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] select-none">
       <SpaceCyberStyles />
       <div className="fixed inset-0 space-grid-overlay pointer-events-none" />
+      <CursorWormTrail />
 
       <header className="relative z-10 shrink-0 flex items-center justify-between gap-2 border-b border-[#D946EF]/40 pb-3">
         <div className="flex items-center gap-2.5 min-w-0">
@@ -3339,6 +3317,7 @@ export const EndQuotes: React.FC = () => {
     <div className="w-full h-[100dvh] relative overflow-y-auto overflow-x-hidden space-nebula-bg text-[#FFFFFF] flex flex-col justify-between p-4 sm:p-5 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] select-none">
       <SpaceCyberStyles />
       <div className="fixed inset-0 space-grid-overlay pointer-events-none" />
+      <CursorWormTrail />
 
       <header className="relative z-10 shrink-0 flex items-center justify-between gap-2 border-b border-[#48DFFF]/30 pb-3">
         <div className="flex items-center gap-2 text-[#48DFFF] font-heading text-xs sm:text-sm truncate">
@@ -3422,6 +3401,7 @@ export const MainMenu: React.FC = () => {
     <div className="w-full h-[100dvh] relative overflow-y-auto overflow-x-hidden space-nebula-bg text-[#FFFFFF] flex flex-col justify-between p-4 sm:p-5 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] select-none">
       <SpaceCyberStyles />
       <div className="fixed inset-0 space-grid-overlay pointer-events-none" />
+      <CursorWormTrail />
 
       <header className="relative z-10 shrink-0 flex items-center justify-between gap-2 border-b border-[#48DFFF]/30 pb-3">
         <div className="flex items-center gap-2 min-w-0">
