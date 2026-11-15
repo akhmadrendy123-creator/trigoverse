@@ -901,6 +901,22 @@ const sektor1Sequence: SceneType[] = [
   { type: 'dialogue', bg: '/assets/bg-kabin-hologram7.jpg', char: '/assets/mikael-terbang.png', speaker: 'MIKAEL', tail: 'left', text: 'Baik, El. Ayo bersiap!' }
 ];
 
+const CHEATCODE_ANGLES = [
+  { deg: '0°', sinN: 0, cosN: 4 },
+  { deg: '30°', sinN: 1, cosN: 3 },
+  { deg: '45°', sinN: 2, cosN: 2 },
+  { deg: '60°', sinN: 3, cosN: 1 },
+  { deg: '90°', sinN: 4, cosN: 0 },
+];
+
+const renderExactFromN = (n: number): React.ReactNode => {
+  if (n === 0) return '0';
+  if (n === 1) return <MathFraction top="1" bottom="2" lineClassName="border-current" />;
+  if (n === 2) return <MathFraction top={<MathSqrt>2</MathSqrt>} bottom="2" lineClassName="border-current" />;
+  if (n === 3) return <MathFraction top={<MathSqrt>3</MathSqrt>} bottom="2" lineClassName="border-current" />;
+  return '1';
+};
+
 const measureCanvasMathTextWidth = (ctx: CanvasRenderingContext2D, text: string): number => {
   const parts = text.split(HALF_FRACTION_TOKEN);
   const fontSize = Number(ctx.font.match(/(\d+(?:\.\d+)?)px/)?.[1] ?? 12);
@@ -1051,6 +1067,9 @@ export const StoryLevel: React.FC = () => {
   const [s3060ShakeKey, setS3060ShakeKey] = useState<number>(0);
   const s3060InputRefs = useRef<Partial<Record<keyof Segitiga3060Fields, HTMLInputElement | null>>>({});
 
+  // State inspeksi interaktif Pola Cepat (cheatcode)
+  const [selectedCheatIdx, setSelectedCheatIdx] = useState<number | null>(null);
+
   const isSectorOne = !id || id === '1';
   const currentScene = sektor1Sequence[currentStep];
 
@@ -1110,6 +1129,7 @@ export const StoryLevel: React.FC = () => {
       setS3060Status({});
       setS3060Hint(null);
       setActiveS3060Field('sin60Num1');
+      setSelectedCheatIdx(null);
     } else {
       const saved = Number(localStorage.getItem('trigoverse_progress')) || 1;
       if (saved < 2) localStorage.setItem('trigoverse_progress', '2');
@@ -2146,7 +2166,6 @@ export const StoryLevel: React.FC = () => {
                         <text x="73" y="39" fill="#FFFFFF" fontSize="7.5" fontFamily="Inter, sans-serif" fontWeight="700">30°</text>
                         <text x="41" y="55" fill="#FFFFFF" fontSize="11.5" fontFamily="Inter, sans-serif" fontWeight="700">2</text>
                         <text x="49" y="119" fill="#FFFFFF" fontSize="11.5" fontFamily="Inter, sans-serif" fontWeight="700">1</text>
-                        {/* Panjang sisi tegak √3 (sudah ditemukan di tahap sebelumnya) */}
                         <path
                           d="M 94 60 L 96.2 60 L 98.4 65.5 L 102.5 53 L 113 53"
                           fill="none"
@@ -2419,38 +2438,194 @@ export const StoryLevel: React.FC = () => {
             )}
 
             {/* ================================================================= */}
-            {/* HOLOGRAM 4: POLA CEPAT SINUS & KOSINUS                            */}
+            {/* HOLOGRAM 4: POLA CEPAT SINUS & KOSINUS (SCI-FI REGISTER HUD)      */}
             {/* ================================================================= */}
             {currentScene.materiType === 'cheatcode' && (
-              <div className="w-full max-w-2xl flex flex-col items-center py-2">
-                <p className="font-tech text-xs tracking-[0.22em] text-[#48DFFF] mb-1">ARSIP REFERENSI AEGIS</p>
-                <h2 className="font-heading text-base sm:text-lg lg:text-2xl text-[#FFFFFF] font-bold mb-3.5 pb-2 border-b border-[#48DFFF]/30 text-center tracking-wide">
+              <div className="w-full max-w-4xl flex flex-col items-center py-1">
+                <div className="flex items-center gap-2 mb-1">
+                  <span className="h-[1px] w-6 bg-[#48DFFF]/50"></span>
+                  <p className="font-tech text-[11px] sm:text-xs tracking-[0.24em] text-[#48DFFF]">ARSIP REFERENSI AEGIS</p>
+                  <span className="h-[1px] w-6 bg-[#48DFFF]/50"></span>
+                </div>
+                <h2 className="font-heading text-base sm:text-xl lg:text-2xl text-[#FFFFFF] font-bold mb-3 text-center tracking-wide">
                   Pola Cepat Sinus dan Kosinus
                 </h2>
-                <div className="w-full p-4 sm:p-5 bg-[#111D32] border border-[#48DFFF]/45 holo-card text-center shadow-[0_0_28px_rgba(7,14,28,0.65)]">
-                  <h3 className="font-heading text-lg sm:text-xl lg:text-2xl text-[#FFFFFF] mb-2.5 flex items-center justify-center gap-3">
-                    Rumus Pola: <MathFraction top={<MathSqrt>n</MathSqrt>} bottom="2" lineClassName="border-[#48DFFF]" />
-                  </h3>
-                  <p className="font-body text-xs sm:text-sm text-[#E2E8F0] mb-4">
-                    Untuk θ = 0°, 30°, 45°, 60°, 90°, substitusikan nilai <strong className="text-[#48DFFF]">n</strong> secara berurutan:
-                  </p>
-                  <div className="grid sm:grid-cols-2 gap-3 text-xs sm:text-sm">
-                    <div className="border-l-4 border-[#48DFFF] bg-[#0B1426] rounded-r-lg p-3 text-left">
-                      <p className="font-ui font-bold text-[#48DFFF] mb-1">sin θ</p>
-                      <p className="font-body font-semibold text-[#FFFFFF]">n = 0, 1, 2, 3, 4</p>
+
+                {/* BINGKAI UTAMA HUD TAKTIS */}
+                <div className="relative w-full bg-[#091326]/95 border border-[#48DFFF]/40 holo-shell p-3.5 sm:p-5 shadow-[0_0_34px_rgba(7,14,28,0.85)] overflow-hidden">
+                  <div className="pointer-events-none absolute inset-0 space-grid-overlay opacity-25" />
+
+                  {/* Telemetry Header Bar */}
+                  <div className="relative z-10 flex items-center justify-between gap-2 border-b border-[#48DFFF]/20 pb-2 mb-3.5 font-tech text-[10px] sm:text-[11px] text-[#94A3B8]">
+                    <div className="flex items-center gap-2">
+                      <span className="w-2 h-2 rounded-full bg-[#48DFFF] animate-pulse" />
+                      <span className="text-[#CBD5E1] tracking-widest">INDEX-REGISTER // MATRIX</span>
                     </div>
-                    <div className="border-l-4 border-[#D946EF] bg-[#0B1426] rounded-r-lg p-3 text-left">
-                      <p className="font-ui font-bold text-[#F5D0FE] mb-1">cos θ</p>
-                      <p className="font-body font-semibold text-[#FFFFFF]">n = 4, 3, 2, 1, 0</p>
+                    <span className="tracking-wider text-[#48DFFF]">θ ∈ &#123;0°, 30°, 45°, 60°, 90°&#125;</span>
+                  </div>
+
+                  {/* Core Formula Reticle */}
+                  <div className="relative z-10 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-5 mb-3.5">
+                    <div className="relative inline-flex items-center gap-3.5 px-5 py-2 bg-[#060C18] border border-[#48DFFF]/45 holo-card shadow-[inset_0_0_18px_rgba(72,223,255,0.08)]">
+                      {/* Sudut pengunci mikro */}
+                      <span className="pointer-events-none absolute top-1 left-1 w-2 h-2 border-t border-l border-[#48DFFF]" />
+                      <span className="pointer-events-none absolute bottom-1 right-1 w-2 h-2 border-b border-r border-[#48DFFF]" />
+                      <span className="font-tech text-[11px] sm:text-xs tracking-[0.18em] text-[#94A3B8] uppercase">
+                        RUMUS POLA
+                      </span>
+                      <span className="h-6 w-[1px] bg-[#48DFFF]/25" />
+                      <div className="text-lg sm:text-xl lg:text-2xl text-[#FFFFFF]">
+                        <MathFraction top={<MathSqrt>n</MathSqrt>} bottom="2" lineClassName="border-[#48DFFF]" />
+                      </div>
+                    </div>
+
+                    <p className="font-body text-xs sm:text-sm text-[#CBD5E1] text-center sm:text-left max-w-sm leading-relaxed">
+                      Substitusikan indeks <strong className="text-[#48DFFF] font-semibold">n</strong> secara berurutan ke dalam rumus untuk memperoleh nilai eksak setiap sudut:
+                    </p>
+                  </div>
+
+                  {/* DUA MODUL REGISTER SCI-FI (sin θ & cos θ) */}
+                  <div className="relative z-10 grid grid-cols-1 lg:grid-cols-2 gap-3.5">
+                    {/* REGISTER SINUS */}
+                    <div className="relative bg-[#070F1F]/95 border border-[#48DFFF]/40 holo-card p-3 sm:p-3.5">
+                      <span className="pointer-events-none absolute top-0 right-0 w-3 h-3 border-t-2 border-r-2 border-[#48DFFF]" />
+                      <span className="pointer-events-none absolute bottom-0 left-0 w-3 h-3 border-b-2 border-l-2 border-[#48DFFF]" />
+
+                      <div className="flex items-center justify-between gap-2 pb-2 mb-2.5 border-b border-[#48DFFF]/20">
+                        <div className="flex items-center gap-2">
+                          <span className="px-2 py-0.5 bg-[#48DFFF]/15 border border-[#48DFFF]/50 text-[#48DFFF] font-heading font-bold text-xs sm:text-sm tracking-wider">
+                            sin θ
+                          </span>
+                          <span className="font-tech text-[10px] sm:text-[11px] text-[#94A3B8] tracking-widest">
+                            REG-01 // NAIK
+                          </span>
+                        </div>
+                        <span className="font-tech text-[11px] text-[#48DFFF]">n = 0, 1, 2, 3, 4</span>
+                      </div>
+
+                      <div className="grid grid-cols-5 gap-1.5">
+                        {CHEATCODE_ANGLES.map((item, idx) => {
+                          const isSelected = selectedCheatIdx === idx;
+                          return (
+                            <button
+                              key={item.deg}
+                              type="button"
+                              onClick={() => {
+                                playSfx('symbol-tap');
+                                setSelectedCheatIdx(isSelected ? null : idx);
+                              }}
+                              className={`flex flex-col items-center rounded border transition-all cursor-pointer overflow-hidden ${
+                                isSelected
+                                  ? 'border-[#48DFFF] bg-[#123254] shadow-[0_0_12px_rgba(72,223,255,0.3)] -translate-y-0.5'
+                                  : 'border-[#48DFFF]/25 bg-[#0B172D] hover:border-[#48DFFF]/70'
+                              }`}
+                            >
+                              <span className="w-full py-1 text-center font-tech text-[10px] sm:text-[11px] text-[#CBD5E1] bg-[#060C18] border-b border-[#48DFFF]/20">
+                                {item.deg}
+                              </span>
+                              <div className="py-1.5 flex flex-col items-center justify-center">
+                                <span className="font-tech text-[9px] text-[#48DFFF]/80 leading-none mb-0.5">n</span>
+                                <span className="font-heading font-bold text-sm sm:text-base text-[#FFFFFF] leading-none">
+                                  {item.sinN}
+                                </span>
+                              </div>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    {/* REGISTER KOSINUS */}
+                    <div className="relative bg-[#070F1F]/95 border border-[#D946EF]/40 holo-card p-3 sm:p-3.5">
+                      <span className="pointer-events-none absolute top-0 right-0 w-3 h-3 border-t-2 border-r-2 border-[#D946EF]" />
+                      <span className="pointer-events-none absolute bottom-0 left-0 w-3 h-3 border-b-2 border-l-2 border-[#D946EF]" />
+
+                      <div className="flex items-center justify-between gap-2 pb-2 mb-2.5 border-b border-[#D946EF]/20">
+                        <div className="flex items-center gap-2">
+                          <span className="px-2 py-0.5 bg-[#D946EF]/15 border border-[#D946EF]/50 text-[#F5D0FE] font-heading font-bold text-xs sm:text-sm tracking-wider">
+                            cos θ
+                          </span>
+                          <span className="font-tech text-[10px] sm:text-[11px] text-[#94A3B8] tracking-widest">
+                            REG-02 // TURUN
+                          </span>
+                        </div>
+                        <span className="font-tech text-[11px] text-[#F5D0FE]">n = 4, 3, 2, 1, 0</span>
+                      </div>
+
+                      <div className="grid grid-cols-5 gap-1.5">
+                        {CHEATCODE_ANGLES.map((item, idx) => {
+                          const isSelected = selectedCheatIdx === idx;
+                          return (
+                            <button
+                              key={item.deg}
+                              type="button"
+                              onClick={() => {
+                                playSfx('symbol-tap');
+                                setSelectedCheatIdx(isSelected ? null : idx);
+                              }}
+                              className={`flex flex-col items-center rounded border transition-all cursor-pointer overflow-hidden ${
+                                isSelected
+                                  ? 'border-[#D946EF] bg-[#2D1445] shadow-[0_0_12px_rgba(217,70,239,0.3)] -translate-y-0.5'
+                                  : 'border-[#D946EF]/25 bg-[#120D26] hover:border-[#D946EF]/70'
+                              }`}
+                            >
+                              <span className="w-full py-1 text-center font-tech text-[10px] sm:text-[11px] text-[#CBD5E1] bg-[#060C18] border-b border-[#D946EF]/20">
+                                {item.deg}
+                              </span>
+                              <div className="py-1.5 flex flex-col items-center justify-center">
+                                <span className="font-tech text-[9px] text-[#F5D0FE]/80 leading-none mb-0.5">n</span>
+                                <span className="font-heading font-bold text-sm sm:text-base text-[#FFFFFF] leading-none">
+                                  {item.cosN}
+                                </span>
+                              </div>
+                            </button>
+                          );
+                        })}
+                      </div>
                     </div>
                   </div>
+
+                  {/* Baris Inspeksi Substitusi Bawah */}
+                  <div className="relative z-10 mt-3 pt-2.5 border-t border-[#48DFFF]/20 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-xs sm:text-sm font-body min-h-[36px]">
+                    {selectedCheatIdx !== null ? (
+                      <>
+                        <span className="font-tech text-xs text-[#48DFFF] tracking-wider">
+                          [θ = {CHEATCODE_ANGLES[selectedCheatIdx].deg}]
+                        </span>
+                        <span className="inline-flex items-center gap-1.5 text-[#FFFFFF]">
+                          <strong className="text-[#48DFFF]">sin {CHEATCODE_ANGLES[selectedCheatIdx].deg}</strong> ={' '}
+                          <MathFraction
+                            top={<MathSqrt>{CHEATCODE_ANGLES[selectedCheatIdx].sinN}</MathSqrt>}
+                            bottom="2"
+                            lineClassName="border-[#48DFFF]"
+                          />{' '}
+                          = <strong className="text-[#48DFFF]">{renderExactFromN(CHEATCODE_ANGLES[selectedCheatIdx].sinN)}</strong>
+                        </span>
+                        <span className="text-[#64748B] hidden sm:inline">|</span>
+                        <span className="inline-flex items-center gap-1.5 text-[#FFFFFF]">
+                          <strong className="text-[#F5D0FE]">cos {CHEATCODE_ANGLES[selectedCheatIdx].deg}</strong> ={' '}
+                          <MathFraction
+                            top={<MathSqrt>{CHEATCODE_ANGLES[selectedCheatIdx].cosN}</MathSqrt>}
+                            bottom="2"
+                            lineClassName="border-[#D946EF]"
+                          />{' '}
+                          = <strong className="text-[#F5D0FE]">{renderExactFromN(CHEATCODE_ANGLES[selectedCheatIdx].cosN)}</strong>
+                        </span>
+                      </>
+                    ) : (
+                      <span className="font-tech text-[11px] sm:text-xs text-[#94A3B8] tracking-wider text-center">
+                        KETUK SALAH SATU SLOT SUDUT (0°–90°) UNTUK UJI SUBSTITUSI RUMUS
+                      </span>
+                    )}
+                  </div>
                 </div>
+
                 <button
                   onClick={() => {
                     playSfx('ui-click');
                     advanceStory();
                   }}
-                  className="space-btn mt-4 px-8 py-2.5 bg-[#48DFFF] hover:bg-[#FFFFFF] text-[#070E1C] font-ui font-bold text-xs sm:text-sm tracking-wider shadow-[0_0_20px_rgba(72,223,255,0.3)] flex items-center gap-2 cursor-pointer"
+                  className="space-btn mt-3.5 px-8 py-2.5 bg-[#48DFFF] hover:bg-[#FFFFFF] text-[#070E1C] font-ui font-bold text-xs sm:text-sm tracking-wider shadow-[0_0_20px_rgba(72,223,255,0.3)] flex items-center gap-2 cursor-pointer"
                 >
                   LANJUTKAN <ChevronRight className="w-5 h-5"/>
                 </button>
