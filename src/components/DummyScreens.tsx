@@ -1,9 +1,9 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { 
-  ShieldAlert, MapPin, Award, ArrowLeft, Play, Cpu, 
-  ChevronRight, Terminal, ScanFace, LineChart, Target, Factory, Sparkles, Activity, Compass, HelpCircle,
-  Volume2, VolumeX, Maximize2, Minimize2
+import {
+  ShieldAlert, MapPin, Award, ArrowLeft, Play, Cpu,
+  ChevronRight, ChevronLeft, Terminal, ScanFace, LineChart, Target, Factory, Sparkles, Activity, Compass, HelpCircle,
+  Volume2, VolumeX, Maximize2, Minimize2, CheckCircle2
 } from 'lucide-react';
 import { playSfx, playBgm, toggleMute, getIsMuted } from '../utils/soundEffects';
 
@@ -243,6 +243,7 @@ interface RadicalInputProps {
   value: string;
   onChange: (val: string) => void;
   onFocus?: () => void;
+  onSubmit?: () => void;
   isActive?: boolean;
   status?: 'ok' | 'err';
   placeholder?: string;
@@ -250,10 +251,17 @@ interface RadicalInputProps {
   inputRef?: (el: HTMLInputElement | null) => void;
 }
 
+const normalizeMathInput = (raw: string): string => {
+  return raw
+    .replace(/sqrt\s*\(([^)]*)\)?/gi, '√$1')
+    .replace(/sqrt\s*/gi, '√');
+};
+
 const RadicalInput: React.FC<RadicalInputProps> = ({
   value,
   onChange,
   onFocus,
+  onSubmit,
   isActive = false,
   status,
   placeholder = '...',
@@ -301,14 +309,17 @@ const RadicalInput: React.FC<RadicalInputProps> = ({
             if (e.key === 'Backspace' && innerRadicand === '') {
               e.preventDefault();
               onChange('');
+            } else if (e.key === 'Enter' && onSubmit) {
+              e.preventDefault();
+              onSubmit();
             }
           }}
           onChange={(e) => {
-            const raw = e.target.value;
-            if (raw.startsWith('√')) {
-              onChange(raw);
+            const cleaned = normalizeMathInput(e.target.value);
+            if (cleaned.startsWith('√')) {
+              onChange(cleaned);
             } else {
-              onChange('√' + raw);
+              onChange('√' + cleaned);
             }
           }}
           placeholder="?"
@@ -324,7 +335,13 @@ const RadicalInput: React.FC<RadicalInputProps> = ({
       type="text"
       value={value}
       onFocus={onFocus}
-      onChange={(e) => onChange(e.target.value)}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' && onSubmit) {
+          e.preventDefault();
+          onSubmit();
+        }
+      }}
+      onChange={(e) => onChange(normalizeMathInput(e.target.value))}
       placeholder={placeholder}
       className={`${widthClass} h-7 lg:h-8 rounded-md text-center font-body text-xs lg:text-sm font-bold outline-none border-[1.5px] transition-all ${stateStyle}`}
     />
@@ -390,6 +407,7 @@ export const ConfirmationScreen: React.FC = () => {
       <header className="relative z-10 shrink-0 w-full px-4 py-3 lg:px-10 lg:py-5 flex justify-between items-center border-b border-[#48DFFF]/25 bg-[#0B1426]/90 backdrop-blur-md pt-[max(0.75rem,env(safe-area-inset-top))]">
         <div className="flex items-center gap-2.5 lg:gap-4 min-w-0">
           <button
+            type="button"
             onClick={() => {
               playSfx('ui-click');
               navigate('/intro');
@@ -398,7 +416,7 @@ export const ConfirmationScreen: React.FC = () => {
           >
             <ArrowLeft className="w-4 h-4 lg:w-5 lg:h-5" />
           </button>
-          
+
           <div className="w-9 h-9 lg:w-10 lg:h-10 shrink-0 rounded-lg bg-[#111D32] border border-[#48DFFF]/45 flex items-center justify-center">
             <ShieldAlert className="w-4 h-4 lg:w-5 lg:h-5 text-[#48DFFF]" />
           </div>
@@ -410,7 +428,7 @@ export const ConfirmationScreen: React.FC = () => {
             </div>
           </div>
         </div>
-        
+
         <div className="flex items-center gap-3 shrink-0">
           <div className="text-right hidden sm:block">
             <div className="font-tech text-[11px] text-[#CBD5E1] tracking-widest">WAKTU SISTEM</div>
@@ -441,12 +459,13 @@ export const ConfirmationScreen: React.FC = () => {
           </div>
 
           <div className="mt-3 lg:mt-5 relative inline-block w-fit">
-            <button 
+            <button
+              type="button"
               onClick={() => {
                 playSfx('ui-click');
                 playBgm('/assets/bgm-exploration.mp3');
                 navigate('/map');
-              }} 
+              }}
               className="space-btn relative flex items-stretch bg-[#111D32] border border-[#48DFFF] hover:bg-[#48DFFF] text-[#FFFFFF] hover:text-[#070E1C] cursor-pointer shadow-[0_0_24px_rgba(72,223,255,0.25)]"
             >
               <div className="px-6 py-3 sm:px-7 sm:py-3.5 lg:px-9 lg:py-4 font-ui font-bold text-sm sm:text-base lg:text-lg tracking-[0.18em]">MULAI MISI</div>
@@ -471,8 +490,8 @@ export const LevelMap: React.FC = () => {
 
   useEffect(() => {
     playBgm('/assets/bgm-exploration.mp3');
-    const savedProgress = localStorage.getItem('trigoverse_progress');
-    if (savedProgress) setProgress(Number(savedProgress));
+    const savedProgress = Number(localStorage.getItem('trigoverse_progress'));
+    if (savedProgress >= 1) setProgress(savedProgress);
   }, []);
 
   const resetProgress = () => {
@@ -496,6 +515,9 @@ export const LevelMap: React.FC = () => {
     }
   };
 
+  const lineFillPercent = Math.min(100, Math.max(0, ((progress - 1) / 3) * 100));
+  const barFillPercent = Math.min(100, Math.max(0, (progress / 4) * 100));
+
   return (
     <div className="w-full h-[100dvh] space-nebula-bg relative overflow-y-auto overflow-x-hidden lg:overflow-hidden select-none flex flex-col justify-between font-body text-[#FFFFFF]">
       <SpaceCyberStyles />
@@ -503,7 +525,8 @@ export const LevelMap: React.FC = () => {
 
       <div className="relative z-20 shrink-0 w-full px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-2 lg:px-8 lg:pt-6 flex justify-between items-start gap-2">
         <div className="flex flex-col gap-1.5">
-          <button 
+          <button
+            type="button"
             onClick={() => {
               playSfx('ui-click');
               navigate('/confirmation');
@@ -514,7 +537,11 @@ export const LevelMap: React.FC = () => {
             <span>KEMBALI KE ARAHAN MISI</span>
           </button>
           <div>
-            <button onClick={resetProgress} className="space-btn px-2.5 py-1 bg-[#111D32]/90 border border-[#D946EF]/50 text-[#E2E8F0] hover:text-white hover:border-[#D946EF] text-[10px] lg:text-[11px] font-tech cursor-pointer">
+            <button
+              type="button"
+              onClick={resetProgress}
+              className="space-btn px-2.5 py-1 bg-[#111D32]/90 border border-[#D946EF]/50 text-[#E2E8F0] hover:text-white hover:border-[#D946EF] text-[10px] lg:text-[11px] font-tech cursor-pointer"
+            >
               [DEV: ATUR ULANG KEMAJUAN]
             </button>
           </div>
@@ -538,9 +565,9 @@ export const LevelMap: React.FC = () => {
       <div className="flex-1 relative z-10 flex flex-col items-center justify-center w-full px-4 py-4 lg:px-12">
         <div className="relative w-full max-w-6xl p-5 sm:p-8 lg:p-12 bg-[#0B1426]/95 backdrop-blur-lg border border-[#48DFFF]/40 holo-shell shadow-[0_0_40px_rgba(7,14,28,0.85)]">
           <div className="absolute top-1/2 left-[10%] right-[10%] h-0.5 bg-[#1E293B] -translate-y-1/2 z-0 hidden sm:block">
-            <div 
-              className="h-full bg-gradient-to-r from-[#3978F6] to-[#48DFFF] shadow-[0_0_12px_rgba(72,223,255,0.5)] transition-all duration-700 ease-out relative" 
-              style={{ width: `${((progress - 1) / 3) * 100}%` }}
+            <div
+              className="h-full bg-gradient-to-r from-[#3978F6] to-[#48DFFF] shadow-[0_0_12px_rgba(72,223,255,0.5)] transition-all duration-700 ease-out relative"
+              style={{ width: `${lineFillPercent}%` }}
             >
               <div className="absolute right-0 top-1/2 -translate-y-1/2 w-2.5 h-2.5 bg-[#FFFFFF] rounded-full shadow-[0_0_10px_#48DFFF]"></div>
             </div>
@@ -549,13 +576,14 @@ export const LevelMap: React.FC = () => {
           <div className="w-full grid grid-cols-2 sm:flex sm:flex-row items-center justify-between gap-6 sm:gap-2 relative z-10">
             {nodes.map((node) => {
               const isUnlocked = node.id <= progress;
+              const isCompleted = node.id < progress;
               const isCurrent = node.id === progress;
-              const NodeIcon = isUnlocked ? node.icon : ShieldAlert; 
-              
-              const baseColor = !isUnlocked 
-                ? 'border-[#64748B]/50 text-[#94A3B8] bg-[#111D32]/90' 
-                : (node.isBoss 
-                    ? 'border-[#D946EF] text-[#FFFFFF] bg-[#2D123B] shadow-[0_0_24px_rgba(217,70,239,0.32)]' 
+              const NodeIcon = isUnlocked ? node.icon : ShieldAlert;
+
+              const baseColor = !isUnlocked
+                ? 'border-[#64748B]/50 text-[#94A3B8] bg-[#111D32]/90'
+                : (node.isBoss
+                    ? 'border-[#D946EF] text-[#FFFFFF] bg-[#2D123B] shadow-[0_0_24px_rgba(217,70,239,0.32)]'
                     : 'border-[#48DFFF] text-[#FFFFFF] bg-[#11284B] shadow-[0_0_24px_rgba(72,223,255,0.25)]');
 
               return (
@@ -564,6 +592,7 @@ export const LevelMap: React.FC = () => {
                     [{node.code}]
                   </div>
                   <button
+                    type="button"
                     onClick={() => handleNodeClick(node.id, node.route)}
                     disabled={!isUnlocked}
                     className={`relative group flex flex-col items-center justify-center outline-none transition-transform active:scale-95 ${!isUnlocked ? 'cursor-not-allowed' : 'cursor-pointer'}`}
@@ -577,6 +606,11 @@ export const LevelMap: React.FC = () => {
                       ${isUnlocked ? 'group-hover:scale-105' : ''}
                     `}>
                       <NodeIcon className={`w-7 h-7 lg:w-9 lg:h-9 ${isCurrent ? 'animate-pulse' : ''}`} strokeWidth={1.7} />
+                      {isCompleted && (
+                        <span className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-[#070E1C] border border-[#48DFFF] flex items-center justify-center text-[#48DFFF]">
+                          <CheckCircle2 className="w-3.5 h-3.5" />
+                        </span>
+                      )}
                     </div>
                   </button>
                   <div className={`mt-3 font-ui font-bold text-center text-[11px] sm:text-xs lg:text-sm max-w-[145px] lg:max-w-[180px] tracking-wide leading-snug
@@ -590,19 +624,23 @@ export const LevelMap: React.FC = () => {
           </div>
         </div>
       </div>
-      
+
       <div className="relative z-20 shrink-0 w-full px-4 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:p-5 flex flex-col sm:flex-row justify-between items-stretch sm:items-end gap-2">
         <div className="flex flex-col gap-1 sm:w-1/3">
-           <div className="h-1.5 w-full bg-[#111D32] rounded-full overflow-hidden">
-             <div className="h-full bg-gradient-to-r from-[#3978F6] to-[#48DFFF] transition-all duration-700" style={{ width: `${(progress / 4) * 100}%` }}></div>
-           </div>
-           <span className="font-tech text-[11px] lg:text-xs text-[#CBD5E1] tracking-widest">KEMAJUAN DEKRIPSI SEKTOR</span>
+          <div className="h-1.5 w-full bg-[#111D32] rounded-full overflow-hidden">
+            <div className="h-full bg-gradient-to-r from-[#3978F6] to-[#48DFFF] transition-all duration-700" style={{ width: `${barFillPercent}%` }}></div>
+          </div>
+          <span className="font-tech text-[11px] lg:text-xs text-[#CBD5E1] tracking-widest">KEMAJUAN DEKRIPSI SEKTOR</span>
         </div>
 
         <div className={`font-tech text-[11px] lg:text-xs px-3 py-1.5 lg:px-4 lg:py-2 border rounded-lg backdrop-blur-md text-center sm:text-right
-          ${progress === 4 ? 'bg-[#D946EF]/20 border-[#D946EF]/60 text-[#F5D0FE]' : 'bg-[#111D32]/95 border-[#48DFFF]/50 text-[#48DFFF]'}
+          ${progress >= 4 ? 'bg-[#D946EF]/20 border-[#D946EF]/60 text-[#F5D0FE]' : 'bg-[#111D32]/95 border-[#48DFFF]/50 text-[#48DFFF]'}
         `}>
-          {progress === 4 ? 'SINYAL INTI KASTOLAN TERDETEKSI' : 'STATUS: MENUNGGU PENYELESAIAN SEKTOR'}
+          {progress >= 5
+            ? 'MISI SELESAI: KILANG BERHASIL DIAMBIL ALIH'
+            : progress === 4
+              ? 'SINYAL INTI KASTOLAN TERDETEKSI'
+              : 'STATUS: MENUNGGU PENYELESAIAN SEKTOR'}
         </div>
       </div>
     </div>
@@ -789,24 +827,29 @@ type WrongScanMarker = {
   timestamp: number;
 };
 
+const HALF_FRACTION_TOKEN = '{{HALF_FRACTION}}';
+const SIN_OVER_COS_TOKEN = '{{SIN_OVER_COS}}';
+const SQRT_3_TOKEN = '{{SQRT_3}}';
+const TAN_N_FORMULA_TOKEN = '{{TAN_N_FORMULA}}';
+
 const sektor1Sequence: SceneType[] = [
   { type: 'dialogue', bg: '/assets/bg-kabin-radar1.jpg', char: '/assets/mikael-terbang.png', speaker: 'MIKAEL', tail: 'left', text: 'Misi kita sangat penting untuk pasokan energi negara kita. Ada apa, El? Kenapa radarnya tiba-tiba berbunyi?' },
   { type: 'dialogue', bg: '/assets/bg-kabin-radar1.jpg', char: '/assets/kaela-terbang.png', speaker: 'KAELA', tail: 'right', text: 'Radar kita mendeteksi ada ranjau yang tersebar. Tapi, kita belum tahu di kedalaman seberapa ranjau itu berada. Kita harus memanfaatkan radar sudut istimewa. Radar ini berbentuk grafik sin θ dan grafik cos θ. Kita harus memasukkan sudutnya secara manual supaya kita bisa mengetahui kedalaman pasti ranjau itu berada.' },
-  
+
   { type: 'simulation', bg: '/assets/bg-kabin-hologram1.jpg' },
-  
+
   { type: 'dialogue', bg: '/assets/bg-kabin-radar.jpg', char: '/assets/mikael-terbang.png', speaker: 'MIKAEL', tail: 'left', text: 'Fiuh, untung kita berhasil mendeteksi setiap ranjau yang tersebar di berbagai kedalaman. Tapi, kenapa ya kok radar kita baru bisa mendeteksinya secara manual dengan menyesuaikan sudutnya?' },
   { type: 'dialogue', bg: '/assets/bg-kabin-radar.jpg', char: '/assets/kaela-terbang.png', speaker: 'KAELA', tail: 'right', text: 'Itu karena radar kita menggunakan grafik fungsi trigonometri untuk mendeteksi di kedalaman tertentu. Grafik itu akan berubah menyesuaikan sudut yang kita masukkan.' },
   { type: 'dialogue', bg: '/assets/bg-kabin-radar.jpg', char: '/assets/mikael-terbang.png', speaker: 'MIKAEL', tail: 'left', text: 'Tapi kenapa mereka hanya meletakkan ranjau itu di kedalaman yang sesuai dengan sudut tertentu? Ada apa dengan sudut-sudut tersebut?' },
   { type: 'dialogue', bg: '/assets/bg-kabin-radar.jpg', char: '/assets/kaela-terbang.png', speaker: 'KAELA', tail: 'right', text: `Sudut-sudut tersebut adalah Sudut Istimewa. Kenapa disebut begitu? Soalnya nilai sin θ dan cos θ dari sudut-sudut tersebut bukan angka desimal acak seperti sudut-sudut lainnya. Misalnya, nilai sin 30° adalah ${HALF_FRACTION_TOKEN}. Berbeda dengan nilai sin 25° yang nilainya ≈ 0,42261...` },
   { type: 'dialogue', bg: '/assets/bg-kabin-radar.jpg', char: '/assets/mikael-terbang.png', speaker: 'MIKAEL', tail: 'left', text: 'Ohh, begitu. Emang, dari mana nilai sin dan cos dari sudut istimewa tersebut?' },
   { type: 'dialogue', bg: '/assets/bg-kabin-radar.jpg', char: '/assets/kaela-terbang.png', speaker: 'KAELA', tail: 'right', text: 'Coba lihat layar hologram ini, Kel. Misalnya kita punya sebuah segitiga siku-siku sama kaki dengan salah satu sudutnya 45° dan panjang dua sisi siku-sikunya masing-masing 1. Dengan Teorema Pythagoras, kita bisa mencari panjang sisi miringnya terlebih dahulu, lalu menentukan nilai sin(45°) dan cos(45°). Ayo lengkapi perhitungannya!' },
-  
+
   { type: 'materi', bg: '/assets/bg-kabin-hologram1.jpg', materiType: 'segitiga45' },
 
   { type: 'dialogue', bg: '/assets/bg-kabin-hologram.jpg', char: '/assets/mikael-terbang.png', speaker: 'MIKAEL', tail: 'left', text: 'Mantap! Sekarang nilai untuk sudut 45° sudah ketemu. Lalu, dari mana kita mendapatkan nilai sudut istimewa 30° dan 60°, El?' },
   { type: 'dialogue', bg: '/assets/bg-kabin-hologram.jpg', char: '/assets/kaela-terbang.png', speaker: 'KAELA', tail: 'right', text: 'Untuk sudut 30° dan 60°, kita mulai dari sebuah segitiga sama sisi yang panjang setiap sisinya 2, lalu kita bagi dua tepat di tengah sehingga terbentuk dua segitiga siku-siku dengan alas masing-masing 1. Coba perhatikan hologram ini, Kel! Menggunakan Teorema Pythagoras, berapakah panjang sisi tegaknya?' },
-  
+
   { type: 'materi', bg: '/assets/bg-kabin-hologram1.jpg', materiType: 'segitiga3060_split' },
 
   { type: 'dialogue', bg: '/assets/bg-kabin-hologram.jpg', char: '/assets/kaela-terbang.png', speaker: 'KAELA', tail: 'right', text: `Tepat sekali! Panjang sisi tegaknya adalah ${SQRT_3_TOKEN}. Sekarang perhatikan salah satu segitiga siku-siku hasil pembagian tadi yang memiliki sudut 30° dan 60°. Ayo lengkapi perbandingan nilai sin(60°), cos(30°), dan cos(60°) pada layar hologram ini!` },
@@ -933,7 +976,7 @@ export const StoryLevel: React.FC = () => {
   const [scanStatusAlert, setScanStatusAlert] = useState<boolean>(false);
   const [scanShakeKey, setScanShakeKey] = useState<number>(0);
   const [wrongScanMarker, setWrongScanMarker] = useState<WrongScanMarker | null>(null);
-  
+
   const initialTargets = [
     { mode: 'SIN' as const, k: 0.5, kText: HALF_FRACTION_TOKEN, mathText: `sin(θ) = ${HALF_FRACTION_TOKEN}`, found: false, name: 'ALPHA' },
     { mode: 'COS' as const, k: 0.5, kText: HALF_FRACTION_TOKEN, mathText: `cos(θ) = ${HALF_FRACTION_TOKEN}`, found: false, name: 'BETA' },
@@ -980,7 +1023,11 @@ export const StoryLevel: React.FC = () => {
   const s3060InputRefs = useRef<Partial<Record<keyof Segitiga3060Fields, HTMLInputElement | null>>>({});
 
   const isSectorOne = !id || id === '1';
-  const currentScene = sektor1Sequence[currentStep];
+  const currentScene = sektor1Sequence[currentStep] ?? sektor1Sequence[0];
+
+  useEffect(() => {
+    setCurrentStep(0);
+  }, [id]);
 
   useEffect(() => {
     playBgm('/assets/bgm-exploration.mp3');
@@ -1001,7 +1048,7 @@ export const StoryLevel: React.FC = () => {
     setDisplayedText('');
     let charIndex = 0;
     let tickStep = 0;
-    const speed = 20; 
+    const speed = 20;
     const fullText = currentScene.text || '';
 
     const typeNextChar = () => {
@@ -1027,7 +1074,7 @@ export const StoryLevel: React.FC = () => {
     };
   }, [isSectorOne, currentStep, currentScene]);
 
-  const advanceStory = () => {
+  const advanceStory = useCallback(() => {
     if (currentStep < sektor1Sequence.length - 1) {
       setCurrentStep(prev => prev + 1);
       setS45Status({});
@@ -1041,9 +1088,18 @@ export const StoryLevel: React.FC = () => {
       if (saved < 2) localStorage.setItem('trigoverse_progress', '2');
       navigate('/map');
     }
-  };
+  }, [currentStep, navigate]);
 
-  const handleScreenClick = () => {
+  const goPreviousStep = useCallback((e?: React.MouseEvent) => {
+    if (e) e.stopPropagation();
+    if (currentStep > 0) {
+      playSfx('ui-click');
+      if (typewriterTimeoutRef.current) clearTimeout(typewriterTimeoutRef.current);
+      setCurrentStep(prev => prev - 1);
+    }
+  }, [currentStep]);
+
+  const handleScreenClick = useCallback(() => {
     playBgm('/assets/bgm-exploration.mp3');
     if (currentScene.type === 'dialogue') {
       playSfx('dialogue-next');
@@ -1055,7 +1111,22 @@ export const StoryLevel: React.FC = () => {
         advanceStory();
       }
     }
-  };
+  }, [currentScene, isTyping, advanceStory]);
+
+  useEffect(() => {
+    if (!isSectorOne || currentScene.type !== 'dialogue') return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowRight') {
+        e.preventDefault();
+        handleScreenClick();
+      } else if (e.key === 'ArrowLeft' && currentStep > 0) {
+        e.preventDefault();
+        goPreviousStep();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isSectorOne, currentScene.type, handleScreenClick, goPreviousStep, currentStep]);
 
   const adjustAngle = (delta: number) => {
     setAngle(prev => Math.min(360, Math.max(0, prev + delta)));
@@ -1220,7 +1291,7 @@ export const StoryLevel: React.FC = () => {
   useEffect(() => {
     if (!isSectorOne || currentScene.type !== 'simulation') return;
     let rafId = 0;
-    
+
     const renderGraph = () => {
       const canvas = canvasRef.current;
       if (!canvas) {
@@ -1256,7 +1327,7 @@ export const StoryLevel: React.FC = () => {
       const plotW = Math.max(20, w - padLeft - padRight);
       const plotH = Math.max(20, h - padTop - padBottom);
       const midY = padTop + plotH / 2;
-      
+
       const time = Date.now();
       const pulse = (Math.sin(time / 260) + 1) / 2;
       const activeMode = modeRef.current;
@@ -1479,17 +1550,18 @@ export const StoryLevel: React.FC = () => {
     }
 
     const hitVal = mode === 'SIN' ? Math.sin((angle * Math.PI) / 180) : Math.cos((angle * Math.PI) / 180);
-    
+
     if (Math.abs(hitVal - currentTarget.k) < 1e-9) {
       playSfx('target-locked');
-      const newTargets = [...radarTargets];
-      newTargets[currentTargetIndex].found = true;
-      setRadarTargets(newTargets);
+      const updatedTargets = radarTargets.map((target, idx) =>
+        idx === currentTargetIndex ? { ...target, found: true } : target
+      );
+      setRadarTargets(updatedTargets);
       setScanStatusAlert(false);
       setScanHintMsg(null);
       setWrongScanMarker(null);
 
-      const remaining = newTargets.filter(t => !t.found).length;
+      const remaining = updatedTargets.filter(t => !t.found).length;
       setScanStatusMsg(
         remaining === 0
           ? 'Semua sasaran ranjau berhasil dikunci!'
@@ -1521,24 +1593,41 @@ export const StoryLevel: React.FC = () => {
         onClick={handleScreenClick}
       >
         <SpaceCyberStyles />
-        <img src={currentScene.bg || ''} className="absolute inset-0 w-full h-full object-cover opacity-55 pointer-events-none" />
+        <img src={currentScene.bg || ''} alt="" className="absolute inset-0 w-full h-full object-cover opacity-55 pointer-events-none" />
         <div className="absolute inset-0 bg-gradient-to-t from-[#070E1C] via-[#070E1C]/35 to-transparent pointer-events-none"></div>
-        
+
         {/* HEADER ATAS */}
         <div className="relative z-50 shrink-0 w-full px-3 pt-[max(0.65rem,env(safe-area-inset-top))] pb-1 lg:px-5 lg:pt-5 flex items-center justify-between pointer-events-none">
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              playSfx('ui-click');
-              navigate('/map');
-            }}
-            className="pointer-events-auto space-btn px-3 py-1.5 lg:px-4 lg:py-2 bg-[#111D32]/95 border border-[#48DFFF]/50 text-[#48DFFF] text-xs font-bold font-ui tracking-wider flex items-center gap-1.5 lg:gap-2 hover:bg-[#48DFFF] hover:text-[#070E1C] cursor-pointer backdrop-blur-md"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            <span>PETA SEKTOR</span>
-          </button>
+          <div className="pointer-events-auto flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                playSfx('ui-click');
+                navigate('/map');
+              }}
+              className="space-btn px-3 py-1.5 lg:px-4 lg:py-2 bg-[#111D32]/95 border border-[#48DFFF]/50 text-[#48DFFF] text-xs font-bold font-ui tracking-wider flex items-center gap-1.5 lg:gap-2 hover:bg-[#48DFFF] hover:text-[#070E1C] cursor-pointer backdrop-blur-md"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              <span>PETA SEKTOR</span>
+            </button>
 
-          <div className="pointer-events-auto">
+            {currentStep > 0 && (
+              <button
+                type="button"
+                onClick={goPreviousStep}
+                title="Adegan Sebelumnya"
+                className="space-btn p-1.5 lg:p-2 bg-[#111D32]/95 border border-[#48DFFF]/40 text-[#CBD5E1] hover:border-[#48DFFF] hover:text-white cursor-pointer backdrop-blur-md"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
+            )}
+          </div>
+
+          <div className="pointer-events-auto flex items-center gap-2">
+            <span className="hidden sm:inline-block px-2.5 py-1 rounded bg-[#111D32]/90 border border-[#48DFFF]/35 font-tech text-[11px] text-[#CBD5E1] backdrop-blur-md">
+              {currentStep + 1} / {sektor1Sequence.length}
+            </span>
             <AudioToggleButton />
           </div>
         </div>
@@ -1548,10 +1637,11 @@ export const StoryLevel: React.FC = () => {
           {isLeft && (
             <img
               src={currentScene.char || ''}
+              alt={currentScene.speaker || 'Mikael'}
               className="hidden lg:block w-28 h-28 rounded-2xl border-2 border-[#48DFFF] bg-[#0B1426] object-cover object-top shadow-[0_0_24px_rgba(72,223,255,0.3)] flex-shrink-0"
             />
           )}
-          
+
           <div className={`flex-1 bg-[#0B1426]/95 backdrop-blur-md text-[#FFFFFF] p-3.5 sm:p-5 lg:p-6 holo-card border relative pointer-events-auto shadow-[0_12px_36px_rgba(7,14,28,0.85)] max-h-[45dvh] overflow-y-auto ${
             isLeft ? 'border-[#48DFFF]/60' : 'border-[#D946EF]/60'
           }`}>
@@ -1559,7 +1649,7 @@ export const StoryLevel: React.FC = () => {
               <div className="flex items-center gap-2.5">
                 <img
                   src={currentScene.char || ''}
-                  alt={currentScene.speaker}
+                  alt={currentScene.speaker || ''}
                   className={`lg:hidden w-9 h-9 sm:w-11 sm:h-11 rounded-lg border bg-[#070E1C] object-cover object-top shrink-0 ${
                     isLeft ? 'border-[#48DFFF]' : 'border-[#D946EF]'
                   }`}
@@ -1581,6 +1671,7 @@ export const StoryLevel: React.FC = () => {
           {!isLeft && (
             <img
               src={currentScene.char || ''}
+              alt={currentScene.speaker || 'Kaela'}
               className="hidden lg:block w-28 h-28 rounded-2xl border-2 border-[#D946EF] bg-[#0B1426] object-cover object-top shadow-[0_0_24px_rgba(217,70,239,0.3)] flex-shrink-0"
             />
           )}
@@ -1631,6 +1722,18 @@ export const StoryLevel: React.FC = () => {
           {/* HEADER TELEMETRI KOMPAK */}
           <header className="relative z-10 w-full flex items-center justify-between gap-2 border-b border-[#48DFFF]/25 pb-2 mb-2 shrink-0">
             <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
+              <button
+                type="button"
+                onClick={() => {
+                  playSfx('ui-click');
+                  navigate('/map');
+                }}
+                title="Kembali ke Peta Sektor"
+                className="space-btn shrink-0 p-1.5 sm:px-2.5 sm:py-1.5 bg-[#111D32] border border-[#48DFFF]/50 text-[#48DFFF] hover:bg-[#48DFFF] hover:text-[#070E1C] text-[11px] font-bold font-ui tracking-wider flex items-center gap-1 cursor-pointer"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                <span className="hidden md:inline">PETA</span>
+              </button>
               <div className="w-8 h-8 shrink-0 rounded-lg bg-[#111D32] border border-[#48DFFF]/50 flex items-center justify-center text-[#48DFFF]">
                 <Compass className="w-4 h-4" />
               </div>
@@ -1659,7 +1762,7 @@ export const StoryLevel: React.FC = () => {
           </header>
 
           <div className="relative z-10 w-full flex-1 flex flex-col items-center justify-center min-h-0 overflow-visible lg:overflow-y-auto">
-            
+
             {/* ================================================================= */}
             {/* HOLOGRAM 1: SEGITIGA 45°-45°-90°                                  */}
             {/* ================================================================= */}
@@ -1705,11 +1808,12 @@ export const StoryLevel: React.FC = () => {
                     </div>
 
                     <div className="w-full flex items-center justify-between gap-2 bg-[#070E1C] border border-[#3978F6]/55 rounded-lg px-3 py-1.5">
-                      <span className="font-body text-xs lg:text-sm text-[#FFFFFF] font-semibold">Panjang sisi miring (?):</span>
+                      <span className="font-body text-xs lg:text-sm text-[#FFFFFF] font-semibold">Panjang sisi miring (c):</span>
                       <RadicalInput
                         inputRef={(el) => { s45InputRefs.current.miring = el; }}
                         value={s45Answers.miring}
                         onFocus={() => setActiveS45Field('miring')}
+                        onSubmit={handleS45Submit}
                         onChange={(v) => updateS45Field('miring', v)}
                         isActive={activeS45Field === 'miring'}
                         status={s45Status.miring}
@@ -1745,6 +1849,7 @@ export const StoryLevel: React.FC = () => {
                             inputRef={(el) => { s45InputRefs.current.sinDen1 = el; }}
                             value={s45Answers.sinDen1}
                             onFocus={() => setActiveS45Field('sinDen1')}
+                            onSubmit={handleS45Submit}
                             onChange={(v) => updateS45Field('sinDen1', v)}
                             isActive={activeS45Field === 'sinDen1'}
                             status={s45Status.sinDen1}
@@ -1762,6 +1867,7 @@ export const StoryLevel: React.FC = () => {
                               inputRef={(el) => { s45InputRefs.current.sinDen2 = el; }}
                               value={s45Answers.sinDen2}
                               onFocus={() => setActiveS45Field('sinDen2')}
+                              onSubmit={handleS45Submit}
                               onChange={(v) => updateS45Field('sinDen2', v)}
                               isActive={activeS45Field === 'sinDen2'}
                               status={s45Status.sinDen2}
@@ -1776,6 +1882,7 @@ export const StoryLevel: React.FC = () => {
                             inputRef={(el) => { s45InputRefs.current.sinRatNum = el; }}
                             value={s45Answers.sinRatNum}
                             onFocus={() => setActiveS45Field('sinRatNum')}
+                            onSubmit={handleS45Submit}
                             onChange={(v) => updateS45Field('sinRatNum', v)}
                             isActive={activeS45Field === 'sinRatNum'}
                             status={s45Status.sinRatNum}
@@ -1785,6 +1892,7 @@ export const StoryLevel: React.FC = () => {
                             inputRef={(el) => { s45InputRefs.current.sinRatDen = el; }}
                             value={s45Answers.sinRatDen}
                             onFocus={() => setActiveS45Field('sinRatDen')}
+                            onSubmit={handleS45Submit}
                             onChange={(v) => updateS45Field('sinRatDen', v)}
                             isActive={activeS45Field === 'sinRatDen'}
                             status={s45Status.sinRatDen}
@@ -1799,6 +1907,7 @@ export const StoryLevel: React.FC = () => {
                           inputRef={(el) => { s45InputRefs.current.sinFinalNum = el; }}
                           value={s45Answers.sinFinalNum}
                           onFocus={() => setActiveS45Field('sinFinalNum')}
+                          onSubmit={handleS45Submit}
                           onChange={(v) => updateS45Field('sinFinalNum', v)}
                           isActive={activeS45Field === 'sinFinalNum'}
                           status={s45Status.sinFinalNum}
@@ -1808,6 +1917,7 @@ export const StoryLevel: React.FC = () => {
                           inputRef={(el) => { s45InputRefs.current.sinFinalDen = el; }}
                           value={s45Answers.sinFinalDen}
                           onFocus={() => setActiveS45Field('sinFinalDen')}
+                          onSubmit={handleS45Submit}
                           onChange={(v) => updateS45Field('sinFinalDen', v)}
                           isActive={activeS45Field === 'sinFinalDen'}
                           status={s45Status.sinFinalDen}
@@ -1828,6 +1938,7 @@ export const StoryLevel: React.FC = () => {
                             inputRef={(el) => { s45InputRefs.current.cosDen1 = el; }}
                             value={s45Answers.cosDen1}
                             onFocus={() => setActiveS45Field('cosDen1')}
+                            onSubmit={handleS45Submit}
                             onChange={(v) => updateS45Field('cosDen1', v)}
                             isActive={activeS45Field === 'cosDen1'}
                             status={s45Status.cosDen1}
@@ -1845,6 +1956,7 @@ export const StoryLevel: React.FC = () => {
                               inputRef={(el) => { s45InputRefs.current.cosDen2 = el; }}
                               value={s45Answers.cosDen2}
                               onFocus={() => setActiveS45Field('cosDen2')}
+                              onSubmit={handleS45Submit}
                               onChange={(v) => updateS45Field('cosDen2', v)}
                               isActive={activeS45Field === 'cosDen2'}
                               status={s45Status.cosDen2}
@@ -1859,6 +1971,7 @@ export const StoryLevel: React.FC = () => {
                             inputRef={(el) => { s45InputRefs.current.cosRatNum = el; }}
                             value={s45Answers.cosRatNum}
                             onFocus={() => setActiveS45Field('cosRatNum')}
+                            onSubmit={handleS45Submit}
                             onChange={(v) => updateS45Field('cosRatNum', v)}
                             isActive={activeS45Field === 'cosRatNum'}
                             status={s45Status.cosRatNum}
@@ -1868,6 +1981,7 @@ export const StoryLevel: React.FC = () => {
                             inputRef={(el) => { s45InputRefs.current.cosRatDen = el; }}
                             value={s45Answers.cosRatDen}
                             onFocus={() => setActiveS45Field('cosRatDen')}
+                            onSubmit={handleS45Submit}
                             onChange={(v) => updateS45Field('cosRatDen', v)}
                             isActive={activeS45Field === 'cosRatDen'}
                             status={s45Status.cosRatDen}
@@ -1882,6 +1996,7 @@ export const StoryLevel: React.FC = () => {
                           inputRef={(el) => { s45InputRefs.current.cosFinalNum = el; }}
                           value={s45Answers.cosFinalNum}
                           onFocus={() => setActiveS45Field('cosFinalNum')}
+                          onSubmit={handleS45Submit}
                           onChange={(v) => updateS45Field('cosFinalNum', v)}
                           isActive={activeS45Field === 'cosFinalNum'}
                           status={s45Status.cosFinalNum}
@@ -1891,6 +2006,7 @@ export const StoryLevel: React.FC = () => {
                           inputRef={(el) => { s45InputRefs.current.cosFinalDen = el; }}
                           value={s45Answers.cosFinalDen}
                           onFocus={() => setActiveS45Field('cosFinalDen')}
+                          onSubmit={handleS45Submit}
                           onChange={(v) => updateS45Field('cosFinalDen', v)}
                           isActive={activeS45Field === 'cosFinalDen'}
                           status={s45Status.cosFinalDen}
@@ -1920,7 +2036,7 @@ export const StoryLevel: React.FC = () => {
                       </div>
                     ) : (
                       <span className="font-body text-xs lg:text-sm text-[#E2E8F0]">
-                        Klik kotak input lalu tekan tombol simbol akar jika diperlukan.
+                        Klik kotak input lalu tekan tombol simbol akar (atau ketik <code className="text-[#48DFFF]">sqrt</code>) jika diperlukan.
                       </span>
                     )}
                   </div>
@@ -2007,6 +2123,7 @@ export const StoryLevel: React.FC = () => {
                       <RadicalInput
                         inputRef={(el) => { splitInputRef.current = el; }}
                         value={splitInput}
+                        onSubmit={handleSplitSubmit}
                         onChange={(v) => {
                           setSplitInput(v);
                           if (splitStatus) setSplitStatus(undefined);
@@ -2087,6 +2204,7 @@ export const StoryLevel: React.FC = () => {
                         inputRef={(el) => { s3060InputRefs.current.tegak = el; }}
                         value={s3060Answers.tegak}
                         onFocus={() => setActiveS3060Field('tegak')}
+                        onSubmit={handleS3060Submit}
                         onChange={(v) => updateS3060Field('tegak', v)}
                         isActive={activeS3060Field === 'tegak'}
                         status={s3060Status.tegak}
@@ -2126,6 +2244,7 @@ export const StoryLevel: React.FC = () => {
                           inputRef={(el) => { s3060InputRefs.current.sin60Num1 = el; }}
                           value={s3060Answers.sin60Num1}
                           onFocus={() => setActiveS3060Field('sin60Num1')}
+                          onSubmit={handleS3060Submit}
                           onChange={(v) => updateS3060Field('sin60Num1', v)}
                           isActive={activeS3060Field === 'sin60Num1'}
                           status={s3060Status.sin60Num1}
@@ -2141,6 +2260,7 @@ export const StoryLevel: React.FC = () => {
                             inputRef={(el) => { s3060InputRefs.current.sin60FracNum = el; }}
                             value={s3060Answers.sin60FracNum}
                             onFocus={() => setActiveS3060Field('sin60FracNum')}
+                            onSubmit={handleS3060Submit}
                             onChange={(v) => updateS3060Field('sin60FracNum', v)}
                             isActive={activeS3060Field === 'sin60FracNum'}
                             status={s3060Status.sin60FracNum}
@@ -2151,6 +2271,7 @@ export const StoryLevel: React.FC = () => {
                             inputRef={(el) => { s3060InputRefs.current.sin60FracDen = el; }}
                             value={s3060Answers.sin60FracDen}
                             onFocus={() => setActiveS3060Field('sin60FracDen')}
+                            onSubmit={handleS3060Submit}
                             onChange={(v) => updateS3060Field('sin60FracDen', v)}
                             isActive={activeS3060Field === 'sin60FracDen'}
                             status={s3060Status.sin60FracDen}
@@ -2161,6 +2282,7 @@ export const StoryLevel: React.FC = () => {
                           inputRef={(el) => { s3060InputRefs.current.sin60CoefRad = el; }}
                           value={s3060Answers.sin60CoefRad}
                           onFocus={() => setActiveS3060Field('sin60CoefRad')}
+                          onSubmit={handleS3060Submit}
                           onChange={(v) => updateS3060Field('sin60CoefRad', v)}
                           isActive={activeS3060Field === 'sin60CoefRad'}
                           status={s3060Status.sin60CoefRad}
@@ -2178,6 +2300,7 @@ export const StoryLevel: React.FC = () => {
                           inputRef={(el) => { s3060InputRefs.current.cos30Num1 = el; }}
                           value={s3060Answers.cos30Num1}
                           onFocus={() => setActiveS3060Field('cos30Num1')}
+                          onSubmit={handleS3060Submit}
                           onChange={(v) => updateS3060Field('cos30Num1', v)}
                           isActive={activeS3060Field === 'cos30Num1'}
                           status={s3060Status.cos30Num1}
@@ -2188,6 +2311,7 @@ export const StoryLevel: React.FC = () => {
                           inputRef={(el) => { s3060InputRefs.current.cos30Den1 = el; }}
                           value={s3060Answers.cos30Den1}
                           onFocus={() => setActiveS3060Field('cos30Den1')}
+                          onSubmit={handleS3060Submit}
                           onChange={(v) => updateS3060Field('cos30Den1', v)}
                           isActive={activeS3060Field === 'cos30Den1'}
                           status={s3060Status.cos30Den1}
@@ -2201,6 +2325,7 @@ export const StoryLevel: React.FC = () => {
                             inputRef={(el) => { s3060InputRefs.current.cos30FracNum = el; }}
                             value={s3060Answers.cos30FracNum}
                             onFocus={() => setActiveS3060Field('cos30FracNum')}
+                            onSubmit={handleS3060Submit}
                             onChange={(v) => updateS3060Field('cos30FracNum', v)}
                             isActive={activeS3060Field === 'cos30FracNum'}
                             status={s3060Status.cos30FracNum}
@@ -2211,6 +2336,7 @@ export const StoryLevel: React.FC = () => {
                             inputRef={(el) => { s3060InputRefs.current.cos30FracDen = el; }}
                             value={s3060Answers.cos30FracDen}
                             onFocus={() => setActiveS3060Field('cos30FracDen')}
+                            onSubmit={handleS3060Submit}
                             onChange={(v) => updateS3060Field('cos30FracDen', v)}
                             isActive={activeS3060Field === 'cos30FracDen'}
                             status={s3060Status.cos30FracDen}
@@ -2221,6 +2347,7 @@ export const StoryLevel: React.FC = () => {
                           inputRef={(el) => { s3060InputRefs.current.cos30CoefRad = el; }}
                           value={s3060Answers.cos30CoefRad}
                           onFocus={() => setActiveS3060Field('cos30CoefRad')}
+                          onSubmit={handleS3060Submit}
                           onChange={(v) => updateS3060Field('cos30CoefRad', v)}
                           isActive={activeS3060Field === 'cos30CoefRad'}
                           status={s3060Status.cos30CoefRad}
@@ -2238,6 +2365,7 @@ export const StoryLevel: React.FC = () => {
                           inputRef={(el) => { s3060InputRefs.current.cos60Num = el; }}
                           value={s3060Answers.cos60Num}
                           onFocus={() => setActiveS3060Field('cos60Num')}
+                          onSubmit={handleS3060Submit}
                           onChange={(v) => updateS3060Field('cos60Num', v)}
                           isActive={activeS3060Field === 'cos60Num'}
                           status={s3060Status.cos60Num}
@@ -2248,6 +2376,7 @@ export const StoryLevel: React.FC = () => {
                           inputRef={(el) => { s3060InputRefs.current.cos60Den = el; }}
                           value={s3060Answers.cos60Den}
                           onFocus={() => setActiveS3060Field('cos60Den')}
+                          onSubmit={handleS3060Submit}
                           onChange={(v) => updateS3060Field('cos60Den', v)}
                           isActive={activeS3060Field === 'cos60Den'}
                           status={s3060Status.cos60Den}
@@ -2336,6 +2465,7 @@ export const StoryLevel: React.FC = () => {
                   </table>
                 </div>
                 <button
+                  type="button"
                   onClick={() => {
                     playSfx('ui-click');
                     advanceStory();
@@ -2375,6 +2505,7 @@ export const StoryLevel: React.FC = () => {
                   </div>
                 </div>
                 <button
+                  type="button"
                   onClick={() => {
                     playSfx('ui-click');
                     advanceStory();
@@ -2624,6 +2755,7 @@ export const StoryLevel: React.FC = () => {
                 </p>
 
                 <button
+                  type="button"
                   onClick={() => {
                     playSfx('ui-click');
                     advanceStory();
@@ -2655,9 +2787,20 @@ export const StoryLevel: React.FC = () => {
         <SpaceCyberStyles />
         <img src={currentScene.bg || '/assets/bg-kabin-hologram1.jpg'} alt="" className="fixed inset-0 w-full h-full object-cover opacity-20 pointer-events-none" />
         <div className="fixed inset-0 space-grid-overlay pointer-events-none"></div>
-        
+
         <header className="relative z-10 shrink-0 px-3.5 py-2.5 lg:px-6 border-b border-[#48DFFF]/30 bg-[#0B1426]/95 backdrop-blur-xl flex justify-between items-center gap-2 pt-[max(0.65rem,env(safe-area-inset-top))]">
           <div className="flex items-center gap-2.5 min-w-0">
+            <button
+              type="button"
+              onClick={() => {
+                playSfx('ui-click');
+                navigate('/map');
+              }}
+              title="Kembali ke Peta Sektor"
+              className="space-btn shrink-0 p-2 bg-[#111D32] border border-[#48DFFF]/50 text-[#48DFFF] hover:bg-[#48DFFF] hover:text-[#070E1C] cursor-pointer"
+            >
+              <ArrowLeft className="w-4 h-4" />
+            </button>
             <div className={`w-8 h-8 sm:w-9 sm:h-9 shrink-0 rounded-lg border flex items-center justify-center transition-colors ${
               scanStatusAlert
                 ? 'border-[#FF2D55] bg-[#3B0A18] text-[#FF859D]'
@@ -2715,7 +2858,7 @@ export const StoryLevel: React.FC = () => {
                 Sinyal belum tepat — periksa bantuan di bawah
               </div>
             )}
-            
+
             {/* DI HP (< lg): Lingkaran Radar + Tombol sin(θ)/cos(θ) berdampingan; DI LAPTOP (lg:): Persis seperti semula */}
             <div className="w-full flex lg:flex-col items-center justify-around lg:justify-center gap-3 my-auto">
               <div className={`relative w-32 h-32 sm:w-36 sm:h-36 lg:w-52 lg:h-52 aspect-square shrink-0 rounded-full border-2 flex items-center justify-center transition-colors bg-[#070E1C] ${
@@ -2727,7 +2870,7 @@ export const StoryLevel: React.FC = () => {
                 <div className="w-24 h-24 sm:w-28 sm:h-28 lg:w-40 lg:h-40 aspect-square rounded-full border border-[#48DFFF]/25 flex items-center justify-center">
                   <div className="w-14 h-14 sm:w-16 sm:h-16 lg:w-24 lg:h-24 aspect-square rounded-full border border-[#48DFFF]/25" />
                 </div>
-                
+
                 <span className="absolute right-1.5 lg:right-2 top-1/2 -translate-y-1/2 font-tech text-[9px] lg:text-[10px] text-[#FFFFFF]">0°</span>
                 <span className="absolute top-1 lg:top-1.5 left-1/2 -translate-x-1/2 font-tech text-[9px] lg:text-[10px] text-[#FFFFFF]">90°</span>
                 <span className="absolute left-1.5 lg:left-2 top-1/2 -translate-y-1/2 font-tech text-[9px] lg:text-[10px] text-[#FFFFFF]">180°</span>
@@ -2769,7 +2912,7 @@ export const StoryLevel: React.FC = () => {
                     fill={mode === 'SIN' ? '#48DFFF' : '#D946EF'}
                   />
                 </svg>
-                
+
                 <div className="absolute z-20 w-11 h-11 sm:w-12 sm:h-12 lg:w-14 lg:h-14 aspect-square flex items-center justify-center bg-[#0B1426] rounded-full border border-[#48DFFF]/55">
                   <div className="text-xs sm:text-sm lg:text-base font-bold font-heading text-[#FFFFFF]">{angle}°</div>
                 </div>
@@ -2819,16 +2962,16 @@ export const StoryLevel: React.FC = () => {
               <div className="flex items-center justify-between font-tech text-[11px] sm:text-xs text-[#CBD5E1]">
                 <span>0°</span><span className="text-[#48DFFF]">GESER BESAR SUDUT θ</span><span>360°</span>
               </div>
-              <input 
-                type="range" min="0" max="360" step="1" 
-                value={angle} 
+              <input
+                type="range" min="0" max="360" step="1"
+                value={angle}
                 onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
                   setAngle(Number(e.target.value));
                   playSfx('angle-tick');
                   if (scanStatusAlert) setScanStatusAlert(false);
-                }} 
-                className="w-full accent-[#48DFFF] cursor-pointer h-2.5" 
-                disabled={isSimulationComplete} 
+                }}
+                className="w-full accent-[#48DFFF] cursor-pointer h-2.5"
+                disabled={isSimulationComplete}
               />
 
               {/* TOMBOL PENYESUAIAN PRESISI UNTUK LAYAR SENTUH HP */}
@@ -2936,11 +3079,11 @@ export const StoryLevel: React.FC = () => {
                 </>
               )}
             </p>
-            
+
             <div className="h-[255px] sm:h-[280px] lg:h-auto lg:flex-1 shrink-0 lg:shrink w-full bg-[#070E1C] border border-[#48DFFF]/30 rounded-lg relative overflow-hidden">
-               <canvas ref={canvasRef} width={600} height={300} className="w-full h-full block"></canvas>
+              <canvas ref={canvasRef} width={600} height={300} className="w-full h-full block"></canvas>
             </div>
-            
+
             <div className={`mt-2.5 p-2.5 lg:p-3 rounded-lg flex flex-col gap-1.5 transition-colors border ${
               isSimulationComplete
                 ? 'bg-[#48DFFF]/15 border-[#48DFFF]/70'
@@ -2957,13 +3100,18 @@ export const StoryLevel: React.FC = () => {
                     {isSimulationComplete ? 'Semua koordinat ranjau berhasil direkam.' : scanStatusMsg}
                   </p>
                 </div>
-                
+
                 {!isSimulationComplete ? (
-                  <button onClick={handleScan} className="space-btn shrink-0 w-full sm:w-auto justify-center px-4 py-2.5 bg-[#3978F6] hover:bg-[#48DFFF] text-[#FFFFFF] hover:text-[#070E1C] font-ui font-bold text-xs lg:text-sm shadow-[0_0_16px_rgba(57,120,246,0.35)] flex items-center gap-1.5 cursor-pointer">
+                  <button
+                    type="button"
+                    onClick={handleScan}
+                    className="space-btn shrink-0 w-full sm:w-auto justify-center px-4 py-2.5 bg-[#3978F6] hover:bg-[#48DFFF] text-[#FFFFFF] hover:text-[#070E1C] font-ui font-bold text-xs lg:text-sm shadow-[0_0_16px_rgba(57,120,246,0.35)] flex items-center gap-1.5 cursor-pointer"
+                  >
                     <Target className="w-4 h-4"/> PINDAI SINYAL
                   </button>
                 ) : (
                   <button
+                    type="button"
                     onClick={() => {
                       playSfx('ui-click');
                       advanceStory();
@@ -3000,6 +3148,7 @@ export const BossStage: React.FC = () => {
   const [bossHp, setBossHp] = useState<number>(100);
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
+  const [bossShakeKey, setBossShakeKey] = useState<number>(0);
 
   useEffect(() => {
     playBgm('/assets/bgm-exploration.mp3');
@@ -3046,6 +3195,7 @@ export const BossStage: React.FC = () => {
     } else if (opt) {
       playSfx('error');
       setFeedback(opt.hint);
+      setBossShakeKey(prev => prev + 1);
     }
   };
 
@@ -3057,6 +3207,7 @@ export const BossStage: React.FC = () => {
       <header className="relative z-10 shrink-0 flex items-center justify-between gap-2 border-b border-[#D946EF]/40 pb-3">
         <div className="flex items-center gap-2.5 min-w-0">
           <button
+            type="button"
             onClick={() => {
               playSfx('ui-click');
               navigate('/map');
@@ -3071,7 +3222,12 @@ export const BossStage: React.FC = () => {
         <AudioToggleButton />
       </header>
 
-      <main className="relative z-10 max-w-3xl mx-auto w-full my-auto py-4">
+      <main
+        key={bossShakeKey}
+        className={`relative z-10 max-w-3xl mx-auto w-full my-auto py-4 ${
+          bossShakeKey > 0 && feedback && bossHp > 0 ? 'trigoverse-shake' : ''
+        }`}
+      >
         <div className="bg-[#0B1426]/95 border border-[#D946EF]/55 holo-shell p-4 sm:p-6 lg:p-8 backdrop-blur-md shadow-[0_0_40px_rgba(7,14,28,0.85)]">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
             <h2 className="font-heading font-bold text-[#F5D0FE] text-base sm:text-lg">SISTEM INDUK KASTOLAN V.3</h2>
@@ -3089,6 +3245,7 @@ export const BossStage: React.FC = () => {
                 {question.options.map((opt) => (
                   <button
                     key={opt.id}
+                    type="button"
                     onClick={() => {
                       playSfx('ui-click');
                       setSelectedAnswer(opt.id);
@@ -3115,6 +3272,7 @@ export const BossStage: React.FC = () => {
                 </div>
               )}
               <button
+                type="button"
                 onClick={handleAttack}
                 disabled={selectedAnswer === null}
                 className="space-btn cursor-pointer w-full py-3 bg-[#3978F6] hover:bg-[#48DFFF] disabled:opacity-50 text-[#FFFFFF] hover:text-[#070E1C] font-ui font-bold text-xs sm:text-sm tracking-wider"
@@ -3126,6 +3284,7 @@ export const BossStage: React.FC = () => {
             <div className="text-center py-4 sm:py-6 space-y-4">
               <h3 className="font-heading font-bold text-lg sm:text-2xl text-[#48DFFF]">PROGRAM PERUSAK BERHASIL DIBERSIHKAN!</h3>
               <button
+                type="button"
                 onClick={() => {
                   playSfx('ui-click');
                   navigate('/quotes');
@@ -3173,6 +3332,7 @@ export const EndQuotes: React.FC = () => {
         <div className="flex items-center gap-2 shrink-0">
           <AudioToggleButton />
           <button
+            type="button"
             onClick={() => {
               playSfx('ui-click');
               navigate('/menu');
@@ -3205,12 +3365,14 @@ export const EndQuotes: React.FC = () => {
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
             <button
+              type="button"
               onClick={handlePlayAgain}
               className="space-btn cursor-pointer w-full sm:w-auto px-6 py-3 bg-[#48DFFF] hover:bg-[#FFFFFF] text-[#070E1C] font-ui text-xs lg:text-sm font-bold tracking-wider uppercase"
             >
               MAIN LAGI DARI AWAL
             </button>
             <button
+              type="button"
               onClick={() => {
                 playSfx('ui-click');
                 navigate('/menu');
@@ -3250,7 +3412,11 @@ export const MainMenu: React.FC = () => {
 
       <header className="relative z-10 shrink-0 flex items-center justify-between gap-2 border-b border-[#48DFFF]/30 pb-3">
         <div className="flex items-center gap-2 min-w-0">
-          <button onClick={() => goWithAudio('/')} className="space-btn shrink-0 cursor-pointer p-2 bg-[#111D32] border border-[#48DFFF]/45 hover:border-[#48DFFF] text-[#48DFFF] mr-1">
+          <button
+            type="button"
+            onClick={() => goWithAudio('/')}
+            className="space-btn shrink-0 cursor-pointer p-2 bg-[#111D32] border border-[#48DFFF]/45 hover:border-[#48DFFF] text-[#48DFFF] mr-1"
+          >
             <ArrowLeft className="w-4 h-4" />
           </button>
           <span className="w-2.5 h-2.5 rounded-full bg-[#48DFFF] animate-pulse shrink-0" />
@@ -3271,6 +3437,7 @@ export const MainMenu: React.FC = () => {
         </div>
 
         <button
+          type="button"
           onClick={() => goWithAudio('/')}
           className="space-btn cursor-pointer w-full p-3.5 bg-[#111D32] hover:bg-[#3978F6]/25 border border-[#48DFFF]/40 hover:border-[#48DFFF] text-left font-ui text-xs sm:text-sm font-bold flex items-center justify-between group"
         >
@@ -3282,6 +3449,7 @@ export const MainMenu: React.FC = () => {
         </button>
 
         <button
+          type="button"
           onClick={() => goWithAudio('/intro')}
           className="space-btn cursor-pointer w-full p-3.5 bg-[#111D32] hover:bg-[#3978F6]/25 border border-[#48DFFF]/40 hover:border-[#48DFFF] text-left font-ui text-xs sm:text-sm font-bold flex items-center justify-between group"
         >
@@ -3293,6 +3461,7 @@ export const MainMenu: React.FC = () => {
         </button>
 
         <button
+          type="button"
           onClick={() => goWithAudio('/confirmation')}
           className="space-btn cursor-pointer w-full p-3.5 bg-[#111D32] hover:bg-[#3978F6]/25 border border-[#48DFFF]/40 hover:border-[#48DFFF] text-left font-ui text-xs sm:text-sm font-bold flex items-center justify-between group"
         >
@@ -3304,6 +3473,7 @@ export const MainMenu: React.FC = () => {
         </button>
 
         <button
+          type="button"
           onClick={() => goWithAudio('/map')}
           className="space-btn cursor-pointer w-full p-3.5 bg-[#111D32] hover:bg-[#3978F6]/25 border border-[#48DFFF]/40 hover:border-[#48DFFF] text-left font-ui text-xs sm:text-sm font-bold flex items-center justify-between group"
         >
@@ -3315,6 +3485,7 @@ export const MainMenu: React.FC = () => {
         </button>
 
         <button
+          type="button"
           onClick={() => goWithAudio('/boss')}
           className="space-btn cursor-pointer w-full p-3.5 bg-[#111D32] hover:bg-[#D946EF]/20 border border-[#D946EF]/50 hover:border-[#D946EF] text-left font-ui text-xs sm:text-sm font-bold flex items-center justify-between group"
         >
