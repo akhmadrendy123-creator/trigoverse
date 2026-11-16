@@ -435,11 +435,46 @@ const RadicalInput: React.FC<RadicalInputProps> = ({
 
 const HALF_FRACTION_TOKEN = '{{HALF_FRACTION}}';
 const SIN_OVER_COS_TOKEN = '{{SIN_OVER_COS}}';
+const COS_OVER_SIN_TOKEN = '{{COS_OVER_SIN}}';
+const ONE_OVER_SIN_TOKEN = '{{ONE_OVER_SIN}}';
+const ONE_OVER_COS_TOKEN = '{{ONE_OVER_COS}}';
+const ONE_OVER_TAN_TOKEN = '{{ONE_OVER_TAN}}';
+const ONE_OVER_CSC_TOKEN = '{{ONE_OVER_CSC}}';
+const ONE_OVER_SEC_TOKEN = '{{ONE_OVER_SEC}}';
+const ONE_OVER_COT_TOKEN = '{{ONE_OVER_COT}}';
+const DEPAN_OVER_MIRING_TOKEN = '{{DEPAN_OVER_MIRING}}';
+const SAMPING_OVER_MIRING_TOKEN = '{{SAMPING_OVER_MIRING}}';
+const DEPAN_OVER_SAMPING_TOKEN = '{{DEPAN_OVER_SAMPING}}';
+const MIRING_OVER_DEPAN_TOKEN = '{{MIRING_OVER_DEPAN}}';
+const MIRING_OVER_SAMPING_TOKEN = '{{MIRING_OVER_SAMPING}}';
+const SAMPING_OVER_DEPAN_TOKEN = '{{SAMPING_OVER_DEPAN}}';
 const SQRT_3_TOKEN = '{{SQRT_3}}';
 const TAN_N_FORMULA_TOKEN = '{{TAN_N_FORMULA}}';
 
+const MATH_TOKEN_LIST = [
+  HALF_FRACTION_TOKEN,
+  SIN_OVER_COS_TOKEN,
+  COS_OVER_SIN_TOKEN,
+  ONE_OVER_SIN_TOKEN,
+  ONE_OVER_COS_TOKEN,
+  ONE_OVER_TAN_TOKEN,
+  ONE_OVER_CSC_TOKEN,
+  ONE_OVER_SEC_TOKEN,
+  ONE_OVER_COT_TOKEN,
+  DEPAN_OVER_MIRING_TOKEN,
+  SAMPING_OVER_MIRING_TOKEN,
+  DEPAN_OVER_SAMPING_TOKEN,
+  MIRING_OVER_DEPAN_TOKEN,
+  MIRING_OVER_SAMPING_TOKEN,
+  SAMPING_OVER_DEPAN_TOKEN,
+  SQRT_3_TOKEN,
+  TAN_N_FORMULA_TOKEN,
+];
+
 const MathText: React.FC<{ text: string }> = ({ text }) => {
-  const parts = text.split(/(\{\{HALF_FRACTION\}\}|\{\{SIN_OVER_COS\}\}|\{\{SQRT_3\}\}|\{\{TAN_N_FORMULA\}\})/g);
+  const parts = text.split(
+    /(\{\{(?:HALF_FRACTION|SIN_OVER_COS|COS_OVER_SIN|ONE_OVER_SIN|ONE_OVER_COS|ONE_OVER_TAN|ONE_OVER_CSC|ONE_OVER_SEC|ONE_OVER_COT|DEPAN_OVER_MIRING|SAMPING_OVER_MIRING|DEPAN_OVER_SAMPING|MIRING_OVER_DEPAN|MIRING_OVER_SAMPING|SAMPING_OVER_DEPAN|SQRT_3|TAN_N_FORMULA)\}\})/g
+  );
   return (
     <>
       {parts.map((part, index) => (
@@ -448,6 +483,32 @@ const MathText: React.FC<{ text: string }> = ({ text }) => {
             <MathFraction top="1" bottom="2" lineClassName="border-current" />
           ) : part === SIN_OVER_COS_TOKEN ? (
             <MathFraction top="sin θ" bottom="cos θ" lineClassName="border-current" />
+          ) : part === COS_OVER_SIN_TOKEN ? (
+            <MathFraction top="cos θ" bottom="sin θ" lineClassName="border-current" />
+          ) : part === ONE_OVER_SIN_TOKEN ? (
+            <MathFraction top="1" bottom="sin θ" lineClassName="border-current" />
+          ) : part === ONE_OVER_COS_TOKEN ? (
+            <MathFraction top="1" bottom="cos θ" lineClassName="border-current" />
+          ) : part === ONE_OVER_TAN_TOKEN ? (
+            <MathFraction top="1" bottom="tan θ" lineClassName="border-current" />
+          ) : part === ONE_OVER_CSC_TOKEN ? (
+            <MathFraction top="1" bottom="csc θ" lineClassName="border-current" />
+          ) : part === ONE_OVER_SEC_TOKEN ? (
+            <MathFraction top="1" bottom="sec θ" lineClassName="border-current" />
+          ) : part === ONE_OVER_COT_TOKEN ? (
+            <MathFraction top="1" bottom="cot θ" lineClassName="border-current" />
+          ) : part === DEPAN_OVER_MIRING_TOKEN ? (
+            <MathFraction top="Depan" bottom="Miring" lineClassName="border-current" />
+          ) : part === SAMPING_OVER_MIRING_TOKEN ? (
+            <MathFraction top="Samping" bottom="Miring" lineClassName="border-current" />
+          ) : part === DEPAN_OVER_SAMPING_TOKEN ? (
+            <MathFraction top="Depan" bottom="Samping" lineClassName="border-current" />
+          ) : part === MIRING_OVER_DEPAN_TOKEN ? (
+            <MathFraction top="Miring" bottom="Depan" lineClassName="border-current" />
+          ) : part === MIRING_OVER_SAMPING_TOKEN ? (
+            <MathFraction top="Miring" bottom="Samping" lineClassName="border-current" />
+          ) : part === SAMPING_OVER_DEPAN_TOKEN ? (
+            <MathFraction top="Samping" bottom="Depan" lineClassName="border-current" />
           ) : part === SQRT_3_TOKEN ? (
             <MathSqrt>3</MathSqrt>
           ) : part === TAN_N_FORMULA_TOKEN ? (
@@ -1039,6 +1100,607 @@ const initialSegitiga3060Answers: Segitiga3060Fields = {
   cos60Den: '',
 };
 
+
+// ============================================================================
+// DATA ADEGAN & KOMPONEN UTAMA SEKTOR 2: KODE IDENTITAS (/story/2)
+// ============================================================================
+
+type Sector2Scene = {
+  type: 'dialogue' | 'module';
+  bg: string;
+  char?: string;
+  speaker?: string;
+  tail?: 'left' | 'right';
+  text?: string;
+  moduleId?: 'ar-book-tan' | 'ar-book-cot' | 'ar-book-pythagoras' | 'simulator-sinyal-sirkuit';
+  moduleTitle?: string;
+  moduleCode?: string;
+  moduleSrc?: string;
+  moduleHint?: string;
+};
+
+const sektor2Sequence: Sector2Scene[] = [
+  // Halaman 1 - Eksterior kilang minyak lepas pantai Ultra Oceanic-X
+  {
+    type: 'dialogue',
+    bg: '/assets/bg-kilang-luar.jpg',
+    char: '/assets/mikael-terbang.png',
+    speaker: 'MIKAEL',
+    tail: 'left',
+    text: 'Kita sampai, El. Sistem pertahanan luarnya sepi, tapi aku yakin ada sistem pertahanan lain yang lebih kuat di pusat kilang.',
+  },
+  // Halaman 2 - Gedung pusat kendali energi DEEP-X1
+  {
+    type: 'dialogue',
+    bg: '/assets/bg-bangunan-utama.jpg',
+    char: '/assets/kaela-terbang.png',
+    speaker: 'KAELA',
+    tail: 'right',
+    text: 'Benar, Kel. Pusat kilang ada di bangunan di depan kita. Para teroris pasti berada di sana. Di sanalah mereka bisa mengontrol semua energi yang dihasilkan oleh kilang minyak raksasa ini.',
+  },
+  // Halaman 3 - Gerbang baja utama terkunci (AKSES DITOLAK)
+  {
+    type: 'dialogue',
+    bg: '/assets/bg-pintu-terkunci.jpg',
+    char: '/assets/mikael-terbang.png',
+    speaker: 'MIKAEL',
+    tail: 'left',
+    text: 'Waduh, terkunci! El, kita harus paham tentang identitas trigonometri. Apakah kamu paham? Terus, apa kamu tahu maksud dari kode-kode baru ini?',
+  },
+  // Halaman 4 - Kaela mencoba memindai panel gerbang
+  {
+    type: 'dialogue',
+    bg: '/assets/bg-pintu-terkunci.jpg',
+    char: '/assets/kaela-terbang.png',
+    speaker: 'KAELA',
+    tail: 'right',
+    text: 'Ini kode tingkat lanjut milik Ultra Oceanic-X. Kita harus mencari petunjuk untuk memecahkannya.',
+  },
+  // Halaman 5 - Tampak luar Gudang Arsip & Logistik Sektor B
+  {
+    type: 'dialogue',
+    bg: '/assets/bg-gudang-luar.jpg',
+    char: '/assets/mikael-terbang.png',
+    speaker: 'MIKAEL',
+    tail: 'left',
+    text: 'Lihat itu, El. Sepertinya itu gudang lama. Kita bisa mencari informasi di sana.',
+  },
+  // Halaman 6 - Interior gudang arsip remang-remang
+  {
+    type: 'dialogue',
+    bg: '/assets/bg-gudang-dalam.jpg',
+    char: '/assets/mikael-terbang.png',
+    speaker: 'MIKAEL',
+    tail: 'left',
+    text: 'Tidak ada kunci digital di pintu ini. Aku buka sekarang. Siaga, El!',
+  },
+  {
+    type: 'dialogue',
+    bg: '/assets/bg-gudang-dalam.jpg',
+    char: '/assets/kaela-terbang.png',
+    speaker: 'KAELA',
+    tail: 'right',
+    text: 'Aman, tidak ada penjaga di dalam. Coba periksa area meja kerja di sudut ruangan itu, Kel!',
+  },
+  // Halaman 7 - Meja kerja kayu dengan buku catatan terbuka & tutup pulpen terbuka
+  {
+    type: 'dialogue',
+    bg: '/assets/bg-meja-buku.jpg',
+    char: '/assets/mikael-terbang.png',
+    speaker: 'MIKAEL',
+    tail: 'left',
+    text: 'El, lihat ini! Bukankah itu sebuah buku? Bagaimana bisa benda ini ada di tempat secanggih ini? Dan sepertinya, buku itu baru saja ditulisi sesuatu, karena tutup pulpennya terbuka.',
+  },
+  // Halaman 8 - Membuka buku catatan
+  {
+    type: 'dialogue',
+    bg: '/assets/bg-meja-buku.jpg',
+    char: '/assets/kaela-terbang.png',
+    speaker: 'KAELA',
+    tail: 'right',
+    text: 'Bisa jadi, di buku inilah misteri sandi itu tersimpan. Ayo kita buka buku ini, Kel.',
+  },
+  // Halaman 9 - Halaman buku kuno tulisan tangan Profesor Sean
+  {
+    type: 'dialogue',
+    bg: '/assets/bg-buku-kuno.jpg',
+    char: '/assets/kaela-terbang.png',
+    speaker: 'KAELA',
+    tail: 'right',
+    text: 'Aduh, ini tulisan apa ya? Aku sama sekali tidak tahu arti dari tulisan ini.',
+  },
+  {
+    type: 'dialogue',
+    bg: '/assets/bg-buku-kuno.jpg',
+    char: '/assets/mikael-terbang.png',
+    speaker: 'MIKAEL',
+    tail: 'left',
+    text: 'Wah, aku tahu tulisan ini, El. Orang tuaku punya banyak buku dengan huruf seperti ini. Ini adalah huruf kuno yang digunakan oleh bangsa kita dulu. Sekarang sudah punah sih karena digantikan oleh teknologi.',
+  },
+  {
+    type: 'dialogue',
+    bg: '/assets/bg-buku-kuno.jpg',
+    char: '/assets/kaela-terbang.png',
+    speaker: 'KAELA',
+    tail: 'right',
+    text: 'Sayang sekali, ya. Harusnya teknologi bisa membantu melestarikan budaya, bukan malah menghilangkannya. Emang, apa tulisannya, Kel?',
+  },
+  {
+    type: 'dialogue',
+    bg: '/assets/bg-buku-kuno.jpg',
+    char: '/assets/mikael-terbang.png',
+    speaker: 'MIKAEL',
+    tail: 'left',
+    text: '“Aku adalah Profesor Sean, kepala kilang ini. Aku menulis menggunakan aksara kuno, berharap para teroris tidak bisa membacanya. Mereka telah mengganti kode masuk menggunakan identitas trigonometri. Bagi siapa pun yang bisa membaca tulisan ini, pahami apa yang saya tuliskan di bawah ini supaya kalian bisa membuka pintu masuk bangunan utama.”',
+  },
+  {
+    type: 'dialogue',
+    bg: '/assets/bg-buku-kuno.jpg',
+    char: '/assets/kaela-terbang.png',
+    speaker: 'KAELA',
+    tail: 'right',
+    text: 'Ini adalah kunci jawaban kita, El. Ayo segera kita pelajari. Kita harus bisa segera membuka pintu bangunan utama.',
+  },
+  // Halaman 10 - Identitas Kebalikan (Kosekan)
+  {
+    type: 'dialogue',
+    bg: '/assets/bg-buku-kuno.jpg',
+    char: '/assets/mikael-terbang.png',
+    speaker: 'MIKAEL',
+    tail: 'left',
+    text: `Yang pertama adalah Identitas Kebalikan. Di sini, kita akan mengenal sekan, kosekan, dan kotangen. Kosekan adalah kebalikan dari sin θ. Karena rumus sin θ = ${DEPAN_OVER_MIRING_TOKEN}, maka csc θ = ${MIRING_OVER_DEPAN_TOKEN}, sehingga diperoleh csc θ = ${ONE_OVER_SIN_TOKEN} dan sin θ = ${ONE_OVER_CSC_TOKEN}.`,
+  },
+  // Halaman 11 - Identitas Kebalikan (Sekan & Kotangen)
+  {
+    type: 'dialogue',
+    bg: '/assets/bg-buku-kuno.jpg',
+    char: '/assets/mikael-terbang.png',
+    speaker: 'MIKAEL',
+    tail: 'left',
+    text: `Lalu, sekan adalah kebalikan dari cos θ. Karena cos θ = ${SAMPING_OVER_MIRING_TOKEN}, maka sec θ = ${MIRING_OVER_SAMPING_TOKEN}, sehingga sec θ = ${ONE_OVER_COS_TOKEN}. Dan terakhir, kotangen adalah kebalikan dari tan θ: karena tan θ = ${DEPAN_OVER_SAMPING_TOKEN}, maka cot θ = ${SAMPING_OVER_DEPAN_TOKEN}, sehingga cot θ = ${ONE_OVER_TAN_TOKEN}.`,
+  },
+  // Halaman 12 - Interior gudang arsip (Persiapan Identitas Perbandingan)
+  {
+    type: 'dialogue',
+    bg: '/assets/bg-gudang-dalam.jpg',
+    char: '/assets/kaela-terbang.png',
+    speaker: 'KAELA',
+    tail: 'right',
+    text: 'Ohh, aku paham bentuk identitas kebalikan ini. Terima kasih, Kel.',
+  },
+  {
+    type: 'dialogue',
+    bg: '/assets/bg-gudang-dalam.jpg',
+    char: '/assets/mikael-terbang.png',
+    speaker: 'MIKAEL',
+    tail: 'left',
+    text: 'Masih ada lagi, El. Yang berikutnya namanya Identitas Perbandingan, digunakan untuk mengubah bentuk tan θ dan cot θ menjadi sinus dan kosinus. Buku ini menyebutkan asal-usul rumus itu, tapi kita butuh alat khusus untuk membaca aksara kuno di lembar ini.',
+  },
+  {
+    type: 'dialogue',
+    bg: '/assets/bg-gudang-dalam.jpg',
+    char: '/assets/kaela-terbang.png',
+    speaker: 'KAELA',
+    tail: 'right',
+    text: 'Waduh, apakah kamu punya, Kel? Aku nggak punya alat kayak gitu.',
+  },
+  // Halaman 13 - Interior gudang arsip (Latar belakang alat dekoder budaya Mikael)
+  {
+    type: 'dialogue',
+    bg: '/assets/bg-gudang-dalam.jpg',
+    char: '/assets/mikael-terbang.png',
+    speaker: 'MIKAEL',
+    tail: 'left',
+    text: 'Tenang saja, aku punya. Keluargaku sangat menghargai budaya dan sering membuat alat untuk melestarikan aksara negeri ini. Aku masuk ke agensi ini supaya bisa diam-diam melestarikan budaya melalui teknologi buatanku sendiri.',
+  },
+  {
+    type: 'dialogue',
+    bg: '/assets/bg-gudang-dalam.jpg',
+    char: '/assets/kaela-terbang.png',
+    speaker: 'KAELA',
+    tail: 'right',
+    text: 'Wah, kamu hebat, Kel. Aku akan mendukungmu untuk melestarikan budaya bangsa kita. Kalau begitu, ayo kita pecahkan kode ini dan selesaikan misi kita secepatnya!',
+  },
+  // Halaman 14a - Buku kuno + AR Book Decoder (Identitas Perbandingan tan θ)
+  {
+    type: 'dialogue',
+    bg: '/assets/bg-buku-kuno.jpg',
+    char: '/assets/mikael-terbang.png',
+    speaker: 'MIKAEL',
+    tail: 'left',
+    text: `Nah, di buku ini dijelaskan kalau asal rumus tan θ = ${SIN_OVER_COS_TOKEN} menggunakan aturan depan, samping, dan miring. Karena tan θ = ${DEPAN_OVER_SAMPING_TOKEN}, kita bagi pembilang dan penyebutnya dengan sisi Miring. Ayo aktifkan AR Book Decoder untuk memindai penurunannya!`,
+  },
+  {
+    type: 'module',
+    bg: '/assets/bg-buku-kuno.jpg',
+    moduleId: 'ar-book-tan',
+    moduleTitle: 'AR BOOK DECODER // IDENTITAS PERBANDINGAN (TAN θ)',
+    moduleCode: 'AR-DEC-01',
+    moduleSrc: '/modules/ar-book-tan.html',
+    moduleHint: 'Klik tombol Pindai Aksara Kuno lalu konversi masing-masing bagian pecahan menjadi sin θ dan cos θ.',
+  },
+  // Halaman 14b - Buku kuno + AR Book Decoder (Identitas Kotangen cot θ)
+  {
+    type: 'dialogue',
+    bg: '/assets/bg-buku-kuno.jpg',
+    char: '/assets/mikael-terbang.png',
+    speaker: 'MIKAEL',
+    tail: 'left',
+    text: `Menggunakan logika yang sama, kita juga bisa mengubah cot θ menjadi bentuk sinus dan kosinus! Karena kita sudah tahu cot θ = ${ONE_OVER_TAN_TOKEN}, kita tinggal mensubstitusikan tan θ = ${SIN_OVER_COS_TOKEN}. Mari pindai halaman berikutnya!`,
+  },
+  {
+    type: 'module',
+    bg: '/assets/bg-buku-kuno.jpg',
+    moduleId: 'ar-book-cot',
+    moduleTitle: 'AR BOOK DECODER // IDENTITAS KOTANGEN (COT θ)',
+    moduleCode: 'AR-DEC-02',
+    moduleSrc: '/modules/ar-book-cot.html',
+    moduleHint: 'Ikuti tahapan dekoder pada buku kuno hingga bentuk akhir cot θ = cos θ / sin θ terkunci.',
+  },
+  // Halaman 15 - Interior gudang arsip (Penurunan Identitas Pythagoras dasar dari lingkaran satuan r = 1)
+  {
+    type: 'dialogue',
+    bg: '/assets/bg-gudang-dalam.jpg',
+    char: '/assets/kaela-terbang.png',
+    speaker: 'KAELA',
+    tail: 'right',
+    text: 'Kel, lihat ini! Ada gambar lingkaran berjari-jari 1 di lembar berikutnya pada buku ini. Kita bisa pakai segitiga siku-siku di dalam lingkaran ini untuk menurunkan Identitas Pythagoras!',
+  },
+  {
+    type: 'dialogue',
+    bg: '/assets/bg-gudang-dalam.jpg',
+    char: '/assets/mikael-terbang.png',
+    speaker: 'MIKAEL',
+    tail: 'left',
+    text: `Benar juga! Karena jari-jari lingkaran bernilai 1, panjang sisi miring segitiganya adalah 1. Lalu sisi alas adalah sisi samping sudut θ sehingga cos θ = ${SAMPING_OVER_MIRING_TOKEN} = samping, dan sisi tegak adalah sisi depan sudut θ sehingga sin θ = ${DEPAN_OVER_MIRING_TOKEN} = depan.`,
+  },
+  {
+    type: 'dialogue',
+    bg: '/assets/bg-gudang-dalam.jpg',
+    char: '/assets/mikael-terbang.png',
+    speaker: 'MIKAEL',
+    tail: 'left',
+    text: 'Jika kita gabungkan dengan Teorema Pythagoras a² + b² = c², maka diperoleh bentuk identitas Pythagoras paling dasar: sin²θ + cos²θ = 1!',
+  },
+  // Halaman 16 - Buku kuno + AR Book Decoder (Identitas Pythagoras Turunan)
+  {
+    type: 'dialogue',
+    bg: '/assets/bg-buku-kuno.jpg',
+    char: '/assets/kaela-terbang.png',
+    speaker: 'KAELA',
+    tail: 'right',
+    text: 'Nah, dari bentuk dasar sin²θ + cos²θ = 1 itu, kita bisa membaginya dengan cos²θ atau sin²θ untuk menghasilkan dua bentuk turunan Identitas Pythagoras. Ayo kita pindai dengan alatmu, Kel!',
+  },
+  {
+    type: 'module',
+    bg: '/assets/bg-buku-kuno.jpg',
+    moduleId: 'ar-book-pythagoras',
+    moduleTitle: 'AR BOOK DECODER // IDENTITAS PYTHAGORAS TURUNAN',
+    moduleCode: 'AR-DEC-03',
+    moduleSrc: '/modules/ar-book-pythagoras.html',
+    moduleHint: 'Selesaikan kedua cabang pembagian (÷ cos²θ dan ÷ sin²θ) pada AR Book Decoder untuk membuka seluruh lencana.',
+  },
+  // Konfirmasi siap menuju gerbang utama
+  {
+    type: 'dialogue',
+    bg: '/assets/bg-gudang-dalam.jpg',
+    char: '/assets/mikael-terbang.png',
+    speaker: 'MIKAEL',
+    tail: 'left',
+    text: 'Wah, kita sudah memahami semua tentang Identitas Trigonometri. Dengan begini, kita siap membuka pintu bangunan utama. Apa kamu siap, El?',
+  },
+  {
+    type: 'dialogue',
+    bg: '/assets/bg-gudang-dalam.jpg',
+    char: '/assets/kaela-terbang.png',
+    speaker: 'KAELA',
+    tail: 'right',
+    text: 'Tentu saja siap! Ayo kita selamatkan kilang ini dari ancaman teroris.',
+  },
+  // Halaman 20 - Gerbang baja utama terkunci + Simulator Sinyal Sirkuit (3 lapisan keamanan)
+  {
+    type: 'dialogue',
+    bg: '/assets/bg-pintu-terkunci.jpg',
+    char: '/assets/mikael-terbang.png',
+    speaker: 'MIKAEL',
+    tail: 'left',
+    text: 'Menurut buku tadi, ada 3 lapisan keamanan di pintu ini. Di lapis pertama dan kedua, kita harus mencari persamaan yang hasil akhirnya tetap di angka 1, sedangkan di lapis ketiga, kita harus mencari persamaan yang nilainya selalu ekuivalen dengan tan θ!',
+  },
+  {
+    type: 'module',
+    bg: '/assets/bg-pintu-terkunci.jpg',
+    moduleId: 'simulator-sinyal-sirkuit',
+    moduleTitle: 'SIMULATOR SINYAL SIRKUIT // 3 LAPISAN KEAMANAN GERBANG',
+    moduleCode: 'CIRCUIT-LOCK-03',
+    moduleSrc: '/modules/simulator-sinyal-sirkuit.html',
+    moduleHint: 'Pasang chip identitas yang tepat pada Lapis 1, Lapis 2, dan Lapis 3 lalu lakukan Uji Sapuan 0°–360° hingga ketiga pintu terbuka.',
+  },
+  // Halaman 24 - Gerbang utama kilang berhasil terbuka
+  {
+    type: 'dialogue',
+    bg: '/assets/bg-pintu-terbuka.jpg',
+    char: '/assets/kaela-terbang.png',
+    speaker: 'KAELA',
+    tail: 'right',
+    text: 'Fiuh, syukurlah kita berhasil. Gerbang utama sudah terbuka! Kita harus segera masuk. Hati-hati, Kel, kita tidak tahu ada apa di dalam sana.',
+  },
+];
+
+const SectorTwoStory: React.FC = () => {
+  const navigate = useNavigate();
+  const [currentStep, setCurrentStep] = useState(0);
+  const [displayedText, setDisplayedText] = useState('');
+  const [isTyping, setIsTyping] = useState(true);
+  const [completedModules, setCompletedModules] = useState<Record<string, boolean>>({});
+  const typewriterRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const scene = sektor2Sequence[currentStep];
+
+  useEffect(() => {
+    playBgm('/assets/bgm-exploration.mp3');
+  }, []);
+
+  // Dengarkan sinyal penyelesaian otomatis dari modul HTML di dalam iframe
+  useEffect(() => {
+    const handleModuleMessage = (event: MessageEvent) => {
+      if (event.data && event.data.type === 'TRIGOVERSE_MODULE_COMPLETE' && event.data.moduleId) {
+        playSfx('quiz-success');
+        setCompletedModules((prev) => ({
+          ...prev,
+          [event.data.moduleId]: true,
+        }));
+      }
+    };
+    window.addEventListener('message', handleModuleMessage);
+    return () => window.removeEventListener('message', handleModuleMessage);
+  }, []);
+
+  useEffect(() => {
+    if (scene.type === 'module') {
+      playSfx('holo-open');
+      return;
+    }
+
+    setIsTyping(true);
+    setDisplayedText('');
+    let idx = 0;
+    let tick = 0;
+    const fullText = scene.text || '';
+
+    const typeNext = () => {
+      if (idx < fullText.length) {
+        const specialToken = MATH_TOKEN_LIST.find((token) => fullText.startsWith(token, idx));
+        idx += specialToken?.length ?? 1;
+        tick += 1;
+        if (tick % 3 === 1) playSfx('typewriter');
+        setDisplayedText(fullText.slice(0, idx));
+        typewriterRef.current = setTimeout(typeNext, 20);
+      } else {
+        setIsTyping(false);
+      }
+    };
+
+    typewriterRef.current = setTimeout(typeNext, 20);
+    return () => {
+      if (typewriterRef.current) clearTimeout(typewriterRef.current);
+    };
+  }, [currentStep, scene]);
+
+  const advanceSector2 = () => {
+    if (currentStep < sektor2Sequence.length - 1) {
+      setCurrentStep((prev) => prev + 1);
+    } else {
+      const saved = Number(localStorage.getItem('trigoverse_progress')) || 1;
+      if (saved < 3) localStorage.setItem('trigoverse_progress', '3');
+      navigate('/map');
+    }
+  };
+
+  const handleDialogueClick = () => {
+    playBgm('/assets/bgm-exploration.mp3');
+    if (scene.type !== 'dialogue') return;
+    playSfx('dialogue-next');
+    if (isTyping) {
+      if (typewriterRef.current) clearTimeout(typewriterRef.current);
+      setDisplayedText(scene.text || '');
+      setIsTyping(false);
+    } else {
+      advanceSector2();
+    }
+  };
+
+  // ==========================================================================
+  // TAMPILAN MODUL INTERAKTIF (AR BOOK DECODER & SIMULATOR SINYAL SIRKUIT)
+  // ==========================================================================
+  if (scene.type === 'module') {
+    const isCurrentModuleDone = scene.moduleId ? Boolean(completedModules[scene.moduleId]) : false;
+
+    return (
+      <div className="w-full h-[100dvh] bg-[#070E1C] text-[#FFFFFF] flex flex-col justify-between overflow-hidden select-none relative">
+        <SpaceCyberStyles />
+        <SpaceBackground imageSrc={scene.bg} />
+
+        {/* TOP HUD BAR */}
+        <header className="relative z-20 shrink-0 w-full px-3 py-2 lg:px-5 lg:py-2.5 bg-[#0B1426]/95 border-b border-[#48DFFF]/40 backdrop-blur-md flex items-center justify-between gap-2 pt-[max(0.5rem,env(safe-area-inset-top))]">
+          <div className="flex items-center gap-2 min-w-0">
+            <button
+              type="button"
+              onClick={() => {
+                playSfx('ui-click');
+                navigate('/map');
+              }}
+              className="space-btn shrink-0 px-2.5 py-1.5 bg-[#111D32] border border-[#48DFFF]/50 text-[#48DFFF] hover:bg-[#48DFFF] hover:text-[#070E1C] text-xs font-bold font-ui flex items-center gap-1 cursor-pointer"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">PETA</span>
+            </button>
+            <div className="min-w-0">
+              <div className="flex items-center gap-2">
+                <span className="font-tech text-[10px] text-[#48DFFF] tracking-widest">
+                  [{scene.moduleCode}] // SEKTOR 02
+                </span>
+                {isCurrentModuleDone && (
+                  <span className="px-1.5 py-0.5 bg-emerald-500/20 border border-emerald-400/60 text-emerald-300 font-tech text-[9px] tracking-wider">
+                    DEKRIPSI TERVERIFIKASI ✓
+                  </span>
+                )}
+              </div>
+              <h2 className="font-heading font-bold text-xs sm:text-sm text-white truncate">
+                {scene.moduleTitle}
+              </h2>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <AudioToggleButton />
+            <button
+              type="button"
+              onClick={() => {
+                playSfx(isCurrentModuleDone ? 'quiz-success' : 'ui-click');
+                advanceSector2();
+              }}
+              className={`space-btn px-3.5 py-1.5 font-ui font-bold text-xs tracking-wider flex items-center gap-1 cursor-pointer transition-all ${
+                isCurrentModuleDone
+                  ? 'bg-emerald-400 hover:bg-white text-[#070E1C] shadow-[0_0_20px_rgba(52,211,153,0.55)] animate-pulse'
+                  : 'bg-[#48DFFF] hover:bg-[#FFFFFF] text-[#070E1C] shadow-[0_0_16px_rgba(72,223,255,0.4)]'
+              }`}
+            >
+              <span>{isCurrentModuleDone ? 'LANJUTKAN CERITA' : 'LANJUTKAN'}</span>
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          </div>
+        </header>
+
+        {/* HINT STRIP RINGKAS */}
+        {scene.moduleHint && (
+          <div className="relative z-20 shrink-0 px-3 py-1 bg-[#09152B]/90 border-b border-[#48DFFF]/20 flex items-center justify-between gap-2 text-[11px] font-body text-[#CBD5E1]">
+            <span className="truncate">
+              <strong className="text-[#48DFFF] font-tech mr-1.5">[INSTRUKSI]:</strong>
+              {scene.moduleHint}
+            </span>
+            <span className="shrink-0 font-tech text-[10px] text-[#94A3B8]">
+              {currentStep + 1}/{sektor2Sequence.length}
+            </span>
+          </div>
+        )}
+
+        {/* FRAME MODUL INTERAKTIF */}
+        <main className="relative z-10 flex-1 w-full h-full p-1.5 sm:p-2.5 overflow-hidden">
+          <div className="w-full h-full holo-shell border border-[#48DFFF]/50 bg-[#070E1C]/90 overflow-hidden relative shadow-[0_0_30px_rgba(7,14,28,0.9)]">
+            <iframe
+              src={scene.moduleSrc}
+              title={scene.moduleTitle}
+              className="w-full h-full border-0"
+              allow="autoplay"
+            />
+          </div>
+        </main>
+      </div>
+    );
+  }
+
+  // ==========================================================================
+  // TAMPILAN DIALOG CERITA SEKTOR 2
+  // ==========================================================================
+  const isLeft = scene.tail === 'left';
+  return (
+    <div
+      onClick={handleDialogueClick}
+      className="w-full h-[100dvh] relative bg-[#070E1C] text-[#FFFFFF] flex flex-col justify-between select-none overflow-hidden cursor-pointer"
+    >
+      <SpaceCyberStyles />
+      <img
+        src={scene.bg}
+        alt=""
+        className="absolute inset-0 w-full h-full object-cover opacity-60 pointer-events-none transition-all duration-500"
+      />
+      <div className="absolute inset-0 bg-gradient-to-t from-[#070E1C] via-[#070E1C]/35 to-transparent pointer-events-none" />
+
+      {/* HEADER ATAS */}
+      <div className="relative z-50 shrink-0 w-full px-3 pt-[max(0.65rem,env(safe-area-inset-top))] pb-1 lg:px-5 lg:pt-5 flex items-center justify-between pointer-events-none">
+        <button
+          onClick={(e) => {
+            e.stopPropagation();
+            playSfx('ui-click');
+            navigate('/map');
+          }}
+          className="pointer-events-auto space-btn px-3 py-1.5 lg:px-4 lg:py-2 bg-[#111D32]/95 border border-[#48DFFF]/50 text-[#48DFFF] text-xs font-bold font-ui tracking-wider flex items-center gap-1.5 lg:gap-2 hover:bg-[#48DFFF] hover:text-[#070E1C] cursor-pointer backdrop-blur-md"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          <span>PETA SEKTOR</span>
+        </button>
+
+        <div className="pointer-events-auto flex items-center gap-2">
+          <span className="hidden sm:inline-block px-2.5 py-1 bg-[#0B1426]/90 border border-[#48DFFF]/40 font-tech text-[11px] text-[#48DFFF] holo-card">
+            SEC-02 // {currentStep + 1}/{sektor2Sequence.length}
+          </span>
+          <AudioToggleButton />
+        </div>
+      </div>
+
+      {/* PANEL DIALOG BAWAH */}
+      <div className="relative z-30 mt-auto w-[95%] max-w-4xl mx-auto flex items-end gap-3 lg:gap-4 pb-1.5">
+        {isLeft && (
+          <img
+            src={scene.char || '/assets/mikael-terbang.png'}
+            alt={scene.speaker}
+            className="hidden lg:block w-28 h-28 holo-card border-2 border-[#48DFFF] bg-[#0B1426] object-cover object-top shadow-[0_0_24px_rgba(72,223,255,0.3)] flex-shrink-0"
+          />
+        )}
+
+        <div
+          className={`flex-1 bg-[#091326]/95 backdrop-blur-md text-[#FFFFFF] p-3.5 sm:p-5 lg:p-6 holo-card border relative pointer-events-auto shadow-[0_12px_36px_rgba(7,14,28,0.85)] max-h-[45dvh] overflow-y-auto ${
+            isLeft ? 'border-[#48DFFF]/55' : 'border-[#D946EF]/55'
+          }`}
+        >
+          <HudCorners color={isLeft ? 'cyan' : 'magenta'} />
+          <div className="flex items-center justify-between gap-2 border-b border-[#FFFFFF]/15 pb-1.5 mb-2">
+            <div className="flex items-center gap-2.5">
+              <img
+                src={scene.char || ''}
+                alt={scene.speaker}
+                className={`lg:hidden w-9 h-9 sm:w-11 sm:h-11 holo-card border bg-[#070E1C] object-cover object-top shrink-0 ${
+                  isLeft ? 'border-[#48DFFF]' : 'border-[#D946EF]'
+                }`}
+              />
+              <span
+                className={`font-heading font-bold text-xs sm:text-sm lg:text-base tracking-wider uppercase ${
+                  isLeft ? 'text-[#48DFFF]' : 'text-[#F5D0FE]'
+                }`}
+              >
+                {scene.speaker}
+              </span>
+            </div>
+            <span className="font-tech text-[10px] sm:text-xs text-[#CBD5E1] shrink-0 tracking-widest">
+              COMM-LINK // {isLeft ? 'CH-01' : 'CH-02'}
+            </span>
+          </div>
+          <div className="font-body text-[13px] sm:text-sm lg:text-base leading-relaxed text-[#FFFFFF] min-h-[44px]">
+            <MathText text={displayedText} />
+            {isTyping && (
+              <span className="inline-block w-1.5 sm:w-2 h-3.5 sm:h-4 ml-1 bg-[#48DFFF] animate-pulse align-middle" />
+            )}
+          </div>
+        </div>
+
+        {!isLeft && (
+          <img
+            src={scene.char || '/assets/kaela-terbang.png'}
+            alt={scene.speaker}
+            className="hidden lg:block w-28 h-28 holo-card border-2 border-[#D946EF] bg-[#0B1426] object-cover object-top shadow-[0_0_24px_rgba(217,70,239,0.3)] flex-shrink-0"
+          />
+        )}
+      </div>
+
+      <div className="relative z-40 shrink-0 pb-[max(0.5rem,env(safe-area-inset-bottom))] lg:pb-4 pt-1 flex justify-center pointer-events-none">
+        <span className="text-white/85 bg-[#070E1C]/80 border border-[#48DFFF]/30 px-3.5 py-0.5 holo-card text-[10px] lg:text-xs font-tech tracking-widest animate-pulse">
+          {isTyping ? 'KLIK LAYAR UNTUK PERCEPAT TEKS' : 'KLIK LAYAR UNTUK MELANJUTKAN'}
+        </span>
+      </div>
+    </div>
+  );
+};
+
 // ============================================================================
 // KOMPONEN UTAMA CERITA & MATERI (/story/:id)
 // ============================================================================
@@ -1136,7 +1798,7 @@ export const StoryLevel: React.FC = () => {
 
     const typeNextChar = () => {
       if (charIndex < fullText.length) {
-        const specialToken = [HALF_FRACTION_TOKEN, SIN_OVER_COS_TOKEN, SQRT_3_TOKEN, TAN_N_FORMULA_TOKEN].find(token =>
+        const specialToken = MATH_TOKEN_LIST.find(token =>
           fullText.startsWith(token, charIndex)
         );
         charIndex += specialToken?.length ?? 1;
@@ -1579,6 +2241,10 @@ export const StoryLevel: React.FC = () => {
     rafId = requestAnimationFrame(renderGraph);
     return () => cancelAnimationFrame(rafId);
   }, [isSectorOne, currentScene.type]);
+
+  if (id === '2') {
+    return <SectorTwoStory />;
+  }
 
   if (!isSectorOne && id) {
     return <SectorInProgress sectorId={id} />;
