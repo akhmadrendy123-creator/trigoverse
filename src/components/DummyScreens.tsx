@@ -8,6 +8,34 @@ import {
 import { playSfx, playBgm, toggleMute, getIsMuted } from '../utils/soundEffects';
 
 // ============================================================================
+// KOMPONEN DEKORASI SUDUT HUD SCI-FI (CORNER RETICLES)
+// ============================================================================
+
+const HudCorners: React.FC<{
+  color?: 'cyan' | 'magenta' | 'blue' | 'slate' | 'red';
+  size?: 'sm' | 'md';
+}> = ({ color = 'cyan', size = 'sm' }) => {
+  const colorMap = {
+    cyan: 'border-[#48DFFF]',
+    magenta: 'border-[#D946EF]',
+    blue: 'border-[#3978F6]',
+    slate: 'border-[#94A3B8]',
+    red: 'border-[#FF2D55]',
+  };
+  const dim = size === 'md' ? 'w-3 h-3' : 'w-2.5 h-2.5';
+  const cls = colorMap[color];
+
+  return (
+    <>
+      <span className={`pointer-events-none absolute top-0 left-0 ${dim} border-t-2 border-l-2 ${cls}`} />
+      <span className={`pointer-events-none absolute top-0 right-0 ${dim} border-t-2 border-r-2 ${cls}`} />
+      <span className={`pointer-events-none absolute bottom-0 left-0 ${dim} border-b-2 border-l-2 ${cls}`} />
+      <span className={`pointer-events-none absolute bottom-0 right-0 ${dim} border-b-2 border-r-2 ${cls}`} />
+    </>
+  );
+};
+
+// ============================================================================
 // TOMBOL PENGATUR AUDIO & LAYAR PENUH (MUTE / FULLSCREEN)
 // ============================================================================
 
@@ -350,7 +378,7 @@ const RadicalInput: React.FC<RadicalInputProps> = ({
     return (
       <div
         onClick={onFocus}
-        className={`${widthClass} h-7 lg:h-8 rounded-md border-[1.5px] px-1 inline-flex items-center justify-center font-body text-xs lg:text-sm font-bold transition-all ${stateStyle}`}
+        className={`${widthClass} h-7 lg:h-8 rounded border-[1.5px] px-1 inline-flex items-center justify-center font-body text-xs lg:text-sm font-bold transition-all ${stateStyle}`}
       >
         <svg
           viewBox="0 0 14 22"
@@ -400,7 +428,7 @@ const RadicalInput: React.FC<RadicalInputProps> = ({
       onFocus={onFocus}
       onChange={(e) => onChange(e.target.value)}
       placeholder={placeholder}
-      className={`${widthClass} h-7 lg:h-8 rounded-md text-center font-body text-xs lg:text-sm font-bold outline-none border-[1.5px] transition-all ${stateStyle}`}
+      className={`${widthClass} h-7 lg:h-8 rounded text-center font-body text-xs lg:text-sm font-bold outline-none border-[1.5px] transition-all ${stateStyle}`}
     />
   );
 };
@@ -473,7 +501,7 @@ export const ConfirmationScreen: React.FC = () => {
             <ArrowLeft className="w-4 h-4 lg:w-5 lg:h-5" />
           </button>
           
-          <div className="w-9 h-9 lg:w-10 lg:h-10 shrink-0 rounded-lg bg-[#111D32] border border-[#48DFFF]/45 flex items-center justify-center">
+          <div className="w-9 h-9 lg:w-10 lg:h-10 shrink-0 holo-card bg-[#111D32] border border-[#48DFFF]/45 flex items-center justify-center">
             <ShieldAlert className="w-4 h-4 lg:w-5 lg:h-5 text-[#48DFFF]" />
           </div>
           <div className="truncate">
@@ -499,7 +527,7 @@ export const ConfirmationScreen: React.FC = () => {
       <main className="relative z-10 flex-1 flex items-center px-5 py-8 sm:px-10 lg:px-24">
         <div className="max-w-4xl w-full flex flex-col gap-3.5 lg:gap-5">
           <div className="flex items-center gap-3">
-            <span className="px-3 py-1 bg-[#D946EF]/20 border border-[#D946EF]/60 text-[#F5D0FE] font-tech text-xs tracking-[0.2em] rounded flex items-center gap-2 backdrop-blur-sm">
+            <span className="px-3 py-1 bg-[#D946EF]/20 border border-[#D946EF]/60 text-[#F5D0FE] font-tech text-xs tracking-[0.2em] holo-card flex items-center gap-2 backdrop-blur-sm">
               <span className="w-2 h-2 rounded-full bg-[#D946EF] animate-pulse"></span> OTORISASI OMEGA
             </span>
           </div>
@@ -610,7 +638,10 @@ export const LevelMap: React.FC = () => {
       </div>
 
       <div className="flex-1 relative z-10 flex flex-col items-center justify-center w-full px-4 py-4 lg:px-12">
-        <div className="relative w-full max-w-6xl p-5 sm:p-8 lg:p-12 bg-[#0B1426]/90 backdrop-blur-lg border border-[#48DFFF]/40 holo-shell shadow-[0_0_40px_rgba(7,14,28,0.85)]">
+        <div className="relative w-full max-w-6xl p-5 sm:p-8 lg:p-12 bg-[#0B1426]/90 backdrop-blur-lg border border-[#48DFFF]/40 holo-shell shadow-[0_0_40px_rgba(7,14,28,0.85)] overflow-hidden">
+          <div className="pointer-events-none absolute inset-0 space-grid-overlay opacity-20" />
+          <HudCorners color="cyan" size="md" />
+
           <div className="absolute top-1/2 left-[10%] right-[10%] h-0.5 bg-[#1E293B] -translate-y-1/2 z-0 hidden sm:block">
             <div 
               className="h-full bg-gradient-to-r from-[#3978F6] to-[#48DFFF] shadow-[0_0_12px_rgba(72,223,255,0.5)] transition-all duration-700 ease-out relative" 
@@ -673,9 +704,10 @@ export const LevelMap: React.FC = () => {
            <span className="font-tech text-[11px] lg:text-xs text-[#CBD5E1] tracking-widest">KEMAJUAN DEKRIPSI SEKTOR</span>
         </div>
 
-        <div className={`font-tech text-[11px] lg:text-xs px-3 py-1.5 lg:px-4 lg:py-2 border rounded-lg backdrop-blur-md text-center sm:text-right
+        <div className={`relative font-tech text-[11px] lg:text-xs px-3 py-1.5 lg:px-4 lg:py-2 border holo-card backdrop-blur-md text-center sm:text-right
           ${progress === 4 ? 'bg-[#D946EF]/20 border-[#D946EF]/60 text-[#F5D0FE]' : 'bg-[#111D32]/95 border-[#48DFFF]/50 text-[#48DFFF]'}
         `}>
+          <HudCorners color={progress === 4 ? 'magenta' : 'cyan'} />
           {progress === 4 ? 'SINYAL INTI KASTOLAN TERDETEKSI' : 'STATUS: MENUNGGU PENYELESAIAN SEKTOR'}
         </div>
       </div>
@@ -760,28 +792,35 @@ const SectorInProgress: React.FC<{ sectorId: string }> = ({ sectorId }) => {
       </header>
 
       <main className="relative z-10 max-w-xl mx-auto w-full my-auto py-4">
-        <div className="bg-[#0B1426]/90 border border-[#48DFFF]/45 holo-shell p-5 sm:p-7 lg:p-9 backdrop-blur-xl shadow-[0_0_45px_rgba(7,14,28,0.9)] text-center relative">
+        <div className="bg-[#0B1426]/90 border border-[#48DFFF]/45 holo-shell p-5 sm:p-7 lg:p-9 backdrop-blur-xl shadow-[0_0_45px_rgba(7,14,28,0.9)] text-center relative overflow-hidden">
+          <div className="pointer-events-none absolute inset-0 space-grid-overlay opacity-20" />
+          <HudCorners color="cyan" size="md" />
           <div className="pointer-events-none absolute top-0 left-10 right-10 h-[1.5px] bg-gradient-to-r from-[#3978F6] via-[#48DFFF] to-[#D946EF]" />
 
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded bg-[#D946EF]/20 border border-[#D946EF]/60 text-[#F5D0FE] font-tech text-xs tracking-[0.2em] mb-4">
+          <div className="relative z-10 inline-flex items-center gap-2 px-3 py-1 bg-[#D946EF]/20 border border-[#D946EF]/60 text-[#F5D0FE] font-tech text-xs tracking-[0.2em] mb-4 holo-card">
             <Terminal className="w-3.5 h-3.5" />
             <span>[{sectorInfo.code}] // DALAM PROSES</span>
           </div>
 
-          <h1 className="font-heading font-extrabold text-xl sm:text-2xl lg:text-3xl text-[#FFFFFF] tracking-wider uppercase mb-1.5">
+          <h1 className="relative z-10 font-heading font-extrabold text-xl sm:text-2xl lg:text-3xl text-[#FFFFFF] tracking-wider uppercase mb-1.5">
             {sectorInfo.title}
           </h1>
-          <p className="font-ui text-xs sm:text-sm text-[#48DFFF] font-semibold mb-5">
+          <p className="relative z-10 font-ui text-xs sm:text-sm text-[#48DFFF] font-semibold mb-5">
             {sectorInfo.subtitle}
           </p>
 
-          <div className="bg-[#111D32] border border-[#48DFFF]/30 holo-card p-4 sm:p-5 mb-6">
+          <div className="relative z-10 bg-[#070F1F]/95 border border-[#48DFFF]/35 holo-card p-4 sm:p-5 mb-6">
+            <HudCorners color="cyan" />
+            <div className="flex items-center justify-between font-tech text-[10px] text-[#94A3B8] border-b border-[#48DFFF]/20 pb-1.5 mb-2.5">
+              <span>LOG SISTEM // STATUS MODUL</span>
+              <span className="text-[#48DFFF]">PENDING</span>
+            </div>
             <p className="font-body text-sm sm:text-base text-[#E2E8F0] leading-relaxed">
               Bagian ini masih dalam proses penyusunan skenario. Kamu dapat langsung melewati sektor ini untuk melanjutkan perjalanan ke tahap berikutnya.
             </p>
           </div>
 
-          <div className="flex flex-col gap-2.5">
+          <div className="relative z-10 flex flex-col gap-2.5">
             <button
               type="button"
               onClick={handleSkipSector}
@@ -1639,19 +1678,20 @@ export const StoryLevel: React.FC = () => {
           {isLeft && (
             <img
               src={currentScene.char || ''}
-              className="hidden lg:block w-28 h-28 rounded-2xl border-2 border-[#48DFFF] bg-[#0B1426] object-cover object-top shadow-[0_0_24px_rgba(72,223,255,0.3)] flex-shrink-0"
+              className="hidden lg:block w-28 h-28 holo-card border-2 border-[#48DFFF] bg-[#0B1426] object-cover object-top shadow-[0_0_24px_rgba(72,223,255,0.3)] flex-shrink-0"
             />
           )}
           
-          <div className={`flex-1 bg-[#0B1426]/95 backdrop-blur-md text-[#FFFFFF] p-3.5 sm:p-5 lg:p-6 holo-card border relative pointer-events-auto shadow-[0_12px_36px_rgba(7,14,28,0.85)] max-h-[45dvh] overflow-y-auto ${
-            isLeft ? 'border-[#48DFFF]/60' : 'border-[#D946EF]/60'
+          <div className={`flex-1 bg-[#091326]/95 backdrop-blur-md text-[#FFFFFF] p-3.5 sm:p-5 lg:p-6 holo-card border relative pointer-events-auto shadow-[0_12px_36px_rgba(7,14,28,0.85)] max-h-[45dvh] overflow-y-auto ${
+            isLeft ? 'border-[#48DFFF]/55' : 'border-[#D946EF]/55'
           }`}>
+            <HudCorners color={isLeft ? 'cyan' : 'magenta'} />
             <div className="flex items-center justify-between gap-2 border-b border-[#FFFFFF]/15 pb-1.5 mb-2">
               <div className="flex items-center gap-2.5">
                 <img
                   src={currentScene.char || ''}
                   alt={currentScene.speaker}
-                  className={`lg:hidden w-9 h-9 sm:w-11 sm:h-11 rounded-lg border bg-[#070E1C] object-cover object-top shrink-0 ${
+                  className={`lg:hidden w-9 h-9 sm:w-11 sm:h-11 holo-card border bg-[#070E1C] object-cover object-top shrink-0 ${
                     isLeft ? 'border-[#48DFFF]' : 'border-[#D946EF]'
                   }`}
                 />
@@ -1661,7 +1701,9 @@ export const StoryLevel: React.FC = () => {
                   {currentScene.speaker}
                 </span>
               </div>
-              <span className="font-tech text-[10px] sm:text-xs text-[#CBD5E1] shrink-0">COMM-LINK</span>
+              <span className="font-tech text-[10px] sm:text-xs text-[#CBD5E1] shrink-0 tracking-widest">
+                COMM-LINK // {isLeft ? 'CH-01' : 'CH-02'}
+              </span>
             </div>
             <div className="font-body text-[13px] sm:text-sm lg:text-base leading-relaxed text-[#FFFFFF] min-h-[44px]">
               <MathText text={displayedText} />
@@ -1672,13 +1714,13 @@ export const StoryLevel: React.FC = () => {
           {!isLeft && (
             <img
               src={currentScene.char || ''}
-              className="hidden lg:block w-28 h-28 rounded-2xl border-2 border-[#D946EF] bg-[#0B1426] object-cover object-top shadow-[0_0_24px_rgba(217,70,239,0.3)] flex-shrink-0"
+              className="hidden lg:block w-28 h-28 holo-card border-2 border-[#D946EF] bg-[#0B1426] object-cover object-top shadow-[0_0_24px_rgba(217,70,239,0.3)] flex-shrink-0"
             />
           )}
         </div>
 
         <div className="relative z-40 shrink-0 pb-[max(0.5rem,env(safe-area-inset-bottom))] lg:pb-4 pt-1 flex justify-center pointer-events-none">
-          <span className="text-white/85 bg-black/55 border border-white/15 px-3.5 py-0.5 rounded-full text-[10px] lg:text-xs font-mono tracking-widest animate-pulse">
+          <span className="text-white/85 bg-[#070E1C]/80 border border-[#48DFFF]/30 px-3.5 py-0.5 holo-card text-[10px] lg:text-xs font-tech tracking-widest animate-pulse">
             {isTyping ? 'KLIK LAYAR UNTUK PERCEPAT TEKS' : 'KLIK LAYAR UNTUK MELANJUTKAN'}
           </span>
         </div>
@@ -1715,12 +1757,13 @@ export const StoryLevel: React.FC = () => {
             activeShakeKey > 0 && hasActiveHint ? 'trigoverse-shake' : ''
           }`}
         >
+          <HudCorners color="cyan" size="md" />
           <div className="pointer-events-none absolute top-0 left-12 right-12 h-[1.5px] bg-gradient-to-r from-[#3978F6] via-[#48DFFF] to-[#D946EF]"></div>
 
           {/* HEADER TELEMETRI KOMPAK */}
           <header className="relative z-10 w-full flex items-center justify-between gap-2 border-b border-[#48DFFF]/25 pb-2 mb-2 shrink-0">
             <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
-              <div className="w-8 h-8 shrink-0 rounded-lg bg-[#111D32] border border-[#48DFFF]/50 flex items-center justify-center text-[#48DFFF]">
+              <div className="w-8 h-8 shrink-0 holo-card bg-[#111D32] border border-[#48DFFF]/50 flex items-center justify-center text-[#48DFFF]">
                 <Compass className="w-4 h-4" />
               </div>
               <div className="min-w-0">
@@ -1728,7 +1771,7 @@ export const StoryLevel: React.FC = () => {
                   <span className="font-heading font-bold text-xs sm:text-sm lg:text-base tracking-wider text-[#FFFFFF] truncate">
                     AEGIS HOLO-DECK
                   </span>
-                  <span className="hidden sm:inline-block px-2 py-0.5 rounded bg-[#3978F6]/25 border border-[#3978F6]/60 text-[#48DFFF] font-tech text-[11px]">
+                  <span className="hidden sm:inline-block px-2 py-0.5 bg-[#3978F6]/25 border border-[#3978F6]/60 text-[#48DFFF] font-tech text-[11px]">
                     SEKTOR 01
                   </span>
                 </div>
@@ -1739,7 +1782,7 @@ export const StoryLevel: React.FC = () => {
             </div>
 
             <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-              <div className="hidden sm:flex items-center gap-2 px-2.5 py-1 rounded-md bg-[#111D32] border border-[#48DFFF]/40 text-xs font-tech text-[#48DFFF]">
+              <div className="hidden sm:flex items-center gap-2 px-2.5 py-1 bg-[#111D32] border border-[#48DFFF]/40 text-xs font-tech text-[#48DFFF]">
                 <span className="w-2 h-2 rounded-full bg-[#48DFFF] animate-pulse"></span>
                 AKTIF
               </div>
@@ -1750,12 +1793,17 @@ export const StoryLevel: React.FC = () => {
           <div className="relative z-10 w-full flex-1 flex flex-col items-center justify-center min-h-0 overflow-visible lg:overflow-y-auto">
             
             {/* ================================================================= */}
-            {/* HOLOGRAM 1: SEGITIGA 45°-45°-90°                                  */}
+            {/* HOLOGRAM 1: SEGITIGA 45°-45°-90° (SCI-FI REGISTER HUD)            */}
             {/* ================================================================= */}
             {currentScene.materiType === 'segitiga45' && (
               <div className="w-full h-full flex flex-col justify-between gap-2.5 min-h-0">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 shrink-0 bg-[#111D32] border border-[#48DFFF]/30 rounded-lg px-3 py-2">
+                {/* Mission Brief Bar */}
+                <div className="relative flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 shrink-0 bg-[#091326]/95 border border-[#48DFFF]/35 holo-card px-3.5 py-2 overflow-hidden">
+                  <HudCorners color="cyan" />
                   <div>
+                    <div className="flex items-center gap-2 mb-0.5">
+                      <span className="font-tech text-[10px] tracking-[0.2em] text-[#48DFFF]">TASK-45 // PYTHAGORAS &amp; RASIONALISASI</span>
+                    </div>
                     <h2 className="font-heading text-xs sm:text-sm lg:text-base text-[#FFFFFF] font-bold tracking-wide">
                       Segitiga Siku-Siku Sama Kaki (45°–45°–90°)
                     </h2>
@@ -1763,16 +1811,22 @@ export const StoryLevel: React.FC = () => {
                       Tentukan panjang sisi miring menggunakan Teorema Pythagoras, lalu lengkapi rasionalisasi <span className="text-[#48DFFF] font-semibold">sin(45°)</span> dan <span className="text-[#F5D0FE] font-semibold">cos(45°)</span>.
                     </p>
                   </div>
-                  <div className="font-tech text-[11px] sm:text-xs text-[#48DFFF] bg-[#070E1C] border border-[#48DFFF]/45 px-2.5 py-1 rounded shrink-0 self-start sm:self-center">
-                    KOTAK AKTIF: <strong className="uppercase">{activeS45Field}</strong>
+                  <div className="font-tech text-[11px] sm:text-xs text-[#48DFFF] bg-[#060C18] border border-[#48DFFF]/45 px-2.5 py-1 shrink-0 self-start sm:self-center">
+                    SLOT AKTIF: <strong className="uppercase">{activeS45Field}</strong>
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-stretch flex-1 min-h-0">
-                  <div className="lg:col-span-4 flex flex-col items-center justify-between bg-[#111D32] border border-[#48DFFF]/30 p-3 relative holo-card gap-2">
-                    <span className="self-start font-tech text-[11px] text-[#CBD5E1]">DIAGRAM 01 // Δ SIKU-SIKU</span>
+                  {/* Viewport Diagram 01 */}
+                  <div className="lg:col-span-4 flex flex-col items-center justify-between bg-[#091326]/95 border border-[#48DFFF]/35 p-3 relative holo-card gap-2 overflow-hidden">
+                    <div className="pointer-events-none absolute inset-0 space-grid-overlay opacity-20" />
+                    <HudCorners color="cyan" />
+                    <div className="relative z-10 w-full flex items-center justify-between border-b border-[#48DFFF]/20 pb-1.5 font-tech text-[10px] sm:text-[11px] text-[#CBD5E1]">
+                      <span>DIAGRAM 01 // Δ SIKU-SIKU</span>
+                      <span className="text-[#48DFFF]">45°–45°–90°</span>
+                    </div>
 
-                    <div className="relative flex-1 flex items-center justify-center w-full min-h-0">
+                    <div className="relative z-10 flex-1 flex items-center justify-center w-full min-h-0">
                       <svg viewBox="0 0 130 122" className="w-28 h-28 sm:w-32 sm:h-32 lg:w-36 lg:h-36">
                         <defs>
                           <linearGradient id="spaceTri45" x1="0" y1="0" x2="1" y2="1">
@@ -1788,13 +1842,13 @@ export const StoryLevel: React.FC = () => {
                         <text x="62" y="117" fill="#FFFFFF" fontSize="11.5" fontFamily="Inter, sans-serif" fontWeight="700">1</text>
                         <line x1="66" y1="60" x2="88" y2="40" stroke="#D946EF" strokeWidth="1.3" strokeDasharray="2,2" />
                         <circle cx="66" cy="60" r="2.6" fill="#D946EF" />
-                        <rect x="86" y="28" width="36" height="17" rx="3" fill="#070E1C" stroke="#D946EF" strokeWidth="1.2" />
+                        <rect x="86" y="28" width="36" height="17" rx="2" fill="#070E1C" stroke="#D946EF" strokeWidth="1.2" />
                         <text x="104" y="39.5" textAnchor="middle" fill="#FFFFFF" fontSize="10" fontFamily="Inter, sans-serif" fontWeight="700">c = ?</text>
                       </svg>
                     </div>
 
-                    <div className="w-full flex items-center justify-between gap-2 bg-[#070E1C] border border-[#3978F6]/55 rounded-lg px-3 py-1.5">
-                      <span className="font-body text-xs lg:text-sm text-[#FFFFFF] font-semibold">Panjang sisi miring (?):</span>
+                    <div className="relative z-10 w-full flex items-center justify-between gap-2 bg-[#060C18] border border-[#3978F6]/55 holo-card px-3 py-1.5">
+                      <span className="font-body text-xs lg:text-sm text-[#FFFFFF] font-semibold">Sisi miring (c):</span>
                       <RadicalInput
                         inputRef={(el) => { s45InputRefs.current.miring = el; }}
                         value={s45Answers.miring}
@@ -1808,9 +1862,16 @@ export const StoryLevel: React.FC = () => {
                     </div>
                   </div>
 
-                  <div className="lg:col-span-8 flex flex-col justify-center gap-2.5 bg-[#111D32] border border-[#48DFFF]/30 p-3 lg:p-3.5 relative holo-card">
-                    <div className="flex items-center justify-between font-tech text-[10px] sm:text-[11px] text-[#CBD5E1] border-b border-[#FFFFFF]/15 pb-1">
-                      <span>PERBANDINGAN TRIGONOMETRI &amp; RASIONALISASI</span>
+                  {/* Register Derivasi sin(45°) & cos(45°) */}
+                  <div className="lg:col-span-8 flex flex-col justify-center gap-2.5 bg-[#091326]/95 border border-[#48DFFF]/35 p-3 lg:p-3.5 relative holo-card overflow-hidden">
+                    <div className="pointer-events-none absolute inset-0 space-grid-overlay opacity-20" />
+                    <HudCorners color="cyan" />
+
+                    <div className="relative z-10 flex items-center justify-between font-tech text-[10px] sm:text-[11px] text-[#CBD5E1] border-b border-[#48DFFF]/20 pb-1.5">
+                      <div className="flex items-center gap-2">
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#48DFFF] animate-pulse" />
+                        <span>DERIVATION-MATRIX // RASIONALISASI PENYEBUT</span>
+                      </div>
                       <button
                         type="button"
                         onClick={toggleRootS45}
@@ -1821,178 +1882,207 @@ export const StoryLevel: React.FC = () => {
                       </button>
                     </div>
 
-                    {/* BARIS 1: sin(45°) */}
-                    <div className="bg-[#0B1426] border-l-4 border-[#48DFFF] rounded-r-lg px-2.5 sm:px-3 py-2 flex flex-wrap items-center gap-x-1.5 gap-y-2.5 sm:gap-2 font-body text-xs lg:text-sm text-[#FFFFFF]">
-                      <span className="font-ui font-bold text-[#48DFFF] text-xs sm:text-sm lg:text-base mr-0.5">sin(45°) =</span>
-                      <MathFraction top="Depan" bottom="Miring" lineClassName="border-[#FFFFFF]/80" />
-                      <span className="text-[#E2E8F0]">=</span>
-
-                      <div className="inline-flex flex-col items-center leading-none">
-                        <span className="border-b-[1.5px] border-[#FFFFFF]/80 px-2 pb-1 font-bold">1</span>
-                        <div className="mt-1">
-                          <RadicalInput
-                            inputRef={(el) => { s45InputRefs.current.sinDen1 = el; }}
-                            value={s45Answers.sinDen1}
-                            onFocus={() => setActiveS45Field('sinDen1')}
-                            onChange={(v) => updateS45Field('sinDen1', v)}
-                            isActive={activeS45Field === 'sinDen1'}
-                            status={s45Status.sinDen1}
-                          />
+                    {/* MODUL REGISTER 01: sin(45°) */}
+                    <div className="relative z-10 bg-[#070F1F]/95 border border-[#48DFFF]/40 holo-card p-2.5 sm:p-3">
+                      <HudCorners color="cyan" />
+                      <div className="flex items-center justify-between gap-2 pb-1.5 mb-2 border-b border-[#48DFFF]/20">
+                        <div className="flex items-center gap-2">
+                          <span className="px-2 py-0.5 bg-[#48DFFF]/15 border border-[#48DFFF]/50 text-[#48DFFF] font-heading font-bold text-xs sm:text-sm tracking-wider">
+                            sin(45°)
+                          </span>
+                          <span className="font-tech text-[10px] text-[#94A3B8] tracking-widest">
+                            REG-01 // SINUS
+                          </span>
                         </div>
+                        <span className="font-tech text-[10px] text-[#48DFFF]">DEPAN / MIRING</span>
                       </div>
 
-                      <span className="text-[#E2E8F0]">=</span>
+                      <div className="flex flex-wrap items-center gap-x-1.5 gap-y-2.5 sm:gap-2 font-body text-xs lg:text-sm text-[#FFFFFF]">
+                        <MathFraction top="Depan" bottom="Miring" lineClassName="border-[#FFFFFF]/80" />
+                        <span className="text-[#E2E8F0]">=</span>
 
-                      <div className="inline-flex items-center gap-1.5">
                         <div className="inline-flex flex-col items-center leading-none">
                           <span className="border-b-[1.5px] border-[#FFFFFF]/80 px-2 pb-1 font-bold">1</span>
                           <div className="mt-1">
                             <RadicalInput
-                              inputRef={(el) => { s45InputRefs.current.sinDen2 = el; }}
-                              value={s45Answers.sinDen2}
-                              onFocus={() => setActiveS45Field('sinDen2')}
-                              onChange={(v) => updateS45Field('sinDen2', v)}
-                              isActive={activeS45Field === 'sinDen2'}
-                              status={s45Status.sinDen2}
+                              inputRef={(el) => { s45InputRefs.current.sinDen1 = el; }}
+                              value={s45Answers.sinDen1}
+                              onFocus={() => setActiveS45Field('sinDen1')}
+                              onChange={(v) => updateS45Field('sinDen1', v)}
+                              isActive={activeS45Field === 'sinDen1'}
+                              status={s45Status.sinDen1}
                             />
                           </div>
                         </div>
 
-                        <span className="text-[#48DFFF] font-bold">×</span>
+                        <span className="text-[#E2E8F0]">=</span>
 
-                        <div className="inline-flex flex-col items-center leading-none gap-1">
+                        <div className="inline-flex items-center gap-1.5">
+                          <div className="inline-flex flex-col items-center leading-none">
+                            <span className="border-b-[1.5px] border-[#FFFFFF]/80 px-2 pb-1 font-bold">1</span>
+                            <div className="mt-1">
+                              <RadicalInput
+                                inputRef={(el) => { s45InputRefs.current.sinDen2 = el; }}
+                                value={s45Answers.sinDen2}
+                                onFocus={() => setActiveS45Field('sinDen2')}
+                                onChange={(v) => updateS45Field('sinDen2', v)}
+                                isActive={activeS45Field === 'sinDen2'}
+                                status={s45Status.sinDen2}
+                              />
+                            </div>
+                          </div>
+
+                          <span className="text-[#48DFFF] font-bold">×</span>
+
+                          <div className="inline-flex flex-col items-center leading-none gap-1">
+                            <RadicalInput
+                              inputRef={(el) => { s45InputRefs.current.sinRatNum = el; }}
+                              value={s45Answers.sinRatNum}
+                              onFocus={() => setActiveS45Field('sinRatNum')}
+                              onChange={(v) => updateS45Field('sinRatNum', v)}
+                              isActive={activeS45Field === 'sinRatNum'}
+                              status={s45Status.sinRatNum}
+                            />
+                            <span className="w-full border-t-[1.5px] border-[#FFFFFF]/80"></span>
+                            <RadicalInput
+                              inputRef={(el) => { s45InputRefs.current.sinRatDen = el; }}
+                              value={s45Answers.sinRatDen}
+                              onFocus={() => setActiveS45Field('sinRatDen')}
+                              onChange={(v) => updateS45Field('sinRatDen', v)}
+                              isActive={activeS45Field === 'sinRatDen'}
+                              status={s45Status.sinRatDen}
+                            />
+                          </div>
+                        </div>
+
+                        <span className="text-[#E2E8F0]">=</span>
+
+                        <div className="inline-flex flex-col items-center leading-none gap-1 bg-[#48DFFF]/10 p-1 holo-card border border-[#48DFFF]/45">
                           <RadicalInput
-                            inputRef={(el) => { s45InputRefs.current.sinRatNum = el; }}
-                            value={s45Answers.sinRatNum}
-                            onFocus={() => setActiveS45Field('sinRatNum')}
-                            onChange={(v) => updateS45Field('sinRatNum', v)}
-                            isActive={activeS45Field === 'sinRatNum'}
-                            status={s45Status.sinRatNum}
+                            inputRef={(el) => { s45InputRefs.current.sinFinalNum = el; }}
+                            value={s45Answers.sinFinalNum}
+                            onFocus={() => setActiveS45Field('sinFinalNum')}
+                            onChange={(v) => updateS45Field('sinFinalNum', v)}
+                            isActive={activeS45Field === 'sinFinalNum'}
+                            status={s45Status.sinFinalNum}
                           />
                           <span className="w-full border-t-[1.5px] border-[#FFFFFF]/80"></span>
                           <RadicalInput
-                            inputRef={(el) => { s45InputRefs.current.sinRatDen = el; }}
-                            value={s45Answers.sinRatDen}
-                            onFocus={() => setActiveS45Field('sinRatDen')}
-                            onChange={(v) => updateS45Field('sinRatDen', v)}
-                            isActive={activeS45Field === 'sinRatDen'}
-                            status={s45Status.sinRatDen}
+                            inputRef={(el) => { s45InputRefs.current.sinFinalDen = el; }}
+                            value={s45Answers.sinFinalDen}
+                            onFocus={() => setActiveS45Field('sinFinalDen')}
+                            onChange={(v) => updateS45Field('sinFinalDen', v)}
+                            isActive={activeS45Field === 'sinFinalDen'}
+                            status={s45Status.sinFinalDen}
                           />
                         </div>
-                      </div>
-
-                      <span className="text-[#E2E8F0]">=</span>
-
-                      <div className="inline-flex flex-col items-center leading-none gap-1 bg-[#48DFFF]/10 p-1 rounded-md border border-[#48DFFF]/40">
-                        <RadicalInput
-                          inputRef={(el) => { s45InputRefs.current.sinFinalNum = el; }}
-                          value={s45Answers.sinFinalNum}
-                          onFocus={() => setActiveS45Field('sinFinalNum')}
-                          onChange={(v) => updateS45Field('sinFinalNum', v)}
-                          isActive={activeS45Field === 'sinFinalNum'}
-                          status={s45Status.sinFinalNum}
-                        />
-                        <span className="w-full border-t-[1.5px] border-[#FFFFFF]/80"></span>
-                        <RadicalInput
-                          inputRef={(el) => { s45InputRefs.current.sinFinalDen = el; }}
-                          value={s45Answers.sinFinalDen}
-                          onFocus={() => setActiveS45Field('sinFinalDen')}
-                          onChange={(v) => updateS45Field('sinFinalDen', v)}
-                          isActive={activeS45Field === 'sinFinalDen'}
-                          status={s45Status.sinFinalDen}
-                        />
                       </div>
                     </div>
 
-                    {/* BARIS 2: cos(45°) */}
-                    <div className="bg-[#0B1426] border-l-4 border-[#D946EF] rounded-r-lg px-2.5 sm:px-3 py-2 flex flex-wrap items-center gap-x-1.5 gap-y-2.5 sm:gap-2 font-body text-xs lg:text-sm text-[#FFFFFF]">
-                      <span className="font-ui font-bold text-[#F5D0FE] text-xs sm:text-sm lg:text-base mr-0.5">cos(45°) =</span>
-                      <MathFraction top="Samping" bottom="Miring" lineClassName="border-[#FFFFFF]/80" />
-                      <span className="text-[#E2E8F0]">=</span>
-
-                      <div className="inline-flex flex-col items-center leading-none">
-                        <span className="border-b-[1.5px] border-[#FFFFFF]/80 px-2 pb-1 font-bold">1</span>
-                        <div className="mt-1">
-                          <RadicalInput
-                            inputRef={(el) => { s45InputRefs.current.cosDen1 = el; }}
-                            value={s45Answers.cosDen1}
-                            onFocus={() => setActiveS45Field('cosDen1')}
-                            onChange={(v) => updateS45Field('cosDen1', v)}
-                            isActive={activeS45Field === 'cosDen1'}
-                            status={s45Status.cosDen1}
-                          />
+                    {/* MODUL REGISTER 02: cos(45°) */}
+                    <div className="relative z-10 bg-[#070F1F]/95 border border-[#D946EF]/40 holo-card p-2.5 sm:p-3">
+                      <HudCorners color="magenta" />
+                      <div className="flex items-center justify-between gap-2 pb-1.5 mb-2 border-b border-[#D946EF]/20">
+                        <div className="flex items-center gap-2">
+                          <span className="px-2 py-0.5 bg-[#D946EF]/15 border border-[#D946EF]/50 text-[#F5D0FE] font-heading font-bold text-xs sm:text-sm tracking-wider">
+                            cos(45°)
+                          </span>
+                          <span className="font-tech text-[10px] text-[#94A3B8] tracking-widest">
+                            REG-02 // KOSINUS
+                          </span>
                         </div>
+                        <span className="font-tech text-[10px] text-[#F5D0FE]">SAMPING / MIRING</span>
                       </div>
 
-                      <span className="text-[#E2E8F0]">=</span>
+                      <div className="flex flex-wrap items-center gap-x-1.5 gap-y-2.5 sm:gap-2 font-body text-xs lg:text-sm text-[#FFFFFF]">
+                        <MathFraction top="Samping" bottom="Miring" lineClassName="border-[#FFFFFF]/80" />
+                        <span className="text-[#E2E8F0]">=</span>
 
-                      <div className="inline-flex items-center gap-1.5">
                         <div className="inline-flex flex-col items-center leading-none">
                           <span className="border-b-[1.5px] border-[#FFFFFF]/80 px-2 pb-1 font-bold">1</span>
                           <div className="mt-1">
                             <RadicalInput
-                              inputRef={(el) => { s45InputRefs.current.cosDen2 = el; }}
-                              value={s45Answers.cosDen2}
-                              onFocus={() => setActiveS45Field('cosDen2')}
-                              onChange={(v) => updateS45Field('cosDen2', v)}
-                              isActive={activeS45Field === 'cosDen2'}
-                              status={s45Status.cosDen2}
+                              inputRef={(el) => { s45InputRefs.current.cosDen1 = el; }}
+                              value={s45Answers.cosDen1}
+                              onFocus={() => setActiveS45Field('cosDen1')}
+                              onChange={(v) => updateS45Field('cosDen1', v)}
+                              isActive={activeS45Field === 'cosDen1'}
+                              status={s45Status.cosDen1}
                             />
                           </div>
                         </div>
 
-                        <span className="text-[#F5D0FE] font-bold">×</span>
+                        <span className="text-[#E2E8F0]">=</span>
 
-                        <div className="inline-flex flex-col items-center leading-none gap-1">
+                        <div className="inline-flex items-center gap-1.5">
+                          <div className="inline-flex flex-col items-center leading-none">
+                            <span className="border-b-[1.5px] border-[#FFFFFF]/80 px-2 pb-1 font-bold">1</span>
+                            <div className="mt-1">
+                              <RadicalInput
+                                inputRef={(el) => { s45InputRefs.current.cosDen2 = el; }}
+                                value={s45Answers.cosDen2}
+                                onFocus={() => setActiveS45Field('cosDen2')}
+                                onChange={(v) => updateS45Field('cosDen2', v)}
+                                isActive={activeS45Field === 'cosDen2'}
+                                status={s45Status.cosDen2}
+                              />
+                            </div>
+                          </div>
+
+                          <span className="text-[#F5D0FE] font-bold">×</span>
+
+                          <div className="inline-flex flex-col items-center leading-none gap-1">
+                            <RadicalInput
+                              inputRef={(el) => { s45InputRefs.current.cosRatNum = el; }}
+                              value={s45Answers.cosRatNum}
+                              onFocus={() => setActiveS45Field('cosRatNum')}
+                              onChange={(v) => updateS45Field('cosRatNum', v)}
+                              isActive={activeS45Field === 'cosRatNum'}
+                              status={s45Status.cosRatNum}
+                            />
+                            <span className="w-full border-t-[1.5px] border-[#FFFFFF]/80"></span>
+                            <RadicalInput
+                              inputRef={(el) => { s45InputRefs.current.cosRatDen = el; }}
+                              value={s45Answers.cosRatDen}
+                              onFocus={() => setActiveS45Field('cosRatDen')}
+                              onChange={(v) => updateS45Field('cosRatDen', v)}
+                              isActive={activeS45Field === 'cosRatDen'}
+                              status={s45Status.cosRatDen}
+                            />
+                          </div>
+                        </div>
+
+                        <span className="text-[#E2E8F0]">=</span>
+
+                        <div className="inline-flex flex-col items-center leading-none gap-1 bg-[#D946EF]/10 p-1 holo-card border border-[#D946EF]/45">
                           <RadicalInput
-                            inputRef={(el) => { s45InputRefs.current.cosRatNum = el; }}
-                            value={s45Answers.cosRatNum}
-                            onFocus={() => setActiveS45Field('cosRatNum')}
-                            onChange={(v) => updateS45Field('cosRatNum', v)}
-                            isActive={activeS45Field === 'cosRatNum'}
-                            status={s45Status.cosRatNum}
+                            inputRef={(el) => { s45InputRefs.current.cosFinalNum = el; }}
+                            value={s45Answers.cosFinalNum}
+                            onFocus={() => setActiveS45Field('cosFinalNum')}
+                            onChange={(v) => updateS45Field('cosFinalNum', v)}
+                            isActive={activeS45Field === 'cosFinalNum'}
+                            status={s45Status.cosFinalNum}
                           />
                           <span className="w-full border-t-[1.5px] border-[#FFFFFF]/80"></span>
                           <RadicalInput
-                            inputRef={(el) => { s45InputRefs.current.cosRatDen = el; }}
-                            value={s45Answers.cosRatDen}
-                            onFocus={() => setActiveS45Field('cosRatDen')}
-                            onChange={(v) => updateS45Field('cosRatDen', v)}
-                            isActive={activeS45Field === 'cosRatDen'}
-                            status={s45Status.cosRatDen}
+                            inputRef={(el) => { s45InputRefs.current.cosFinalDen = el; }}
+                            value={s45Answers.cosFinalDen}
+                            onFocus={() => setActiveS45Field('cosFinalDen')}
+                            onChange={(v) => updateS45Field('cosFinalDen', v)}
+                            isActive={activeS45Field === 'cosFinalDen'}
+                            status={s45Status.cosFinalDen}
                           />
                         </div>
-                      </div>
-
-                      <span className="text-[#E2E8F0]">=</span>
-
-                      <div className="inline-flex flex-col items-center leading-none gap-1 bg-[#D946EF]/10 p-1 rounded-md border border-[#D946EF]/40">
-                        <RadicalInput
-                          inputRef={(el) => { s45InputRefs.current.cosFinalNum = el; }}
-                          value={s45Answers.cosFinalNum}
-                          onFocus={() => setActiveS45Field('cosFinalNum')}
-                          onChange={(v) => updateS45Field('cosFinalNum', v)}
-                          isActive={activeS45Field === 'cosFinalNum'}
-                          status={s45Status.cosFinalNum}
-                        />
-                        <span className="w-full border-t-[1.5px] border-[#FFFFFF]/80"></span>
-                        <RadicalInput
-                          inputRef={(el) => { s45InputRefs.current.cosFinalDen = el; }}
-                          value={s45Answers.cosFinalDen}
-                          onFocus={() => setActiveS45Field('cosFinalDen')}
-                          onChange={(v) => updateS45Field('cosFinalDen', v)}
-                          isActive={activeS45Field === 'cosFinalDen'}
-                          status={s45Status.cosFinalDen}
-                        />
                       </div>
                     </div>
                   </div>
                 </div>
 
-                {/* BARIS KONTROL & BANTUAN */}
-                <div className={`shrink-0 flex flex-wrap items-center justify-between gap-2.5 rounded-lg border px-3 py-2 transition-colors ${
-                  s45Hint ? 'border-[#FF2D55] bg-[#2D0D1A]' : 'border-[#48DFFF]/30 bg-[#111D32]'
+                {/* BARIS KONTROL & BANTUAN HUD */}
+                <div className={`relative shrink-0 flex flex-wrap items-center justify-between gap-2.5 holo-card border px-3 py-2 transition-colors ${
+                  s45Hint ? 'border-[#FF2D55] bg-[#2D0D1A]' : 'border-[#48DFFF]/35 bg-[#091326]/95'
                 }`}>
+                  <HudCorners color={s45Hint ? 'red' : 'cyan'} />
                   <div className="flex items-center gap-2.5 flex-1 min-w-[200px]">
                     <button
                       type="button"
@@ -2026,12 +2116,16 @@ export const StoryLevel: React.FC = () => {
             )}
 
             {/* ================================================================= */}
-            {/* HOLOGRAM 2A: SEGITIGA SAMA SISI DIBAGI DUA                        */}
+            {/* HOLOGRAM 2A: SEGITIGA SAMA SISI DIBAGI DUA (SCI-FI HUD)           */}
             {/* ================================================================= */}
             {currentScene.materiType === 'segitiga3060_split' && (
               <div className="w-full h-full flex flex-col justify-between gap-2.5 min-h-0">
-                <div className="flex items-center justify-between shrink-0 bg-[#111D32] border border-[#48DFFF]/30 rounded-lg px-3 py-2">
+                <div className="relative flex items-center justify-between shrink-0 bg-[#091326]/95 border border-[#48DFFF]/35 holo-card px-3.5 py-2">
+                  <HudCorners color="cyan" />
                   <div>
+                    <div className="font-tech text-[10px] tracking-[0.2em] text-[#48DFFF] mb-0.5">
+                      TASK-3060-A // PEMBAGIAN SIMETRI
+                    </div>
                     <h2 className="font-heading text-xs sm:text-sm lg:text-base text-[#FFFFFF] font-bold tracking-wide">
                       Pembagian Segitiga Sama Sisi (30°–60°–90°) — Tahap 1
                     </h2>
@@ -2039,14 +2133,23 @@ export const StoryLevel: React.FC = () => {
                       Segitiga sama sisi bersisi <strong className="text-[#48DFFF]">2</strong> dibagi dua tepat di tengah menjadi dua segitiga siku-siku.
                     </p>
                   </div>
-                  <span className="font-tech text-xs text-[#48DFFF] border border-[#48DFFF]/45 bg-[#070E1C] px-2.5 py-1 rounded hidden sm:inline">
+                  <span className="font-tech text-xs text-[#48DFFF] border border-[#48DFFF]/45 bg-[#060C18] px-2.5 py-1 hidden sm:inline">
                     DIAGRAM 02A
                   </span>
                 </div>
 
-                <div className="flex-1 grid grid-cols-1 lg:grid-cols-11 gap-2.5 items-center bg-[#111D32] border border-[#48DFFF]/30 p-3 holo-card min-h-0">
-                  <div className="lg:col-span-4 flex flex-col items-center justify-center">
-                    <svg viewBox="0 0 150 130" className="w-36 h-32 sm:w-40 sm:h-36 lg:w-48 lg:h-40">
+                <div className="relative flex-1 grid grid-cols-1 lg:grid-cols-11 gap-2.5 items-stretch bg-[#091326]/95 border border-[#48DFFF]/35 p-3 holo-card min-h-0 overflow-hidden">
+                  <div className="pointer-events-none absolute inset-0 space-grid-overlay opacity-20" />
+                  <HudCorners color="cyan" />
+
+                  {/* Tahap Sebelum Dibagi */}
+                  <div className="relative z-10 lg:col-span-4 flex flex-col items-center justify-between bg-[#070F1F]/90 border border-[#48DFFF]/30 holo-card p-2.5">
+                    <HudCorners color="cyan" />
+                    <div className="w-full flex items-center justify-between font-tech text-[10px] text-[#94A3B8] border-b border-[#48DFFF]/20 pb-1">
+                      <span>STAGE-01 // SAMA SISI</span>
+                      <span className="text-[#48DFFF]">SISI = 2</span>
+                    </div>
+                    <svg viewBox="0 0 150 130" className="w-32 h-28 sm:w-36 sm:h-32 lg:w-44 lg:h-36 my-auto">
                       <polygon points="75,16 20,108 130,108" fill="rgba(57, 120, 246, 0.28)" stroke="#48DFFF" strokeWidth="2.2" />
                       <text x="35" y="64" fill="#FFFFFF" fontSize="13.5" fontFamily="Inter, sans-serif" fontWeight="700">2</text>
                       <text x="107" y="64" fill="#FFFFFF" fontSize="13.5" fontFamily="Inter, sans-serif" fontWeight="700">2</text>
@@ -2054,7 +2157,11 @@ export const StoryLevel: React.FC = () => {
                     </svg>
                   </div>
 
-                  <div className="lg:col-span-3 flex flex-col items-center justify-center text-center gap-1.5">
+                  {/* Operator Transformasi */}
+                  <div className="relative z-10 lg:col-span-3 flex flex-col items-center justify-center text-center gap-1.5">
+                    <span className="font-tech text-[10px] tracking-widest text-[#F5D0FE] px-2 py-0.5 bg-[#D946EF]/15 border border-[#D946EF]/45">
+                      BISECT // 1:2
+                    </span>
                     <p className="font-body font-semibold text-xs sm:text-sm lg:text-base text-[#FFFFFF] leading-snug">
                       Bagi dua segitiga tersebut
                     </p>
@@ -2064,8 +2171,14 @@ export const StoryLevel: React.FC = () => {
                     </div>
                   </div>
 
-                  <div className="lg:col-span-4 flex flex-col items-center justify-center">
-                    <svg viewBox="0 0 150 130" className="w-36 h-32 sm:w-40 sm:h-36 lg:w-48 lg:h-40">
+                  {/* Tahap Sesudah Dibagi */}
+                  <div className="relative z-10 lg:col-span-4 flex flex-col items-center justify-between bg-[#070F1F]/90 border border-[#D946EF]/35 holo-card p-2.5">
+                    <HudCorners color="magenta" />
+                    <div className="w-full flex items-center justify-between font-tech text-[10px] text-[#94A3B8] border-b border-[#D946EF]/20 pb-1">
+                      <span>STAGE-02 // SIKU-SIKU</span>
+                      <span className="text-[#F5D0FE]">ALAS = 1</span>
+                    </div>
+                    <svg viewBox="0 0 150 130" className="w-32 h-28 sm:w-36 sm:h-32 lg:w-44 lg:h-36 my-auto">
                       <polygon points="75,16 20,108 130,108" fill="rgba(57, 120, 246, 0.28)" stroke="#48DFFF" strokeWidth="2.2" />
                       <line x1="75" y1="16" x2="75" y2="108" stroke="#D946EF" strokeWidth="2.2" />
                       <rect x="75" y="99" width="9" height="9" fill="none" stroke="#48DFFF" strokeWidth="1.3" />
@@ -2077,9 +2190,10 @@ export const StoryLevel: React.FC = () => {
                   </div>
                 </div>
 
-                <div className={`shrink-0 flex flex-col gap-1.5 rounded-lg border px-3 py-2 transition-colors ${
-                  splitHint ? 'border-[#FF2D55] bg-[#2D0D1A]' : 'border-[#48DFFF]/30 bg-[#111D32]'
+                <div className={`relative shrink-0 flex flex-col gap-1.5 holo-card border px-3 py-2 transition-colors ${
+                  splitHint ? 'border-[#FF2D55] bg-[#2D0D1A]' : 'border-[#48DFFF]/35 bg-[#091326]/95'
                 }`}>
+                  <HudCorners color={splitHint ? 'red' : 'cyan'} />
                   <div className="flex flex-wrap items-center justify-between gap-2.5">
                     <div className="flex flex-wrap items-center gap-2">
                       <button
@@ -2128,12 +2242,16 @@ export const StoryLevel: React.FC = () => {
             )}
 
             {/* ================================================================= */}
-            {/* HOLOGRAM 2B: NILAI sin(60°), cos(30°), cos(60°)                   */}
+            {/* HOLOGRAM 2B: NILAI sin(60°), cos(30°), cos(60°) (SCI-FI HUD)      */}
             {/* ================================================================= */}
             {currentScene.materiType === 'segitiga3060_values' && (
               <div className="w-full h-full flex flex-col justify-between gap-2.5 min-h-0">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 shrink-0 bg-[#111D32] border border-[#48DFFF]/30 rounded-lg px-3 py-2">
+                <div className="relative flex flex-col sm:flex-row sm:items-center justify-between gap-1 shrink-0 bg-[#091326]/95 border border-[#48DFFF]/35 holo-card px-3.5 py-2">
+                  <HudCorners color="cyan" />
                   <div>
+                    <div className="font-tech text-[10px] tracking-[0.2em] text-[#48DFFF] mb-0.5">
+                      TASK-3060-B // RASIO SUDUT ISTIMEWA
+                    </div>
                     <h2 className="font-heading text-xs sm:text-sm lg:text-base text-[#FFFFFF] font-bold tracking-wide">
                       Perbandingan Trigonometri Sudut 30° dan 60° — Tahap 2
                     </h2>
@@ -2141,16 +2259,22 @@ export const StoryLevel: React.FC = () => {
                       Diketahui panjang sisi tegak = <strong className="text-[#F5D0FE]"><MathSqrt>3</MathSqrt></strong>. Lengkapi perbandingan nilai <span className="text-[#48DFFF] font-semibold">sin(60°)</span>, <span className="text-[#60A5FA] font-semibold">cos(30°)</span>, dan <span className="text-[#F5D0FE] font-semibold">cos(60°)</span>.
                     </p>
                   </div>
-                  <div className="font-tech text-[11px] sm:text-xs text-[#48DFFF] bg-[#070E1C] border border-[#48DFFF]/45 px-2.5 py-1 rounded shrink-0 self-start sm:self-center">
-                    KOTAK AKTIF: <strong className="uppercase">{activeS3060Field}</strong>
+                  <div className="font-tech text-[11px] sm:text-xs text-[#48DFFF] bg-[#060C18] border border-[#48DFFF]/45 px-2.5 py-1 shrink-0 self-start sm:self-center">
+                    SLOT AKTIF: <strong className="uppercase">{activeS3060Field}</strong>
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-stretch flex-1 min-h-0">
-                  <div className="lg:col-span-4 flex flex-col items-center justify-between bg-[#111D32] border border-[#48DFFF]/30 p-3 relative holo-card gap-2">
-                    <span className="self-start font-tech text-[11px] text-[#CBD5E1]">DIAGRAM 02B // 30°–60°–90°</span>
+                  {/* Viewport Diagram 02B */}
+                  <div className="lg:col-span-4 flex flex-col items-center justify-between bg-[#091326]/95 border border-[#48DFFF]/35 p-3 relative holo-card gap-2 overflow-hidden">
+                    <div className="pointer-events-none absolute inset-0 space-grid-overlay opacity-20" />
+                    <HudCorners color="cyan" />
+                    <div className="relative z-10 w-full flex items-center justify-between border-b border-[#48DFFF]/20 pb-1.5 font-tech text-[10px] sm:text-[11px] text-[#CBD5E1]">
+                      <span>DIAGRAM 02B // Δ SIKU-SIKU</span>
+                      <span className="text-[#F5D0FE]">30°–60°–90°</span>
+                    </div>
 
-                    <div className="relative flex-1 flex items-center justify-center w-full min-h-0">
+                    <div className="relative z-10 flex-1 flex items-center justify-center w-full min-h-0">
                       <svg viewBox="0 0 124 124" className="w-28 h-28 sm:w-32 sm:h-32 lg:w-36 lg:h-36">
                         <defs>
                           <linearGradient id="spaceTri3060" x1="0" y1="1" x2="1" y2="0">
@@ -2178,17 +2302,21 @@ export const StoryLevel: React.FC = () => {
                       </svg>
                     </div>
 
-                    <div className="w-full flex items-center justify-between gap-2 bg-[#070E1C] border border-[#48DFFF]/45 rounded-lg px-3 py-1.5">
-                      <span className="font-body text-xs lg:text-sm text-[#E2E8F0] font-semibold">Panjang sisi tegak:</span>
-                      <span className="px-2.5 py-0.5 rounded bg-[#D946EF]/15 border border-[#D946EF]/50 text-[#F5D0FE] font-body text-xs lg:text-sm font-bold inline-flex items-center">
+                    <div className="relative z-10 w-full flex items-center justify-between gap-2 bg-[#060C18] border border-[#D946EF]/45 holo-card px-3 py-1.5">
+                      <span className="font-body text-xs lg:text-sm text-[#E2E8F0] font-semibold">Sisi tegak:</span>
+                      <span className="px-2.5 py-0.5 bg-[#D946EF]/15 border border-[#D946EF]/50 text-[#F5D0FE] font-body text-xs lg:text-sm font-bold inline-flex items-center">
                         <MathSqrt>3</MathSqrt>
                       </span>
                     </div>
                   </div>
 
-                  <div className="lg:col-span-8 flex flex-col justify-center gap-2 bg-[#111D32] border border-[#48DFFF]/30 p-2.5 lg:p-3 relative holo-card">
-                    <div className="flex items-center justify-between lg:hidden font-tech text-[10px] text-[#CBD5E1] border-b border-[#FFFFFF]/15 pb-1">
-                      <span>PERBANDINGAN SUDUT ISTIMEWA</span>
+                  {/* Matriks Register Perbandingan 30° & 60° */}
+                  <div className="lg:col-span-8 flex flex-col justify-center gap-1.5 bg-[#091326]/95 border border-[#48DFFF]/35 p-2.5 lg:p-3 relative holo-card overflow-hidden">
+                    <div className="pointer-events-none absolute inset-0 space-grid-overlay opacity-20" />
+                    <HudCorners color="cyan" />
+
+                    <div className="relative z-10 flex items-center justify-between lg:hidden font-tech text-[10px] text-[#CBD5E1] border-b border-[#48DFFF]/20 pb-1">
+                      <span>REGISTER SUDUT ISTIMEWA</span>
                       <button
                         type="button"
                         onClick={toggleRootS3060}
@@ -2199,159 +2327,183 @@ export const StoryLevel: React.FC = () => {
                       </button>
                     </div>
 
-                    <div className="bg-[#0B1426]/90 border-l-4 border-[#94A3B8] rounded-r-lg px-2.5 sm:px-3 py-1.5 flex items-center gap-2 font-body text-xs lg:text-sm text-[#FFFFFF]">
-                      <span className="font-ui font-bold text-[#E2E8F0] w-20 sm:w-22">sin(30°) =</span>
-                      <MathFraction top="Depan" bottom="Miring" lineClassName="border-[#E2E8F0]/80" />
-                      <span>=</span>
-                      <MathFraction top="1" bottom="2" lineClassName="border-[#E2E8F0]/80" />
-                      <span className="ml-auto font-tech text-[10px] sm:text-[11px] text-[#CBD5E1]">CONTOH</span>
+                    {/* REF-00: sin(30°) */}
+                    <div className="relative z-10 bg-[#070F1F]/95 border border-[#64748B]/45 holo-card px-2.5 sm:px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 font-body text-xs lg:text-sm text-[#FFFFFF]">
+                      <div className="flex items-center gap-2">
+                        <span className="px-2 py-0.5 bg-[#64748B]/20 border border-[#94A3B8]/50 text-[#E2E8F0] font-heading font-bold text-xs tracking-wider">
+                          sin(30°)
+                        </span>
+                        <MathFraction top="Depan" bottom="Miring" lineClassName="border-[#E2E8F0]/80" />
+                        <span>=</span>
+                        <MathFraction top="1" bottom="2" lineClassName="border-[#E2E8F0]/80" />
+                      </div>
+                      <span className="font-tech text-[10px] text-[#94A3B8] tracking-widest">REF-00 // CONTOH</span>
                     </div>
 
-                    <div className="bg-[#0B1426] border-l-4 border-[#48DFFF] rounded-r-lg px-2.5 sm:px-3 py-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-2 sm:gap-2 font-body text-xs lg:text-sm text-[#FFFFFF]">
-                      <span className="font-ui font-bold text-[#48DFFF] w-20 sm:w-22">sin(60°) =</span>
-                      <MathFraction top="Depan" bottom="Miring" lineClassName="border-[#FFFFFF]/80" />
-                      <span>=</span>
-                      <div className="inline-flex flex-col items-center leading-none">
-                        <RadicalInput
-                          inputRef={(el) => { s3060InputRefs.current.sin60Num1 = el; }}
-                          value={s3060Answers.sin60Num1}
-                          onFocus={() => setActiveS3060Field('sin60Num1')}
-                          onChange={(v) => updateS3060Field('sin60Num1', v)}
-                          isActive={activeS3060Field === 'sin60Num1'}
-                          status={s3060Status.sin60Num1}
-                          widthClass="w-11 sm:w-12"
-                        />
-                        <span className="w-full border-t-[1.5px] border-[#FFFFFF]/80 mt-0.5"></span>
-                        <span className="pt-0.5 font-bold">2</span>
+                    {/* EQ-01: sin(60°) */}
+                    <div className="relative z-10 bg-[#070F1F]/95 border border-[#48DFFF]/40 holo-card px-2.5 sm:px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 font-body text-xs lg:text-sm text-[#FFFFFF]">
+                      <div className="flex flex-wrap items-center gap-x-1.5 gap-y-2 sm:gap-2">
+                        <span className="px-2 py-0.5 bg-[#48DFFF]/15 border border-[#48DFFF]/50 text-[#48DFFF] font-heading font-bold text-xs tracking-wider">
+                          sin(60°)
+                        </span>
+                        <MathFraction top="Depan" bottom="Miring" lineClassName="border-[#FFFFFF]/80" />
+                        <span>=</span>
+                        <div className="inline-flex flex-col items-center leading-none">
+                          <RadicalInput
+                            inputRef={(el) => { s3060InputRefs.current.sin60Num1 = el; }}
+                            value={s3060Answers.sin60Num1}
+                            onFocus={() => setActiveS3060Field('sin60Num1')}
+                            onChange={(v) => updateS3060Field('sin60Num1', v)}
+                            isActive={activeS3060Field === 'sin60Num1'}
+                            status={s3060Status.sin60Num1}
+                            widthClass="w-11 sm:w-12"
+                          />
+                          <span className="w-full border-t-[1.5px] border-[#FFFFFF]/80 mt-0.5"></span>
+                          <span className="pt-0.5 font-bold">2</span>
+                        </div>
+                        <span>=</span>
+                        <div className="inline-flex items-center gap-1.5">
+                          <div className="inline-flex flex-col items-center leading-none gap-0.5">
+                            <RadicalInput
+                              inputRef={(el) => { s3060InputRefs.current.sin60FracNum = el; }}
+                              value={s3060Answers.sin60FracNum}
+                              onFocus={() => setActiveS3060Field('sin60FracNum')}
+                              onChange={(v) => updateS3060Field('sin60FracNum', v)}
+                              isActive={activeS3060Field === 'sin60FracNum'}
+                              status={s3060Status.sin60FracNum}
+                              widthClass="w-10"
+                            />
+                            <span className="w-full border-t-[1.5px] border-[#FFFFFF]/80"></span>
+                            <RadicalInput
+                              inputRef={(el) => { s3060InputRefs.current.sin60FracDen = el; }}
+                              value={s3060Answers.sin60FracDen}
+                              onFocus={() => setActiveS3060Field('sin60FracDen')}
+                              onChange={(v) => updateS3060Field('sin60FracDen', v)}
+                              isActive={activeS3060Field === 'sin60FracDen'}
+                              status={s3060Status.sin60FracDen}
+                              widthClass="w-10"
+                            />
+                          </div>
+                          <RadicalInput
+                            inputRef={(el) => { s3060InputRefs.current.sin60CoefRad = el; }}
+                            value={s3060Answers.sin60CoefRad}
+                            onFocus={() => setActiveS3060Field('sin60CoefRad')}
+                            onChange={(v) => updateS3060Field('sin60CoefRad', v)}
+                            isActive={activeS3060Field === 'sin60CoefRad'}
+                            status={s3060Status.sin60CoefRad}
+                            widthClass="w-11 sm:w-12"
+                          />
+                        </div>
                       </div>
-                      <span>=</span>
-                      <div className="inline-flex items-center gap-1.5">
+                      <span className="hidden xl:inline font-tech text-[10px] text-[#48DFFF] tracking-widest">EQ-01 // SINUS</span>
+                    </div>
+
+                    {/* EQ-02: cos(30°) */}
+                    <div className="relative z-10 bg-[#070F1F]/95 border border-[#3978F6]/45 holo-card px-2.5 sm:px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 font-body text-xs lg:text-sm text-[#FFFFFF]">
+                      <div className="flex flex-wrap items-center gap-x-1.5 gap-y-2 sm:gap-2">
+                        <span className="px-2 py-0.5 bg-[#3978F6]/20 border border-[#60A5FA]/50 text-[#93C5FD] font-heading font-bold text-xs tracking-wider">
+                          cos(30°)
+                        </span>
+                        <MathFraction top="Samping" bottom="Miring" lineClassName="border-[#FFFFFF]/80" />
+                        <span>=</span>
                         <div className="inline-flex flex-col items-center leading-none gap-0.5">
                           <RadicalInput
-                            inputRef={(el) => { s3060InputRefs.current.sin60FracNum = el; }}
-                            value={s3060Answers.sin60FracNum}
-                            onFocus={() => setActiveS3060Field('sin60FracNum')}
-                            onChange={(v) => updateS3060Field('sin60FracNum', v)}
-                            isActive={activeS3060Field === 'sin60FracNum'}
-                            status={s3060Status.sin60FracNum}
+                            inputRef={(el) => { s3060InputRefs.current.cos30Num1 = el; }}
+                            value={s3060Answers.cos30Num1}
+                            onFocus={() => setActiveS3060Field('cos30Num1')}
+                            onChange={(v) => updateS3060Field('cos30Num1', v)}
+                            isActive={activeS3060Field === 'cos30Num1'}
+                            status={s3060Status.cos30Num1}
+                            widthClass="w-11 sm:w-12"
+                          />
+                          <span className="w-full border-t-[1.5px] border-[#FFFFFF]/80"></span>
+                          <RadicalInput
+                            inputRef={(el) => { s3060InputRefs.current.cos30Den1 = el; }}
+                            value={s3060Answers.cos30Den1}
+                            onFocus={() => setActiveS3060Field('cos30Den1')}
+                            onChange={(v) => updateS3060Field('cos30Den1', v)}
+                            isActive={activeS3060Field === 'cos30Den1'}
+                            status={s3060Status.cos30Den1}
+                            widthClass="w-11 sm:w-12"
+                          />
+                        </div>
+                        <span>=</span>
+                        <div className="inline-flex items-center gap-1.5">
+                          <div className="inline-flex flex-col items-center leading-none gap-0.5">
+                            <RadicalInput
+                              inputRef={(el) => { s3060InputRefs.current.cos30FracNum = el; }}
+                              value={s3060Answers.cos30FracNum}
+                              onFocus={() => setActiveS3060Field('cos30FracNum')}
+                              onChange={(v) => updateS3060Field('cos30FracNum', v)}
+                              isActive={activeS3060Field === 'cos30FracNum'}
+                              status={s3060Status.cos30FracNum}
+                              widthClass="w-10"
+                            />
+                            <span className="w-full border-t-[1.5px] border-[#FFFFFF]/80"></span>
+                            <RadicalInput
+                              inputRef={(el) => { s3060InputRefs.current.cos30FracDen = el; }}
+                              value={s3060Answers.cos30FracDen}
+                              onFocus={() => setActiveS3060Field('cos30FracDen')}
+                              onChange={(v) => updateS3060Field('cos30FracDen', v)}
+                              isActive={activeS3060Field === 'cos30FracDen'}
+                              status={s3060Status.cos30FracDen}
+                              widthClass="w-10"
+                            />
+                          </div>
+                          <RadicalInput
+                            inputRef={(el) => { s3060InputRefs.current.cos30CoefRad = el; }}
+                            value={s3060Answers.cos30CoefRad}
+                            onFocus={() => setActiveS3060Field('cos30CoefRad')}
+                            onChange={(v) => updateS3060Field('cos30CoefRad', v)}
+                            isActive={activeS3060Field === 'cos30CoefRad'}
+                            status={s3060Status.cos30CoefRad}
+                            widthClass="w-11 sm:w-12"
+                          />
+                        </div>
+                      </div>
+                      <span className="hidden xl:inline font-tech text-[10px] text-[#93C5FD] tracking-widest">EQ-02 // KOSINUS</span>
+                    </div>
+
+                    {/* EQ-03: cos(60°) */}
+                    <div className="relative z-10 bg-[#070F1F]/95 border border-[#D946EF]/40 holo-card px-2.5 sm:px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 font-body text-xs lg:text-sm text-[#FFFFFF]">
+                      <div className="flex flex-wrap items-center gap-x-1.5 gap-y-2 sm:gap-2">
+                        <span className="px-2 py-0.5 bg-[#D946EF]/15 border border-[#D946EF]/50 text-[#F5D0FE] font-heading font-bold text-xs tracking-wider">
+                          cos(60°)
+                        </span>
+                        <MathFraction top="Samping" bottom="Miring" lineClassName="border-[#FFFFFF]/80" />
+                        <span>=</span>
+                        <div className="inline-flex flex-col items-center leading-none gap-0.5">
+                          <RadicalInput
+                            inputRef={(el) => { s3060InputRefs.current.cos60Num = el; }}
+                            value={s3060Answers.cos60Num}
+                            onFocus={() => setActiveS3060Field('cos60Num')}
+                            onChange={(v) => updateS3060Field('cos60Num', v)}
+                            isActive={activeS3060Field === 'cos60Num'}
+                            status={s3060Status.cos60Num}
                             widthClass="w-10"
                           />
                           <span className="w-full border-t-[1.5px] border-[#FFFFFF]/80"></span>
                           <RadicalInput
-                            inputRef={(el) => { s3060InputRefs.current.sin60FracDen = el; }}
-                            value={s3060Answers.sin60FracDen}
-                            onFocus={() => setActiveS3060Field('sin60FracDen')}
-                            onChange={(v) => updateS3060Field('sin60FracDen', v)}
-                            isActive={activeS3060Field === 'sin60FracDen'}
-                            status={s3060Status.sin60FracDen}
+                            inputRef={(el) => { s3060InputRefs.current.cos60Den = el; }}
+                            value={s3060Answers.cos60Den}
+                            onFocus={() => setActiveS3060Field('cos60Den')}
+                            onChange={(v) => updateS3060Field('cos60Den', v)}
+                            isActive={activeS3060Field === 'cos60Den'}
+                            status={s3060Status.cos60Den}
                             widthClass="w-10"
                           />
                         </div>
-                        <RadicalInput
-                          inputRef={(el) => { s3060InputRefs.current.sin60CoefRad = el; }}
-                          value={s3060Answers.sin60CoefRad}
-                          onFocus={() => setActiveS3060Field('sin60CoefRad')}
-                          onChange={(v) => updateS3060Field('sin60CoefRad', v)}
-                          isActive={activeS3060Field === 'sin60CoefRad'}
-                          status={s3060Status.sin60CoefRad}
-                          widthClass="w-11 sm:w-12"
-                        />
                       </div>
-                    </div>
-
-                    <div className="bg-[#0B1426] border-l-4 border-[#3978F6] rounded-r-lg px-2.5 sm:px-3 py-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-2 sm:gap-2 font-body text-xs lg:text-sm text-[#FFFFFF]">
-                      <span className="font-ui font-bold text-[#60A5FA] w-20 sm:w-22">cos(30°) =</span>
-                      <MathFraction top="Samping" bottom="Miring" lineClassName="border-[#FFFFFF]/80" />
-                      <span>=</span>
-                      <div className="inline-flex flex-col items-center leading-none gap-0.5">
-                        <RadicalInput
-                          inputRef={(el) => { s3060InputRefs.current.cos30Num1 = el; }}
-                          value={s3060Answers.cos30Num1}
-                          onFocus={() => setActiveS3060Field('cos30Num1')}
-                          onChange={(v) => updateS3060Field('cos30Num1', v)}
-                          isActive={activeS3060Field === 'cos30Num1'}
-                          status={s3060Status.cos30Num1}
-                          widthClass="w-11 sm:w-12"
-                        />
-                        <span className="w-full border-t-[1.5px] border-[#FFFFFF]/80"></span>
-                        <RadicalInput
-                          inputRef={(el) => { s3060InputRefs.current.cos30Den1 = el; }}
-                          value={s3060Answers.cos30Den1}
-                          onFocus={() => setActiveS3060Field('cos30Den1')}
-                          onChange={(v) => updateS3060Field('cos30Den1', v)}
-                          isActive={activeS3060Field === 'cos30Den1'}
-                          status={s3060Status.cos30Den1}
-                          widthClass="w-11 sm:w-12"
-                        />
-                      </div>
-                      <span>=</span>
-                      <div className="inline-flex items-center gap-1.5">
-                        <div className="inline-flex flex-col items-center leading-none gap-0.5">
-                          <RadicalInput
-                            inputRef={(el) => { s3060InputRefs.current.cos30FracNum = el; }}
-                            value={s3060Answers.cos30FracNum}
-                            onFocus={() => setActiveS3060Field('cos30FracNum')}
-                            onChange={(v) => updateS3060Field('cos30FracNum', v)}
-                            isActive={activeS3060Field === 'cos30FracNum'}
-                            status={s3060Status.cos30FracNum}
-                            widthClass="w-10"
-                          />
-                          <span className="w-full border-t-[1.5px] border-[#FFFFFF]/80"></span>
-                          <RadicalInput
-                            inputRef={(el) => { s3060InputRefs.current.cos30FracDen = el; }}
-                            value={s3060Answers.cos30FracDen}
-                            onFocus={() => setActiveS3060Field('cos30FracDen')}
-                            onChange={(v) => updateS3060Field('cos30FracDen', v)}
-                            isActive={activeS3060Field === 'cos30FracDen'}
-                            status={s3060Status.cos30FracDen}
-                            widthClass="w-10"
-                          />
-                        </div>
-                        <RadicalInput
-                          inputRef={(el) => { s3060InputRefs.current.cos30CoefRad = el; }}
-                          value={s3060Answers.cos30CoefRad}
-                          onFocus={() => setActiveS3060Field('cos30CoefRad')}
-                          onChange={(v) => updateS3060Field('cos30CoefRad', v)}
-                          isActive={activeS3060Field === 'cos30CoefRad'}
-                          status={s3060Status.cos30CoefRad}
-                          widthClass="w-11 sm:w-12"
-                        />
-                      </div>
-                    </div>
-
-                    <div className="bg-[#0B1426] border-l-4 border-[#D946EF] rounded-r-lg px-2.5 sm:px-3 py-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-2 sm:gap-2 font-body text-xs lg:text-sm text-[#FFFFFF]">
-                      <span className="font-ui font-bold text-[#F5D0FE] w-20 sm:w-22">cos(60°) =</span>
-                      <MathFraction top="Samping" bottom="Miring" lineClassName="border-[#FFFFFF]/80" />
-                      <span>=</span>
-                      <div className="inline-flex flex-col items-center leading-none gap-0.5">
-                        <RadicalInput
-                          inputRef={(el) => { s3060InputRefs.current.cos60Num = el; }}
-                          value={s3060Answers.cos60Num}
-                          onFocus={() => setActiveS3060Field('cos60Num')}
-                          onChange={(v) => updateS3060Field('cos60Num', v)}
-                          isActive={activeS3060Field === 'cos60Num'}
-                          status={s3060Status.cos60Num}
-                          widthClass="w-10"
-                        />
-                        <span className="w-full border-t-[1.5px] border-[#FFFFFF]/80"></span>
-                        <RadicalInput
-                          inputRef={(el) => { s3060InputRefs.current.cos60Den = el; }}
-                          value={s3060Answers.cos60Den}
-                          onFocus={() => setActiveS3060Field('cos60Den')}
-                          onChange={(v) => updateS3060Field('cos60Den', v)}
-                          isActive={activeS3060Field === 'cos60Den'}
-                          status={s3060Status.cos60Den}
-                          widthClass="w-10"
-                        />
-                      </div>
+                      <span className="hidden xl:inline font-tech text-[10px] text-[#F5D0FE] tracking-widest">EQ-03 // KOSINUS</span>
                     </div>
                   </div>
                 </div>
 
-                {/* BARIS KONTROL & BANTUAN */}
-                <div className={`shrink-0 flex flex-wrap items-center justify-between gap-2.5 rounded-lg border px-3 py-2 transition-colors ${
-                  s3060Hint ? 'border-[#FF2D55] bg-[#2D0D1A]' : 'border-[#48DFFF]/30 bg-[#111D32]'
+                {/* BARIS KONTROL & BANTUAN HUD */}
+                <div className={`relative shrink-0 flex flex-wrap items-center justify-between gap-2.5 holo-card border px-3 py-2 transition-colors ${
+                  s3060Hint ? 'border-[#FF2D55] bg-[#2D0D1A]' : 'border-[#48DFFF]/35 bg-[#091326]/95'
                 }`}>
+                  <HudCorners color={s3060Hint ? 'red' : 'cyan'} />
                   <div className="flex items-center gap-2.5 flex-1 min-w-[200px]">
                     <button
                       type="button"
@@ -2385,46 +2537,65 @@ export const StoryLevel: React.FC = () => {
             )}
 
             {/* ================================================================= */}
-            {/* HOLOGRAM 3: TABEL NILAI SUDUT ISTIMEWA                            */}
+            {/* HOLOGRAM 3: TABEL NILAI SUDUT ISTIMEWA (SCI-FI HUD)               */}
             {/* ================================================================= */}
             {currentScene.materiType === 'tabel' && (
               <div className="w-full max-w-3xl flex flex-col items-center py-2">
-                <p className="font-tech text-xs tracking-[0.22em] text-[#48DFFF] mb-1">ARSIP REFERENSI AEGIS</p>
-                <h2 className="font-heading text-base sm:text-lg lg:text-2xl text-[#FFFFFF] font-bold mb-3.5 pb-2 border-b border-[#48DFFF]/30 text-center tracking-wide">
+                <div className="flex items-center gap-2 mb-1">
+                  <span className="h-[1px] w-6 bg-[#48DFFF]/50"></span>
+                  <p className="font-tech text-[11px] sm:text-xs tracking-[0.24em] text-[#48DFFF]">ARSIP REFERENSI AEGIS</p>
+                  <span className="h-[1px] w-6 bg-[#48DFFF]/50"></span>
+                </div>
+                <h2 className="font-heading text-base sm:text-xl lg:text-2xl text-[#FFFFFF] font-bold mb-3.5 text-center tracking-wide">
                   Tabel Nilai Sudut Istimewa
                 </h2>
-                <div className="w-full overflow-x-auto border border-[#48DFFF]/45 bg-[#111D32] holo-card shadow-[0_0_24px_rgba(7,14,28,0.65)]">
-                  <table className="w-full min-w-[310px] border-collapse text-xs sm:text-sm lg:text-base">
-                    <thead>
-                      <tr className="bg-[#070E1C] text-[#48DFFF] font-heading">
-                        <th className="border-b border-r border-[#48DFFF]/30 p-2 sm:p-3">θ</th>
-                        <th className="border-b border-r border-[#48DFFF]/30 p-2 sm:p-3">0°</th>
-                        <th className="border-b border-r border-[#48DFFF]/30 p-2 sm:p-3">30°</th>
-                        <th className="border-b border-r border-[#48DFFF]/30 p-2 sm:p-3">45°</th>
-                        <th className="border-b border-r border-[#48DFFF]/30 p-2 sm:p-3">60°</th>
-                        <th className="border-b border-[#48DFFF]/30 p-2 sm:p-3">90°</th>
-                      </tr>
-                    </thead>
-                    <tbody className="text-center font-body text-[#FFFFFF] font-semibold">
-                      <tr className="bg-[#48DFFF]/5 hover:bg-[#48DFFF]/10 transition-colors">
-                        <td className="border-b border-r border-[#48DFFF]/25 p-2 sm:p-3 font-ui font-bold text-[#48DFFF]">sin θ</td>
-                        <td className="border-b border-r border-[#48DFFF]/25 p-2 sm:p-3">0</td>
-                        <td className="border-b border-r border-[#48DFFF]/25 p-2 sm:p-3"><MathFraction top="1" bottom="2" lineClassName="border-[#FFFFFF]/80" /></td>
-                        <td className="border-b border-r border-[#48DFFF]/25 p-2 sm:p-3"><MathFraction top={<MathSqrt>2</MathSqrt>} bottom="2" lineClassName="border-[#FFFFFF]/80" /></td>
-                        <td className="border-b border-r border-[#48DFFF]/25 p-2 sm:p-3"><MathFraction top={<MathSqrt>3</MathSqrt>} bottom="2" lineClassName="border-[#FFFFFF]/80" /></td>
-                        <td className="border-b border-[#48DFFF]/25 p-2 sm:p-3">1</td>
-                      </tr>
-                      <tr className="hover:bg-[#D946EF]/10 transition-colors">
-                        <td className="border-r border-[#48DFFF]/25 p-2 sm:p-3 font-ui font-bold text-[#F5D0FE]">cos θ</td>
-                        <td className="border-r border-[#48DFFF]/25 p-2 sm:p-3">1</td>
-                        <td className="border-r border-[#48DFFF]/25 p-2 sm:p-3"><MathFraction top={<MathSqrt>3</MathSqrt>} bottom="2" lineClassName="border-[#FFFFFF]/80" /></td>
-                        <td className="border-r border-[#48DFFF]/25 p-2 sm:p-3"><MathFraction top={<MathSqrt>2</MathSqrt>} bottom="2" lineClassName="border-[#FFFFFF]/80" /></td>
-                        <td className="border-r border-[#48DFFF]/25 p-2 sm:p-3"><MathFraction top="1" bottom="2" lineClassName="border-[#FFFFFF]/80" /></td>
-                        <td className="p-2 sm:p-3">0</td>
-                      </tr>
-                    </tbody>
-                  </table>
+
+                <div className="relative w-full bg-[#091326]/95 border border-[#48DFFF]/40 holo-shell p-3.5 sm:p-5 shadow-[0_0_30px_rgba(7,14,28,0.8)] overflow-hidden">
+                  <div className="pointer-events-none absolute inset-0 space-grid-overlay opacity-20" />
+                  <HudCorners color="cyan" size="md" />
+
+                  <div className="relative z-10 flex items-center justify-between gap-2 border-b border-[#48DFFF]/20 pb-2 mb-3 font-tech text-[10px] sm:text-[11px] text-[#94A3B8]">
+                    <div className="flex items-center gap-2">
+                      <span className="w-2 h-2 rounded-full bg-[#48DFFF] animate-pulse" />
+                      <span className="text-[#CBD5E1] tracking-widest">LOOKUP-TABLE // NILAI EKSAK</span>
+                    </div>
+                    <span className="text-[#48DFFF]">KUADRAN I (0°–90°)</span>
+                  </div>
+
+                  <div className="relative z-10 w-full overflow-x-auto border border-[#48DFFF]/35 bg-[#070F1F]/95 holo-card">
+                    <table className="w-full min-w-[310px] border-collapse text-xs sm:text-sm lg:text-base">
+                      <thead>
+                        <tr className="bg-[#060C18] text-[#48DFFF] font-heading">
+                          <th className="border-b border-r border-[#48DFFF]/25 p-2 sm:p-3">θ</th>
+                          <th className="border-b border-r border-[#48DFFF]/25 p-2 sm:p-3">0°</th>
+                          <th className="border-b border-r border-[#48DFFF]/25 p-2 sm:p-3">30°</th>
+                          <th className="border-b border-r border-[#48DFFF]/25 p-2 sm:p-3">45°</th>
+                          <th className="border-b border-r border-[#48DFFF]/25 p-2 sm:p-3">60°</th>
+                          <th className="border-b border-[#48DFFF]/25 p-2 sm:p-3">90°</th>
+                        </tr>
+                      </thead>
+                      <tbody className="text-center font-body text-[#FFFFFF] font-semibold">
+                        <tr className="bg-[#48DFFF]/5 hover:bg-[#48DFFF]/10 transition-colors">
+                          <td className="border-b border-r border-[#48DFFF]/20 p-2 sm:p-3 font-ui font-bold text-[#48DFFF]">sin θ</td>
+                          <td className="border-b border-r border-[#48DFFF]/20 p-2 sm:p-3">0</td>
+                          <td className="border-b border-r border-[#48DFFF]/20 p-2 sm:p-3"><MathFraction top="1" bottom="2" lineClassName="border-[#FFFFFF]/80" /></td>
+                          <td className="border-b border-r border-[#48DFFF]/20 p-2 sm:p-3"><MathFraction top={<MathSqrt>2</MathSqrt>} bottom="2" lineClassName="border-[#FFFFFF]/80" /></td>
+                          <td className="border-b border-r border-[#48DFFF]/20 p-2 sm:p-3"><MathFraction top={<MathSqrt>3</MathSqrt>} bottom="2" lineClassName="border-[#FFFFFF]/80" /></td>
+                          <td className="border-b border-[#48DFFF]/20 p-2 sm:p-3">1</td>
+                        </tr>
+                        <tr className="hover:bg-[#D946EF]/10 transition-colors">
+                          <td className="border-r border-[#48DFFF]/20 p-2 sm:p-3 font-ui font-bold text-[#F5D0FE]">cos θ</td>
+                          <td className="border-r border-[#48DFFF]/20 p-2 sm:p-3">1</td>
+                          <td className="border-r border-[#48DFFF]/20 p-2 sm:p-3"><MathFraction top={<MathSqrt>3</MathSqrt>} bottom="2" lineClassName="border-[#FFFFFF]/80" /></td>
+                          <td className="border-r border-[#48DFFF]/20 p-2 sm:p-3"><MathFraction top={<MathSqrt>2</MathSqrt>} bottom="2" lineClassName="border-[#FFFFFF]/80" /></td>
+                          <td className="border-r border-[#48DFFF]/20 p-2 sm:p-3"><MathFraction top="1" bottom="2" lineClassName="border-[#FFFFFF]/80" /></td>
+                          <td className="p-2 sm:p-3">0</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
                 </div>
+
                 <button
                   onClick={() => {
                     playSfx('ui-click');
@@ -2454,6 +2625,7 @@ export const StoryLevel: React.FC = () => {
                 {/* BINGKAI UTAMA HUD TAKTIS */}
                 <div className="relative w-full bg-[#091326]/95 border border-[#48DFFF]/40 holo-shell p-3.5 sm:p-5 shadow-[0_0_34px_rgba(7,14,28,0.85)] overflow-hidden">
                   <div className="pointer-events-none absolute inset-0 space-grid-overlay opacity-25" />
+                  <HudCorners color="cyan" size="md" />
 
                   {/* Telemetry Header Bar */}
                   <div className="relative z-10 flex items-center justify-between gap-2 border-b border-[#48DFFF]/20 pb-2 mb-3.5 font-tech text-[10px] sm:text-[11px] text-[#94A3B8]">
@@ -2467,9 +2639,7 @@ export const StoryLevel: React.FC = () => {
                   {/* Core Formula Reticle */}
                   <div className="relative z-10 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-5 mb-3.5">
                     <div className="relative inline-flex items-center gap-3.5 px-5 py-2 bg-[#060C18] border border-[#48DFFF]/45 holo-card shadow-[inset_0_0_18px_rgba(72,223,255,0.08)]">
-                      {/* Sudut pengunci mikro */}
-                      <span className="pointer-events-none absolute top-1 left-1 w-2 h-2 border-t border-l border-[#48DFFF]" />
-                      <span className="pointer-events-none absolute bottom-1 right-1 w-2 h-2 border-b border-r border-[#48DFFF]" />
+                      <HudCorners color="cyan" />
                       <span className="font-tech text-[11px] sm:text-xs tracking-[0.18em] text-[#94A3B8] uppercase">
                         RUMUS POLA
                       </span>
@@ -2488,8 +2658,7 @@ export const StoryLevel: React.FC = () => {
                   <div className="relative z-10 grid grid-cols-1 lg:grid-cols-2 gap-3.5">
                     {/* REGISTER SINUS */}
                     <div className="relative bg-[#070F1F]/95 border border-[#48DFFF]/40 holo-card p-3 sm:p-3.5">
-                      <span className="pointer-events-none absolute top-0 right-0 w-3 h-3 border-t-2 border-r-2 border-[#48DFFF]" />
-                      <span className="pointer-events-none absolute bottom-0 left-0 w-3 h-3 border-b-2 border-l-2 border-[#48DFFF]" />
+                      <HudCorners color="cyan" />
 
                       <div className="flex items-center justify-between gap-2 pb-2 mb-2.5 border-b border-[#48DFFF]/20">
                         <div className="flex items-center gap-2">
@@ -2537,8 +2706,7 @@ export const StoryLevel: React.FC = () => {
 
                     {/* REGISTER KOSINUS */}
                     <div className="relative bg-[#070F1F]/95 border border-[#D946EF]/40 holo-card p-3 sm:p-3.5">
-                      <span className="pointer-events-none absolute top-0 right-0 w-3 h-3 border-t-2 border-r-2 border-[#D946EF]" />
-                      <span className="pointer-events-none absolute bottom-0 left-0 w-3 h-3 border-b-2 border-l-2 border-[#D946EF]" />
+                      <HudCorners color="magenta" />
 
                       <div className="flex items-center justify-between gap-2 pb-2 mb-2.5 border-b border-[#D946EF]/20">
                         <div className="flex items-center gap-2">
@@ -2633,7 +2801,7 @@ export const StoryLevel: React.FC = () => {
             )}
 
             {/* ================================================================= */}
-            {/* HOLOGRAM 5: BIDANG KOORDINAT EMPAT KUADRAN (RESPONSIF HP+DESKTOP) */}
+            {/* HOLOGRAM 5: BIDANG KOORDINAT EMPAT KUADRAN (SCI-FI HUD)           */}
             {/* ================================================================= */}
             {currentScene.materiType === 'kuadran' && (
               <div className="w-full h-full max-w-5xl flex flex-col items-center justify-between gap-2.5 min-h-0">
@@ -2643,59 +2811,51 @@ export const StoryLevel: React.FC = () => {
                   </h2>
                 </div>
 
-                {/* TAMPILAN KHUSUS HP & TABLET (< lg): DIAGRAM SUMBU X-Y + KARTU KUADRAN */}
-                <div className="w-full lg:hidden flex flex-col gap-2.5 bg-[#070E1C] border border-[#48DFFF]/45 p-2.5 sm:p-3 holo-card">
-                  {/* Diagram Bidang Koordinat Kartesius (Sumbu X & Sumbu Y terlihat jelas) */}
-                  <div className="relative w-full h-[185px] sm:h-[205px] border border-[#48DFFF]/40 rounded-lg overflow-hidden bg-[#081020]">
+                {/* TAMPILAN KHUSUS HP & TABLET (< lg): DIAGRAM SUMBU X-Y + KARTU KUADRAN HUD */}
+                <div className="relative w-full lg:hidden flex flex-col gap-2.5 bg-[#070E1C] border border-[#48DFFF]/45 p-2.5 sm:p-3 holo-card">
+                  <HudCorners color="cyan" />
+                  <div className="relative w-full h-[185px] sm:h-[205px] border border-[#48DFFF]/40 holo-card overflow-hidden bg-[#081020]">
                     <div className="absolute inset-0 space-grid-overlay pointer-events-none" />
                     <svg
                       viewBox="0 0 360 190"
                       preserveAspectRatio="xMidYMid meet"
                       className="relative z-10 w-full h-full pointer-events-none"
                     >
-                      {/* Garis Sumbu Y (Vertikal) */}
                       <line x1="180" y1="14" x2="180" y2="176" stroke="#48DFFF" strokeWidth="2.4" />
                       <polygon points="180,7 175,18 185,18" fill="#48DFFF" />
                       <polygon points="180,183 175,172 185,172" fill="#48DFFF" />
 
-                      {/* Garis Sumbu X (Horizontal) */}
                       <line x1="12" y1="95" x2="348" y2="95" stroke="#48DFFF" strokeWidth="2.4" />
                       <polygon points="355,95 344,90 344,100" fill="#48DFFF" />
                       <polygon points="5,95 16,90 16,100" fill="#48DFFF" />
 
-                      {/* Titik Pusat O(0,0) */}
                       <circle cx="180" cy="95" r="4.2" fill="#FFFFFF" stroke="#48DFFF" strokeWidth="2" />
-                      <rect x="186" y="100" width="38" height="14" rx="3" fill="#0B1426" stroke="#48DFFF" strokeOpacity="0.45" strokeWidth="0.9" />
+                      <rect x="186" y="100" width="38" height="14" rx="2" fill="#0B1426" stroke="#48DFFF" strokeOpacity="0.45" strokeWidth="0.9" />
                       <text x="205" y="110" textAnchor="middle" fill="#FFFFFF" fontSize="8.5" fontFamily="Share Tech Mono, monospace" fontWeight="700">
                         O(0,0)
                       </text>
 
-                      {/* Label Sumbu y (+) */}
-                      <rect x="188" y="8" width="66" height="16" rx="3" fill="#0B1426" stroke="#48DFFF" strokeWidth="1" />
+                      <rect x="188" y="8" width="66" height="16" rx="2" fill="#0B1426" stroke="#48DFFF" strokeWidth="1" />
                       <text x="221" y="19" textAnchor="middle" fill="#48DFFF" fontSize="9.5" fontFamily="Oxanium, sans-serif" fontWeight="700">
                         Sumbu y (+)
                       </text>
 
-                      {/* Label Sumbu y (−) */}
-                      <rect x="188" y="166" width="66" height="16" rx="3" fill="#0B1426" stroke="#48DFFF" strokeOpacity="0.55" strokeWidth="1" />
+                      <rect x="188" y="166" width="66" height="16" rx="2" fill="#0B1426" stroke="#48DFFF" strokeOpacity="0.55" strokeWidth="1" />
                       <text x="221" y="177" textAnchor="middle" fill="#CBD5E1" fontSize="9" fontFamily="Oxanium, sans-serif" fontWeight="700">
                         Sumbu y (−)
                       </text>
 
-                      {/* Label Sumbu x (+) */}
-                      <rect x="276" y="72" width="66" height="16" rx="3" fill="#0B1426" stroke="#48DFFF" strokeWidth="1" />
+                      <rect x="276" y="72" width="66" height="16" rx="2" fill="#0B1426" stroke="#48DFFF" strokeWidth="1" />
                       <text x="309" y="83" textAnchor="middle" fill="#48DFFF" fontSize="9.5" fontFamily="Oxanium, sans-serif" fontWeight="700">
                         Sumbu x (+)
                       </text>
 
-                      {/* Label Sumbu x (−) */}
-                      <rect x="18" y="72" width="66" height="16" rx="3" fill="#0B1426" stroke="#48DFFF" strokeOpacity="0.55" strokeWidth="1" />
+                      <rect x="18" y="72" width="66" height="16" rx="2" fill="#0B1426" stroke="#48DFFF" strokeOpacity="0.55" strokeWidth="1" />
                       <text x="51" y="83" textAnchor="middle" fill="#CBD5E1" fontSize="9" fontFamily="Oxanium, sans-serif" fontWeight="700">
                         Sumbu x (−)
                       </text>
 
-                      {/* Penanda Posisi Kuadran II (Kiri Atas) */}
-                      <rect x="34" y="34" width="112" height="24" rx="4" fill="#111D32" stroke="#3978F6" strokeWidth="1.1" />
+                      <rect x="34" y="34" width="112" height="24" rx="2" fill="#111D32" stroke="#3978F6" strokeWidth="1.1" />
                       <text x="90" y="45" textAnchor="middle" fill="#48DFFF" fontSize="9.5" fontFamily="Oxanium, sans-serif" fontWeight="700">
                         KUADRAN II
                       </text>
@@ -2703,8 +2863,7 @@ export const StoryLevel: React.FC = () => {
                         (x−, y+) • sin (+)
                       </text>
 
-                      {/* Penanda Posisi Kuadran I (Kanan Atas) */}
-                      <rect x="214" y="34" width="112" height="24" rx="4" fill="#111D32" stroke="#48DFFF" strokeWidth="1.1" />
+                      <rect x="214" y="34" width="112" height="24" rx="2" fill="#111D32" stroke="#48DFFF" strokeWidth="1.1" />
                       <text x="270" y="45" textAnchor="middle" fill="#48DFFF" fontSize="9.5" fontFamily="Oxanium, sans-serif" fontWeight="700">
                         KUADRAN I
                       </text>
@@ -2712,8 +2871,7 @@ export const StoryLevel: React.FC = () => {
                         (x+, y+) • semua (+)
                       </text>
 
-                      {/* Penanda Posisi Kuadran III (Kiri Bawah) */}
-                      <rect x="34" y="132" width="112" height="24" rx="4" fill="#111D32" stroke="#D946EF" strokeWidth="1.1" />
+                      <rect x="34" y="132" width="112" height="24" rx="2" fill="#111D32" stroke="#D946EF" strokeWidth="1.1" />
                       <text x="90" y="143" textAnchor="middle" fill="#F5D0FE" fontSize="9.5" fontFamily="Oxanium, sans-serif" fontWeight="700">
                         KUADRAN III
                       </text>
@@ -2721,8 +2879,7 @@ export const StoryLevel: React.FC = () => {
                         (x−, y−) • tan (+)
                       </text>
 
-                      {/* Penanda Posisi Kuadran IV (Kanan Bawah) */}
-                      <rect x="214" y="132" width="112" height="24" rx="4" fill="#111D32" stroke="#D946EF" strokeWidth="1.1" />
+                      <rect x="214" y="132" width="112" height="24" rx="2" fill="#111D32" stroke="#D946EF" strokeWidth="1.1" />
                       <text x="270" y="143" textAnchor="middle" fill="#F5D0FE" fontSize="9.5" fontFamily="Oxanium, sans-serif" fontWeight="700">
                         KUADRAN IV
                       </text>
@@ -2734,10 +2891,11 @@ export const StoryLevel: React.FC = () => {
 
                   {/* Rincian Formula & Tanda Tiap Kuadran */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    <div className="holo-card border border-[#48DFFF]/70 bg-[#111D32]/95 p-2.5">
-                      <div className="flex items-center justify-between gap-1 border-b border-[#FFFFFF]/15 pb-1 mb-1">
-                        <span className="text-[#48DFFF] font-heading font-bold text-xs">KUADRAN I (x+, y+)</span>
-                        <span className="font-tech text-[10px] text-[#FFFFFF] bg-[#070E1C] px-1.5 py-0.5 rounded">0° &lt; θ &lt; 90°</span>
+                    <div className="relative holo-card border border-[#48DFFF]/55 bg-[#070F1F]/95 p-2.5">
+                      <HudCorners color="cyan" />
+                      <div className="flex items-center justify-between gap-1 border-b border-[#48DFFF]/20 pb-1 mb-1">
+                        <span className="text-[#48DFFF] font-heading font-bold text-xs">QUAD-01 // KUADRAN I</span>
+                        <span className="font-tech text-[10px] text-[#FFFFFF] bg-[#060C18] px-1.5 py-0.5 border border-[#48DFFF]/30">0° &lt; θ &lt; 90°</span>
                       </div>
                       <p className="font-body text-xs text-[#FFFFFF] leading-snug">
                         <strong className="text-[#48DFFF]">sin, cos, tan semua positif</strong>
@@ -2745,10 +2903,11 @@ export const StoryLevel: React.FC = () => {
                       <p className="font-body font-bold text-xs text-[#BAE6FD] mt-0.5">θ = α</p>
                     </div>
 
-                    <div className="holo-card border border-[#3978F6]/70 bg-[#111D32]/95 p-2.5">
-                      <div className="flex items-center justify-between gap-1 border-b border-[#FFFFFF]/15 pb-1 mb-1">
-                        <span className="text-[#48DFFF] font-heading font-bold text-xs">KUADRAN II (x−, y+)</span>
-                        <span className="font-tech text-[10px] text-[#FFFFFF] bg-[#070E1C] px-1.5 py-0.5 rounded">90° &lt; θ &lt; 180°</span>
+                    <div className="relative holo-card border border-[#3978F6]/55 bg-[#070F1F]/95 p-2.5">
+                      <HudCorners color="blue" />
+                      <div className="flex items-center justify-between gap-1 border-b border-[#3978F6]/20 pb-1 mb-1">
+                        <span className="text-[#48DFFF] font-heading font-bold text-xs">QUAD-02 // KUADRAN II</span>
+                        <span className="font-tech text-[10px] text-[#FFFFFF] bg-[#060C18] px-1.5 py-0.5 border border-[#3978F6]/30">90° &lt; θ &lt; 180°</span>
                       </div>
                       <p className="font-body text-xs text-[#FFFFFF] leading-snug">
                         <strong className="text-[#48DFFF]">sin positif</strong>; cos dan tan negatif
@@ -2756,10 +2915,11 @@ export const StoryLevel: React.FC = () => {
                       <p className="font-body font-bold text-xs text-[#BAE6FD] mt-0.5">θ = 180° − α</p>
                     </div>
 
-                    <div className="holo-card border border-[#D946EF]/65 bg-[#111D32]/95 p-2.5">
-                      <div className="flex items-center justify-between gap-1 border-b border-[#FFFFFF]/15 pb-1 mb-1">
-                        <span className="text-[#F5D0FE] font-heading font-bold text-xs">KUADRAN III (x−, y−)</span>
-                        <span className="font-tech text-[10px] text-[#FFFFFF] bg-[#070E1C] px-1.5 py-0.5 rounded">180° &lt; θ &lt; 270°</span>
+                    <div className="relative holo-card border border-[#D946EF]/55 bg-[#070F1F]/95 p-2.5">
+                      <HudCorners color="magenta" />
+                      <div className="flex items-center justify-between gap-1 border-b border-[#D946EF]/20 pb-1 mb-1">
+                        <span className="text-[#F5D0FE] font-heading font-bold text-xs">QUAD-03 // KUADRAN III</span>
+                        <span className="font-tech text-[10px] text-[#FFFFFF] bg-[#060C18] px-1.5 py-0.5 border border-[#D946EF]/30">180° &lt; θ &lt; 270°</span>
                       </div>
                       <p className="font-body text-xs text-[#FFFFFF] leading-snug">
                         <strong className="text-[#F5D0FE]">tan positif</strong>; sin dan cos negatif
@@ -2767,10 +2927,11 @@ export const StoryLevel: React.FC = () => {
                       <p className="font-body font-bold text-xs text-[#F5D0FE] mt-0.5">θ = 180° + α</p>
                     </div>
 
-                    <div className="holo-card border border-[#D946EF]/65 bg-[#111D32]/95 p-2.5">
-                      <div className="flex items-center justify-between gap-1 border-b border-[#FFFFFF]/15 pb-1 mb-1">
-                        <span className="text-[#F5D0FE] font-heading font-bold text-xs">KUADRAN IV (x+, y−)</span>
-                        <span className="font-tech text-[10px] text-[#FFFFFF] bg-[#070E1C] px-1.5 py-0.5 rounded">270° &lt; θ &lt; 360°</span>
+                    <div className="relative holo-card border border-[#D946EF]/55 bg-[#070F1F]/95 p-2.5">
+                      <HudCorners color="magenta" />
+                      <div className="flex items-center justify-between gap-1 border-b border-[#D946EF]/20 pb-1 mb-1">
+                        <span className="text-[#F5D0FE] font-heading font-bold text-xs">QUAD-04 // KUADRAN IV</span>
+                        <span className="font-tech text-[10px] text-[#FFFFFF] bg-[#060C18] px-1.5 py-0.5 border border-[#D946EF]/30">270° &lt; θ &lt; 360°</span>
                       </div>
                       <p className="font-body text-xs text-[#FFFFFF] leading-snug">
                         <strong className="text-[#F5D0FE]">cos positif</strong>; sin dan tan negatif
@@ -2783,6 +2944,7 @@ export const StoryLevel: React.FC = () => {
                 {/* TAMPILAN DESKTOP (>= lg): DIAGRAM KARTESIUS PENUH */}
                 <div className="hidden lg:block relative flex-1 w-full min-h-[250px] max-h-[330px] border border-[#48DFFF]/45 overflow-hidden bg-[#070E1C] holo-card shadow-[0_0_28px_rgba(7,14,28,0.75)]">
                   <div className="absolute inset-0 space-grid-overlay"></div>
+                  <HudCorners color="cyan" size="md" />
 
                   <svg viewBox="0 0 800 320" preserveAspectRatio="none" className="absolute inset-0 w-full h-full pointer-events-none">
                     <line x1="400" y1="12" x2="400" y2="308" stroke="#48DFFF" strokeWidth="2.6" />
@@ -2796,26 +2958,27 @@ export const StoryLevel: React.FC = () => {
                     <circle cx="400" cy="160" r="4.5" fill="#FFFFFF" stroke="#48DFFF" strokeWidth="2" />
                   </svg>
 
-                  <div className="absolute top-2 left-1/2 translate-x-2.5 bg-[#0B1426]/95 border border-[#48DFFF]/60 px-2 py-0.5 rounded font-heading font-bold text-xs text-[#48DFFF]">
+                  <div className="absolute top-2 left-1/2 translate-x-2.5 bg-[#0B1426]/95 border border-[#48DFFF]/60 px-2 py-0.5 font-heading font-bold text-xs text-[#48DFFF]">
                     Sumbu y (+)
                   </div>
-                  <div className="absolute bottom-2 left-1/2 translate-x-2.5 bg-[#0B1426]/95 border border-[#48DFFF]/40 px-2 py-0.5 rounded font-heading font-bold text-[11px] text-[#CBD5E1]">
+                  <div className="absolute bottom-2 left-1/2 translate-x-2.5 bg-[#0B1426]/95 border border-[#48DFFF]/40 px-2 py-0.5 font-heading font-bold text-[11px] text-[#CBD5E1]">
                     Sumbu y (−)
                   </div>
-                  <div className="absolute right-3 top-1/2 -translate-y-8 bg-[#0B1426]/95 border border-[#48DFFF]/60 px-2 py-0.5 rounded font-heading font-bold text-xs text-[#48DFFF]">
+                  <div className="absolute right-3 top-1/2 -translate-y-8 bg-[#0B1426]/95 border border-[#48DFFF]/60 px-2 py-0.5 font-heading font-bold text-xs text-[#48DFFF]">
                     Sumbu x (+)
                   </div>
-                  <div className="absolute left-3 top-1/2 -translate-y-8 bg-[#0B1426]/95 border border-[#48DFFF]/40 px-2 py-0.5 rounded font-heading font-bold text-[11px] text-[#CBD5E1]">
+                  <div className="absolute left-3 top-1/2 -translate-y-8 bg-[#0B1426]/95 border border-[#48DFFF]/40 px-2 py-0.5 font-heading font-bold text-[11px] text-[#CBD5E1]">
                     Sumbu x (−)
                   </div>
-                  <div className="absolute left-1/2 top-1/2 translate-x-2 translate-y-1.5 font-tech text-[11px] text-[#FFFFFF] bg-[#0B1426]/90 px-1.5 rounded">
+                  <div className="absolute left-1/2 top-1/2 translate-x-2 translate-y-1.5 font-tech text-[11px] text-[#FFFFFF] bg-[#0B1426]/90 px-1.5">
                     O(0,0)
                   </div>
 
-                  <div className="absolute top-3 left-6 w-[39%] holo-card border border-[#3978F6]/70 bg-[#111D32]/95 p-3">
-                    <div className="flex flex-wrap items-center justify-between gap-1 border-b border-[#FFFFFF]/15 pb-1 mb-1">
-                      <span className="text-[#48DFFF] font-heading font-bold text-sm">KUADRAN II</span>
-                      <span className="font-tech text-[11px] text-[#FFFFFF] bg-[#070E1C] px-1.5 py-0.5 rounded">90° &lt; θ &lt; 180°</span>
+                  <div className="absolute top-3 left-6 w-[39%] holo-card border border-[#3978F6]/65 bg-[#091326]/95 p-3">
+                    <HudCorners color="blue" />
+                    <div className="flex flex-wrap items-center justify-between gap-1 border-b border-[#3978F6]/25 pb-1 mb-1">
+                      <span className="text-[#48DFFF] font-heading font-bold text-sm">QUAD-02 // KUADRAN II</span>
+                      <span className="font-tech text-[11px] text-[#FFFFFF] bg-[#060C18] px-1.5 py-0.5 border border-[#3978F6]/35">90° &lt; θ &lt; 180°</span>
                     </div>
                     <p className="font-body text-sm text-[#FFFFFF] leading-snug">
                       <strong className="text-[#48DFFF]">sin positif</strong>; cos dan tan negatif
@@ -2825,10 +2988,11 @@ export const StoryLevel: React.FC = () => {
                     </p>
                   </div>
 
-                  <div className="absolute top-3 right-6 w-[39%] holo-card border border-[#48DFFF]/70 bg-[#111D32]/95 p-3">
-                    <div className="flex flex-wrap items-center justify-between gap-1 border-b border-[#FFFFFF]/15 pb-1 mb-1">
-                      <span className="text-[#48DFFF] font-heading font-bold text-sm">KUADRAN I</span>
-                      <span className="font-tech text-[11px] text-[#FFFFFF] bg-[#070E1C] px-1.5 py-0.5 rounded">0° &lt; θ &lt; 90°</span>
+                  <div className="absolute top-3 right-6 w-[39%] holo-card border border-[#48DFFF]/65 bg-[#091326]/95 p-3">
+                    <HudCorners color="cyan" />
+                    <div className="flex flex-wrap items-center justify-between gap-1 border-b border-[#48DFFF]/25 pb-1 mb-1">
+                      <span className="text-[#48DFFF] font-heading font-bold text-sm">QUAD-01 // KUADRAN I</span>
+                      <span className="font-tech text-[11px] text-[#FFFFFF] bg-[#060C18] px-1.5 py-0.5 border border-[#48DFFF]/35">0° &lt; θ &lt; 90°</span>
                     </div>
                     <p className="font-body text-sm text-[#FFFFFF] leading-snug">
                       <strong className="text-[#48DFFF]">sin, cos, tan semua positif</strong>
@@ -2838,10 +3002,11 @@ export const StoryLevel: React.FC = () => {
                     </p>
                   </div>
 
-                  <div className="absolute bottom-3 left-6 w-[39%] holo-card border border-[#D946EF]/65 bg-[#111D32]/95 p-3">
-                    <div className="flex flex-wrap items-center justify-between gap-1 border-b border-[#FFFFFF]/15 pb-1 mb-1">
-                      <span className="text-[#F5D0FE] font-heading font-bold text-sm">KUADRAN III</span>
-                      <span className="font-tech text-[11px] text-[#FFFFFF] bg-[#070E1C] px-1.5 py-0.5 rounded">180° &lt; θ &lt; 270°</span>
+                  <div className="absolute bottom-3 left-6 w-[39%] holo-card border border-[#D946EF]/60 bg-[#091326]/95 p-3">
+                    <HudCorners color="magenta" />
+                    <div className="flex flex-wrap items-center justify-between gap-1 border-b border-[#D946EF]/25 pb-1 mb-1">
+                      <span className="text-[#F5D0FE] font-heading font-bold text-sm">QUAD-03 // KUADRAN III</span>
+                      <span className="font-tech text-[11px] text-[#FFFFFF] bg-[#060C18] px-1.5 py-0.5 border border-[#D946EF]/35">180° &lt; θ &lt; 270°</span>
                     </div>
                     <p className="font-body text-sm text-[#FFFFFF] leading-snug">
                       <strong className="text-[#F5D0FE]">tan positif</strong>; sin dan cos negatif
@@ -2851,10 +3016,11 @@ export const StoryLevel: React.FC = () => {
                     </p>
                   </div>
 
-                  <div className="absolute bottom-3 right-6 w-[39%] holo-card border border-[#D946EF]/65 bg-[#111D32]/95 p-3">
-                    <div className="flex flex-wrap items-center justify-between gap-1 border-b border-[#FFFFFF]/15 pb-1 mb-1">
-                      <span className="text-[#F5D0FE] font-heading font-bold text-sm">KUADRAN IV</span>
-                      <span className="font-tech text-[11px] text-[#FFFFFF] bg-[#070E1C] px-1.5 py-0.5 rounded">270° &lt; θ &lt; 360°</span>
+                  <div className="absolute bottom-3 right-6 w-[39%] holo-card border border-[#D946EF]/60 bg-[#091326]/95 p-3">
+                    <HudCorners color="magenta" />
+                    <div className="flex flex-wrap items-center justify-between gap-1 border-b border-[#D946EF]/25 pb-1 mb-1">
+                      <span className="text-[#F5D0FE] font-heading font-bold text-sm">QUAD-04 // KUADRAN IV</span>
+                      <span className="font-tech text-[11px] text-[#FFFFFF] bg-[#060C18] px-1.5 py-0.5 border border-[#D946EF]/35">270° &lt; θ &lt; 360°</span>
                     </div>
                     <p className="font-body text-sm text-[#FFFFFF] leading-snug">
                       <strong className="text-[#F5D0FE]">cos positif</strong>; sin dan tan negatif
@@ -2865,9 +3031,10 @@ export const StoryLevel: React.FC = () => {
                   </div>
                 </div>
 
-                <p className="shrink-0 font-body text-xs lg:text-sm text-[#FFFFFF] bg-[#111D32] border border-[#48DFFF]/30 px-3 py-1.5 rounded-lg text-center">
+                <div className="relative shrink-0 font-body text-xs lg:text-sm text-[#FFFFFF] bg-[#091326]/95 border border-[#48DFFF]/35 holo-card px-4 py-1.5 text-center">
+                  <HudCorners color="cyan" />
                   <strong className="text-[#48DFFF]">α</strong> adalah sudut acuan dengan <strong className="text-[#FFFFFF]">0° &lt; α &lt; 90°</strong>. Sudut yang terletak tepat pada sumbu koordinat bukan bagian dari kuadran.
-                </p>
+                </div>
 
                 <button
                   onClick={() => {
@@ -2887,9 +3054,7 @@ export const StoryLevel: React.FC = () => {
   }
 
   // ==========================================================================
-  // TAMPILAN SIMULASI RADAR
-  // HP (< lg): TAMPIL PENUH & PROPORSIONAL (ANTI-GEPENG, TOMBOL SIN/COS JELAS)
-  // LAPTOP (>= lg): TETAP SAMA PERSIS SEPERTI SEBELUMNYA
+  // TAMPILAN SIMULASI RADAR (SCI-FI TACTICAL HUD)
   // ==========================================================================
   if (currentScene.type === 'simulation') {
     const rad = (angle * Math.PI) / 180;
@@ -2903,7 +3068,7 @@ export const StoryLevel: React.FC = () => {
         
         <header className="relative z-10 shrink-0 px-3.5 py-2.5 lg:px-6 border-b border-[#48DFFF]/30 bg-[#0B1426]/92 backdrop-blur-xl flex justify-between items-center gap-2 pt-[max(0.65rem,env(safe-area-inset-top))]">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className={`w-8 h-8 sm:w-9 sm:h-9 shrink-0 rounded-lg border flex items-center justify-center transition-colors ${
+            <div className={`w-8 h-8 sm:w-9 sm:h-9 shrink-0 holo-card border flex items-center justify-center transition-colors ${
               scanStatusAlert
                 ? 'border-[#FF2D55] bg-[#3B0A18] text-[#FF859D]'
                 : 'border-[#48DFFF]/60 bg-[#111D32] text-[#48DFFF]'
@@ -2943,25 +3108,28 @@ export const StoryLevel: React.FC = () => {
           }`}
         >
           {/* PANEL RADAR SUDUT */}
-          <section className={`bg-[#0B1426]/92 p-3 lg:p-4 flex flex-col justify-between items-center border transition-colors relative overflow-visible lg:overflow-hidden holo-card gap-2.5 lg:gap-3 ${
+          <section className={`bg-[#091326]/95 p-3 lg:p-4 flex flex-col justify-between items-center border transition-colors relative overflow-visible lg:overflow-hidden holo-card gap-2.5 lg:gap-3 ${
             scanStatusAlert
               ? 'border-[#FF2D55]'
-              : 'border-[#48DFFF]/35'
+              : 'border-[#48DFFF]/40'
           }`}>
-            <div className="w-full flex items-center justify-between gap-2">
-              <h2 className="font-ui font-bold text-xs lg:text-sm text-[#48DFFF] tracking-wider uppercase">PENGATUR SUDUT θ</h2>
-              <span className="font-body text-xs lg:text-sm font-semibold text-[#FFFFFF] bg-[#070E1C] px-2.5 py-1 rounded border border-[#48DFFF]/40">
+            <HudCorners color={scanStatusAlert ? 'red' : 'cyan'} size="md" />
+            <div className="w-full flex items-center justify-between gap-2 border-b border-[#48DFFF]/20 pb-2">
+              <div className="flex items-center gap-2">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#48DFFF] animate-pulse" />
+                <h2 className="font-ui font-bold text-xs lg:text-sm text-[#48DFFF] tracking-wider uppercase">PENGATUR SUDUT θ</h2>
+              </div>
+              <span className="font-body text-xs lg:text-sm font-semibold text-[#FFFFFF] bg-[#060C18] px-2.5 py-0.5 border border-[#48DFFF]/40">
                 {mode.toLowerCase()}({angle}°) = <MathText text={formatTrigValue(mode, angle)} />
               </span>
             </div>
 
             {scanStatusAlert && (
-              <div className="w-full px-3 py-1 rounded bg-[#3B0A18] border border-[#FF2D55] text-[#FFD0D9] font-ui font-semibold text-xs text-center">
+              <div className="w-full px-3 py-1 holo-card bg-[#3B0A18] border border-[#FF2D55] text-[#FFD0D9] font-ui font-semibold text-xs text-center">
                 Sinyal belum tepat — periksa bantuan di bawah
               </div>
             )}
             
-            {/* DI HP (< lg): Lingkaran Radar + Tombol sin(θ)/cos(θ) berdampingan; DI LAPTOP (lg:): Persis seperti semula */}
             <div className="w-full flex lg:flex-col items-center justify-around lg:justify-center gap-3 my-auto">
               <div className={`relative w-32 h-32 sm:w-36 sm:h-36 lg:w-52 lg:h-52 aspect-square shrink-0 rounded-full border-2 flex items-center justify-center transition-colors bg-[#070E1C] ${
                 scanStatusAlert
@@ -3020,7 +3188,6 @@ export const StoryLevel: React.FC = () => {
                 </div>
               </div>
 
-              {/* Tombol pilih sin(θ)/cos(θ) khusus HP (< lg) di samping lingkaran radar */}
               <div className="flex lg:hidden flex-col gap-2 flex-1 max-w-[175px]">
                 <span className="font-tech text-[10px] text-[#CBD5E1] tracking-wider text-center">FUNGSI RADAR</span>
                 <button
@@ -3076,7 +3243,6 @@ export const StoryLevel: React.FC = () => {
                 disabled={isSimulationComplete} 
               />
 
-              {/* TOMBOL PENYESUAIAN PRESISI UNTUK LAYAR SENTUH HP */}
               <div className="grid grid-cols-4 gap-1.5">
                 <button
                   type="button"
@@ -3112,7 +3278,6 @@ export const StoryLevel: React.FC = () => {
                 </button>
               </div>
 
-              {/* Tombol pilih sin(θ)/cos(θ) khusus Laptop/PC (lg:flex) — sama persis seperti semula */}
               <div className="hidden lg:flex gap-2.5">
                 <button
                   type="button"
@@ -3153,14 +3318,18 @@ export const StoryLevel: React.FC = () => {
           </section>
 
           {/* PANEL GRAFIK SINYAL */}
-          <section className={`bg-[#0B1426]/92 border flex flex-col p-3 lg:p-4 transition-colors relative overflow-visible lg:overflow-hidden lg:min-h-0 holo-card ${
+          <section className={`bg-[#091326]/95 border flex flex-col p-3 lg:p-4 transition-colors relative overflow-visible lg:overflow-hidden lg:min-h-0 holo-card ${
             scanStatusAlert
               ? 'border-[#FF2D55]'
-              : 'border-[#48DFFF]/35'
+              : 'border-[#48DFFF]/40'
           }`}>
-            <div className="flex items-center justify-between gap-2 mb-1">
-              <h2 className="font-ui font-bold text-[#FFFFFF] text-xs sm:text-sm lg:text-base tracking-wide uppercase">GRAFIK SINYAL RADAR</h2>
-              <span className={`font-tech text-[11px] sm:text-xs px-2 py-0.5 rounded border ${
+            <HudCorners color={scanStatusAlert ? 'red' : 'cyan'} size="md" />
+            <div className="flex items-center justify-between gap-2 border-b border-[#48DFFF]/20 pb-1.5 mb-1.5">
+              <div className="flex items-center gap-2">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#48DFFF] animate-pulse" />
+                <h2 className="font-ui font-bold text-[#FFFFFF] text-xs sm:text-sm lg:text-base tracking-wide uppercase">GRAFIK SINYAL RADAR</h2>
+              </div>
+              <span className={`font-tech text-[11px] sm:text-xs px-2 py-0.5 border ${
                 mode === 'SIN'
                   ? 'border-[#48DFFF]/60 text-[#48DFFF] bg-[#48DFFF]/15'
                   : 'border-[#D946EF]/60 text-[#F5D0FE] bg-[#D946EF]/15'
@@ -3182,17 +3351,18 @@ export const StoryLevel: React.FC = () => {
               )}
             </p>
             
-            <div className="h-[255px] sm:h-[280px] lg:h-auto lg:flex-1 shrink-0 lg:shrink w-full bg-[#070E1C] border border-[#48DFFF]/30 rounded-lg relative overflow-hidden">
+            <div className="h-[255px] sm:h-[280px] lg:h-auto lg:flex-1 shrink-0 lg:shrink w-full bg-[#060C18] border border-[#48DFFF]/35 holo-card relative overflow-hidden">
                <canvas ref={canvasRef} width={600} height={300} className="w-full h-full block"></canvas>
             </div>
             
-            <div className={`mt-2.5 p-2.5 lg:p-3 rounded-lg flex flex-col gap-1.5 transition-colors border ${
+            <div className={`relative mt-2.5 p-2.5 lg:p-3 holo-card flex flex-col gap-1.5 transition-colors border ${
               isSimulationComplete
                 ? 'bg-[#48DFFF]/15 border-[#48DFFF]/70'
                 : scanStatusAlert
                   ? 'bg-[#2D0D1A] border-[#FF2D55]'
-                  : 'bg-[#111D32] border-[#48DFFF]/25'
+                  : 'bg-[#070F1F]/95 border-[#48DFFF]/35'
             }`}>
+              <HudCorners color={scanStatusAlert ? 'red' : 'cyan'} />
               <div className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5">
                 <div className="min-w-0 flex-1">
                   <p className={`text-[10px] sm:text-[11px] font-tech tracking-wider ${scanStatusAlert ? 'text-[#FF859D]' : 'text-[#CBD5E1]'}`}>
@@ -3317,18 +3487,21 @@ export const BossStage: React.FC = () => {
       </header>
 
       <main className="relative z-10 max-w-3xl mx-auto w-full my-auto py-4">
-        <div className="bg-[#0B1426]/90 border border-[#D946EF]/55 holo-shell p-4 sm:p-6 lg:p-8 backdrop-blur-md shadow-[0_0_40px_rgba(7,14,28,0.85)]">
-          <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+        <div className="relative bg-[#091326]/95 border border-[#D946EF]/55 holo-shell p-4 sm:p-6 lg:p-8 backdrop-blur-md shadow-[0_0_40px_rgba(7,14,28,0.85)] overflow-hidden">
+          <div className="pointer-events-none absolute inset-0 space-grid-overlay opacity-20" />
+          <HudCorners color="magenta" size="md" />
+
+          <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 mb-2">
             <h2 className="font-heading font-bold text-[#F5D0FE] text-base sm:text-lg">SISTEM INDUK KASTOLAN V.3</h2>
             <span className="font-tech text-xs sm:text-sm text-[#D946EF]">INTEGRITAS: {bossHp}%</span>
           </div>
 
-          <div className="w-full h-3 bg-[#070E1C] rounded-full overflow-hidden border border-[#D946EF]/40 mb-5">
+          <div className="relative z-10 w-full h-3 bg-[#070E1C] rounded-full overflow-hidden border border-[#D946EF]/40 mb-5">
             <div style={{ width: `${bossHp}%` }} className="h-full bg-gradient-to-r from-[#D946EF] via-[#3978F6] to-[#48DFFF] transition-all duration-500" />
           </div>
 
           {bossHp > 0 ? (
-            <div>
+            <div className="relative z-10">
               <p className="font-body text-sm sm:text-base lg:text-lg text-[#FFFFFF] leading-relaxed mb-5">{question.prompt}</p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3 mb-5">
                 {question.options.map((opt) => (
@@ -3342,7 +3515,7 @@ export const BossStage: React.FC = () => {
                     className={`space-btn cursor-pointer p-3 sm:p-3.5 border text-left text-xs sm:text-sm font-body font-medium ${
                       selectedAnswer === opt.id
                         ? 'border-[#48DFFF] bg-[#3978F6]/30 text-[#FFFFFF]'
-                        : 'border-[#48DFFF]/30 bg-[#111D32] text-[#E2E8F0] hover:text-[#FFFFFF]'
+                        : 'border-[#48DFFF]/30 bg-[#070F1F] text-[#E2E8F0] hover:text-[#FFFFFF]'
                     }`}
                   >
                     <MathText text={opt.text} />
@@ -3350,11 +3523,12 @@ export const BossStage: React.FC = () => {
                 ))}
               </div>
               {feedback && (
-                <div className={`p-3 sm:p-3.5 rounded-lg text-xs sm:text-sm font-body mb-4 border flex items-start gap-2.5 ${
+                <div className={`relative p-3 sm:p-3.5 holo-card text-xs sm:text-sm font-body mb-4 border flex items-start gap-2.5 ${
                   feedback.includes('BERHASIL')
                     ? 'bg-[#48DFFF]/20 border-[#48DFFF]/60 text-[#FFFFFF]'
                     : 'bg-[#2D0D1A] border-[#FF2D55] text-[#FFFFFF]'
                 }`}>
+                  <HudCorners color={feedback.includes('BERHASIL') ? 'cyan' : 'red'} />
                   <HelpCircle className="w-4 h-4 text-[#FF6B8B] shrink-0 mt-0.5" />
                   <span>{feedback}</span>
                 </div>
@@ -3368,7 +3542,7 @@ export const BossStage: React.FC = () => {
               </button>
             </div>
           ) : (
-            <div className="text-center py-4 sm:py-6 space-y-4">
+            <div className="relative z-10 text-center py-4 sm:py-6 space-y-4">
               <h3 className="font-heading font-bold text-lg sm:text-2xl text-[#48DFFF]">PROGRAM PERUSAK BERHASIL DIBERSIHKAN!</h3>
               <button
                 onClick={() => {
@@ -3431,24 +3605,27 @@ export const EndQuotes: React.FC = () => {
       </header>
 
       <main className="relative z-10 max-w-2xl mx-auto w-full text-center my-auto py-4">
-        <div className="bg-[#0B1426]/90 border border-[#48DFFF]/45 holo-shell p-5 sm:p-7 lg:p-10 backdrop-blur-md shadow-[0_0_50px_rgba(7,14,28,0.85)]">
-          <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-[#3978F6]/25 border border-[#48DFFF]/60 flex items-center justify-center mx-auto mb-4 sm:mb-5 text-[#48DFFF]">
+        <div className="relative bg-[#091326]/95 border border-[#48DFFF]/45 holo-shell p-5 sm:p-7 lg:p-10 backdrop-blur-md shadow-[0_0_50px_rgba(7,14,28,0.85)] overflow-hidden">
+          <div className="pointer-events-none absolute inset-0 space-grid-overlay opacity-20" />
+          <HudCorners color="cyan" size="md" />
+
+          <div className="relative z-10 w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-[#3978F6]/25 border border-[#48DFFF]/60 flex items-center justify-center mx-auto mb-4 sm:mb-5 text-[#48DFFF]">
             <Award className="w-6 h-6 sm:w-7 sm:h-7" />
           </div>
 
-          <blockquote className="font-heading text-lg sm:text-2xl lg:text-3xl font-bold text-[#FFFFFF] leading-snug mb-4 sm:mb-5">
+          <blockquote className="relative z-10 font-heading text-lg sm:text-2xl lg:text-3xl font-bold text-[#FFFFFF] leading-snug mb-4 sm:mb-5">
             &ldquo;Matematika bukanlah tentang angka, rumus, atau komputasi; matematika adalah tentang pemahaman.&rdquo;
           </blockquote>
 
-          <cite className="block font-ui text-sm sm:text-base lg:text-lg text-[#48DFFF] font-semibold mb-4 sm:mb-5 not-italic">
+          <cite className="relative z-10 block font-ui text-sm sm:text-base lg:text-lg text-[#48DFFF] font-semibold mb-4 sm:mb-5 not-italic">
             — William Paul Thurston (Peraih Medali Fields)
           </cite>
 
-          <p className="font-body text-xs sm:text-sm lg:text-base text-[#E2E8F0] max-w-lg mx-auto leading-relaxed mb-6 sm:mb-7">
+          <p className="relative z-10 font-body text-xs sm:text-sm lg:text-base text-[#E2E8F0] max-w-lg mx-auto leading-relaxed mb-6 sm:mb-7">
             Dengan menguasai trigonometri, kamu tidak hanya memecahkan soal ujian sekolah—kamu menguasai bahasa yang digunakan para insinyur, pelaut, dan penjelajah antariksa untuk mengubah dunia.
           </p>
 
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
+          <div className="relative z-10 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
             <button
               onClick={handlePlayAgain}
               className="space-btn cursor-pointer w-full sm:w-auto px-6 py-3 bg-[#48DFFF] hover:bg-[#FFFFFF] text-[#070E1C] font-ui text-xs lg:text-sm font-bold tracking-wider uppercase"
@@ -3507,68 +3684,74 @@ export const MainMenu: React.FC = () => {
         </div>
       </header>
 
-      <main className="relative z-10 max-w-md mx-auto w-full my-auto py-4 space-y-2.5 sm:space-y-3">
-        <div className="text-center mb-4 sm:mb-5">
-          <h1 className="font-heading font-extrabold text-2xl sm:text-4xl text-[#FFFFFF] uppercase mb-1">
-            MENU UTAMA
-          </h1>
-          <p className="font-body text-xs sm:text-sm text-[#CBD5E1]">Pilih modul operasional Trigoverse</p>
+      <main className="relative z-10 max-w-md mx-auto w-full my-auto py-4">
+        <div className="relative bg-[#091326]/95 border border-[#48DFFF]/40 holo-shell p-4 sm:p-6 shadow-[0_0_40px_rgba(7,14,28,0.85)] space-y-2.5 sm:space-y-3 overflow-hidden">
+          <div className="pointer-events-none absolute inset-0 space-grid-overlay opacity-20" />
+          <HudCorners color="cyan" size="md" />
+
+          <div className="relative z-10 text-center mb-4">
+            <p className="font-tech text-[10px] tracking-[0.22em] text-[#48DFFF] mb-1">NAV-CONSOLE // AEGIS</p>
+            <h1 className="font-heading font-extrabold text-2xl sm:text-3xl text-[#FFFFFF] uppercase mb-1">
+              MENU UTAMA
+            </h1>
+            <p className="font-body text-xs sm:text-sm text-[#CBD5E1]">Pilih modul operasional Trigoverse</p>
+          </div>
+
+          <button
+            onClick={() => goWithAudio('/')}
+            className="relative z-10 space-btn cursor-pointer w-full p-3.5 bg-[#070F1F]/95 hover:bg-[#3978F6]/25 border border-[#48DFFF]/40 hover:border-[#48DFFF] text-left font-ui text-xs sm:text-sm font-bold flex items-center justify-between group"
+          >
+            <div className="flex items-center gap-3">
+              <Play className="w-5 h-5 text-[#48DFFF] group-hover:scale-110 transition-transform shrink-0" />
+              <span>HALAMAN PEMBUKA</span>
+            </div>
+            <ChevronRight className="w-4 h-4 text-[#CBD5E1] group-hover:text-[#48DFFF] shrink-0" />
+          </button>
+
+          <button
+            onClick={() => goWithAudio('/intro')}
+            className="relative z-10 space-btn cursor-pointer w-full p-3.5 bg-[#070F1F]/95 hover:bg-[#3978F6]/25 border border-[#48DFFF]/40 hover:border-[#48DFFF] text-left font-ui text-xs sm:text-sm font-bold flex items-center justify-between group"
+          >
+            <div className="flex items-center gap-3">
+              <Terminal className="w-5 h-5 text-[#48DFFF] group-hover:scale-110 transition-transform shrink-0" />
+              <span>PENGANTAR CERITA INTERAKTIF</span>
+            </div>
+            <ChevronRight className="w-4 h-4 text-[#CBD5E1] group-hover:text-[#48DFFF] shrink-0" />
+          </button>
+
+          <button
+            onClick={() => goWithAudio('/confirmation')}
+            className="relative z-10 space-btn cursor-pointer w-full p-3.5 bg-[#070F1F]/95 hover:bg-[#3978F6]/25 border border-[#48DFFF]/40 hover:border-[#48DFFF] text-left font-ui text-xs sm:text-sm font-bold flex items-center justify-between group"
+          >
+            <div className="flex items-center gap-3">
+              <ShieldAlert className="w-5 h-5 text-[#48DFFF] group-hover:scale-110 transition-transform shrink-0" />
+              <span>KONFIRMASI MISI</span>
+            </div>
+            <ChevronRight className="w-4 h-4 text-[#CBD5E1] group-hover:text-[#48DFFF] shrink-0" />
+          </button>
+
+          <button
+            onClick={() => goWithAudio('/map')}
+            className="relative z-10 space-btn cursor-pointer w-full p-3.5 bg-[#070F1F]/95 hover:bg-[#3978F6]/25 border border-[#48DFFF]/40 hover:border-[#48DFFF] text-left font-ui text-xs sm:text-sm font-bold flex items-center justify-between group"
+          >
+            <div className="flex items-center gap-3">
+              <MapPin className="w-5 h-5 text-[#48DFFF] group-hover:scale-110 transition-transform shrink-0" />
+              <span>PETA SEKTOR KILANG</span>
+            </div>
+            <ChevronRight className="w-4 h-4 text-[#CBD5E1] group-hover:text-[#48DFFF] shrink-0" />
+          </button>
+
+          <button
+            onClick={() => goWithAudio('/boss')}
+            className="relative z-10 space-btn cursor-pointer w-full p-3.5 bg-[#070F1F]/95 hover:bg-[#D946EF]/20 border border-[#D946EF]/50 hover:border-[#D946EF] text-left font-ui text-xs sm:text-sm font-bold flex items-center justify-between group"
+          >
+            <div className="flex items-center gap-3">
+              <Cpu className="w-5 h-5 text-[#D946EF] group-hover:scale-110 transition-transform shrink-0" />
+              <span className="text-[#F5D0FE]">PERTARUNGAN PUNCAK: KASTOLAN</span>
+            </div>
+            <ChevronRight className="w-4 h-4 text-[#D946EF] shrink-0" />
+          </button>
         </div>
-
-        <button
-          onClick={() => goWithAudio('/')}
-          className="space-btn cursor-pointer w-full p-3.5 bg-[#111D32]/95 hover:bg-[#3978F6]/25 border border-[#48DFFF]/40 hover:border-[#48DFFF] text-left font-ui text-xs sm:text-sm font-bold flex items-center justify-between group"
-        >
-          <div className="flex items-center gap-3">
-            <Play className="w-5 h-5 text-[#48DFFF] group-hover:scale-110 transition-transform shrink-0" />
-            <span>HALAMAN PEMBUKA</span>
-          </div>
-          <ChevronRight className="w-4 h-4 text-[#CBD5E1] group-hover:text-[#48DFFF] shrink-0" />
-        </button>
-
-        <button
-          onClick={() => goWithAudio('/intro')}
-          className="space-btn cursor-pointer w-full p-3.5 bg-[#111D32]/95 hover:bg-[#3978F6]/25 border border-[#48DFFF]/40 hover:border-[#48DFFF] text-left font-ui text-xs sm:text-sm font-bold flex items-center justify-between group"
-        >
-          <div className="flex items-center gap-3">
-            <Terminal className="w-5 h-5 text-[#48DFFF] group-hover:scale-110 transition-transform shrink-0" />
-            <span>PENGANTAR CERITA INTERAKTIF</span>
-          </div>
-          <ChevronRight className="w-4 h-4 text-[#CBD5E1] group-hover:text-[#48DFFF] shrink-0" />
-        </button>
-
-        <button
-          onClick={() => goWithAudio('/confirmation')}
-          className="space-btn cursor-pointer w-full p-3.5 bg-[#111D32]/95 hover:bg-[#3978F6]/25 border border-[#48DFFF]/40 hover:border-[#48DFFF] text-left font-ui text-xs sm:text-sm font-bold flex items-center justify-between group"
-        >
-          <div className="flex items-center gap-3">
-            <ShieldAlert className="w-5 h-5 text-[#48DFFF] group-hover:scale-110 transition-transform shrink-0" />
-            <span>KONFIRMASI MISI</span>
-          </div>
-          <ChevronRight className="w-4 h-4 text-[#CBD5E1] group-hover:text-[#48DFFF] shrink-0" />
-        </button>
-
-        <button
-          onClick={() => goWithAudio('/map')}
-          className="space-btn cursor-pointer w-full p-3.5 bg-[#111D32]/95 hover:bg-[#3978F6]/25 border border-[#48DFFF]/40 hover:border-[#48DFFF] text-left font-ui text-xs sm:text-sm font-bold flex items-center justify-between group"
-        >
-          <div className="flex items-center gap-3">
-            <MapPin className="w-5 h-5 text-[#48DFFF] group-hover:scale-110 transition-transform shrink-0" />
-            <span>PETA SEKTOR KILANG</span>
-          </div>
-          <ChevronRight className="w-4 h-4 text-[#CBD5E1] group-hover:text-[#48DFFF] shrink-0" />
-        </button>
-
-        <button
-          onClick={() => goWithAudio('/boss')}
-          className="space-btn cursor-pointer w-full p-3.5 bg-[#111D32]/95 hover:bg-[#D946EF]/20 border border-[#D946EF]/50 hover:border-[#D946EF] text-left font-ui text-xs sm:text-sm font-bold flex items-center justify-between group"
-        >
-          <div className="flex items-center gap-3">
-            <Cpu className="w-5 h-5 text-[#D946EF] group-hover:scale-110 transition-transform shrink-0" />
-            <span className="text-[#F5D0FE]">PERTARUNGAN PUNCAK: KASTOLAN</span>
-          </div>
-          <ChevronRight className="w-4 h-4 text-[#D946EF] shrink-0" />
-        </button>
       </main>
 
       <footer className="relative z-10 shrink-0 text-center text-[11px] sm:text-xs font-tech text-[#CBD5E1] pt-2">
