@@ -777,7 +777,7 @@ export const LevelMap: React.FC = () => {
 };
 
 // ============================================================================
-// LAYAR SEKTOR DALAM PROSES PENGEMBANGAN (/story/3, DST.)
+// LAYAR SEKTOR DALAM PROSES PENGEMBANGAN (/story/2, /story/3, DST.)
 // ============================================================================
 
 const WIP_SECTORS: Record<string, {
@@ -1099,6 +1099,7 @@ const initialSegitiga3060Answers: Segitiga3060Fields = {
   cos60Num: '',
   cos60Den: '',
 };
+
 
 // ============================================================================
 // DATA ADEGAN & KOMPONEN UTAMA SEKTOR 2: KODE IDENTITAS (/story/2)
@@ -1476,8 +1477,9 @@ const ArBookTanModule: React.FC<{ onComplete: () => void }> = ({ onComplete }) =
     const isCorrect =
       (selectedPart === 'TOP' && choice === 'SIN') ||
       (selectedPart === 'BOTTOM' && choice === 'COS');
+
     if (!isCorrect) {
-      playSfx('error');
+      playSfx('quiz-wrong');
       setErrorMsg(
         selectedPart === 'TOP'
           ? 'Belum tepat! Depan / Miring adalah definisi sin(θ), bukan cos(θ).'
@@ -1745,7 +1747,7 @@ const ArBookCotModule: React.FC<{ onComplete: () => void }> = ({ onComplete }) =
 
   const handleChooseTan = (isCorrect: boolean) => {
     if (!isCorrect) {
-      playSfx('error');
+      playSfx('quiz-wrong');
       setWrongChoice(true);
       return;
     }
@@ -1819,6 +1821,7 @@ const ArBookCotModule: React.FC<{ onComplete: () => void }> = ({ onComplete }) =
                   </button>
                 </div>
               </div>
+
               <p className="text-xs font-tech text-slate-300 text-center">
                 KETUK PENYEBUT <span className="text-[#48DFFF]">tan(θ)</span> UNTUK MENSUBSTITUSINYA
               </p>
@@ -1997,7 +2000,7 @@ const ArBookPythagorasModule: React.FC<{ onComplete: () => void }> = ({ onComple
     if (activeTerm === null || branch === 'BASE') return;
     const current = branchTerms[activeTerm];
     if (opt !== current.ans) {
-      playSfx('error');
+      playSfx('quiz-wrong');
       setErrHint(current.hint);
       return;
     }
@@ -2058,6 +2061,7 @@ const ArBookPythagorasModule: React.FC<{ onComplete: () => void }> = ({ onComple
                 <span className="text-[#48DFFF]">sin²θ</span> +{' '}
                 <span className="text-amber-300">cos²θ</span> = 1
               </div>
+
               <div className="flex flex-wrap items-center justify-center gap-3">
                 <button
                   type="button"
@@ -2074,6 +2078,7 @@ const ArBookPythagorasModule: React.FC<{ onComplete: () => void }> = ({ onComple
                   [ ÷ sin²θ ] {doneBranches.DIV_SIN2 ? '✓' : ''}
                 </button>
               </div>
+
               {(doneBranches.DIV_COS2 || doneBranches.DIV_SIN2) && (
                 <div className="flex flex-wrap items-center justify-center gap-2 text-xs font-tech text-emerald-300">
                   {doneBranches.DIV_COS2 && (
@@ -2094,6 +2099,7 @@ const ArBookPythagorasModule: React.FC<{ onComplete: () => void }> = ({ onComple
               <span className="font-tech text-xs text-amber-300">
                 DIBAGI DENGAN {branch === 'DIV_COS2' ? 'cos²θ' : 'sin²θ'}
               </span>
+
               <div className="flex flex-wrap items-center justify-center gap-3 text-lg sm:text-2xl font-heading font-bold">
                 {branchTerms.map((term, idx) => (
                   <React.Fragment key={idx}>
@@ -2365,6 +2371,7 @@ const SimulatorSinyalSirkuitModule: React.FC<{ onComplete: () => void }> = ({ on
             </button>
           ))}
         </div>
+
         <button
           type="button"
           onClick={() => switchDoor(doorIdx)}
@@ -2554,12 +2561,14 @@ const SimulatorSinyalSirkuitModule: React.FC<{ onComplete: () => void }> = ({ on
                 {doorDone[doorIdx] ? 'TERBUKA 🔓' : `TERKUNCI (${progressPct}%)`}
               </span>
             </div>
+
             <div className="w-full h-2.5 bg-slate-800 overflow-hidden">
               <div
                 className="h-full bg-gradient-to-r from-[#48DFFF] to-emerald-400 transition-all duration-150"
                 style={{ width: `${progressPct}%` }}
               />
             </div>
+
             <div className="grid grid-cols-3 gap-2 text-[10px] font-tech text-center pt-1">
               <div
                 className={`py-1 border ${
@@ -4392,372 +4401,516 @@ export const StoryLevel: React.FC = () => {
             )}
 
             {/* ================================================================= */}
-            {/* HOLOGRAM 3: TABEL RANGKUMAN SUDUT ISTIMEWA (SCI-FI MATRIX HUD)    */}
+            {/* HOLOGRAM 3: TABEL NILAI SUDUT ISTIMEWA (SCI-FI HUD)               */}
             {/* ================================================================= */}
             {currentScene.materiType === 'tabel' && (
-              <div className="w-full h-full flex flex-col justify-between gap-2.5 min-h-0">
-                <div className="relative flex flex-col sm:flex-row sm:items-center justify-between gap-1 shrink-0 bg-[#091326]/95 border border-[#48DFFF]/35 holo-card px-3.5 py-2">
-                  <HudCorners color="cyan" />
-                  <div>
-                    <div className="font-tech text-[10px] tracking-[0.2em] text-[#48DFFF] mb-0.5">
-                      DATABASE // MATRIKS SUDUT ISTIMEWA KUADRAN I
-                    </div>
-                    <h2 className="font-heading text-xs sm:text-sm lg:text-base text-[#FFFFFF] font-bold tracking-wide">
-                      Tabel Nilai Trigonometri Sudut Istimewa (0°–90°)
-                    </h2>
-                    <p className="font-body text-xs lg:text-sm text-[#E2E8F0]">
-                      Rangkuman nilai eksak <span className="text-[#48DFFF] font-semibold">sin(θ)</span>, <span className="text-[#93C5FD] font-semibold">cos(θ)</span>, dan <span className="text-[#F5D0FE] font-semibold">tan(θ)</span> pada Kuadran I.
-                    </p>
-                  </div>
-                  <span className="font-tech text-xs text-[#48DFFF] border border-[#48DFFF]/45 bg-[#060C18] px-2.5 py-1 hidden sm:inline">
-                    DATA-LOG 03
-                  </span>
+              <div className="w-full max-w-3xl flex flex-col items-center py-2">
+                <div className="flex items-center gap-2 mb-1">
+                  <span className="h-[1px] w-6 bg-[#48DFFF]/50"></span>
+                  <p className="font-tech text-[11px] sm:text-xs tracking-[0.24em] text-[#48DFFF]">ARSIP REFERENSI AEGIS</p>
+                  <span className="h-[1px] w-6 bg-[#48DFFF]/50"></span>
                 </div>
+                <h2 className="font-heading text-base sm:text-xl lg:text-2xl text-[#FFFFFF] font-bold mb-3.5 text-center tracking-wide">
+                  Tabel Nilai Sudut Istimewa
+                </h2>
 
-                <div className="relative flex-1 flex items-center justify-center bg-[#091326]/95 border border-[#48DFFF]/35 holo-card p-2 sm:p-3 overflow-hidden min-h-0">
-                  <div className="pointer-events-none absolute inset-0 space-grid-overlay opacity-15" />
-                  <HudCorners color="cyan" />
+                <div className="relative w-full bg-[#091326]/95 border border-[#48DFFF]/40 holo-shell p-3.5 sm:p-5 shadow-[0_0_30px_rgba(7,14,28,0.8)] overflow-hidden">
+                  <div className="pointer-events-none absolute inset-0 space-grid-overlay opacity-20" />
+                  <HudCorners color="cyan" size="md" />
 
-                  <div className="relative z-10 w-full overflow-x-auto border border-[#48DFFF]/45 bg-[#070E1C] holo-card shadow-[0_0_24px_rgba(72,223,255,0.12)]">
-                    <table className="w-full min-w-[460px] text-center border-collapse font-body text-xs lg:text-sm">
+                  <div className="relative z-10 flex items-center justify-between gap-2 border-b border-[#48DFFF]/20 pb-2 mb-3 font-tech text-[10px] sm:text-[11px] text-[#94A3B8]">
+                    <div className="flex items-center gap-2">
+                      <span className="w-2 h-2 rounded-full bg-[#48DFFF] animate-pulse" />
+                      <span className="text-[#CBD5E1] tracking-widest">LOOKUP-TABLE // NILAI EKSAK</span>
+                    </div>
+                    <span className="text-[#48DFFF]">KUADRAN I (0°–90°)</span>
+                  </div>
+
+                  <div className="relative z-10 w-full overflow-x-auto border border-[#48DFFF]/35 bg-[#070F1F]/95 holo-card">
+                    <table className="w-full min-w-[310px] border-collapse text-xs sm:text-sm lg:text-base">
                       <thead>
-                        <tr className="bg-[#111D32] text-[#FFFFFF] font-heading border-b border-[#48DFFF]/45">
-                          <th className="py-2.5 px-2.5 border-r border-[#48DFFF]/30 text-xs lg:text-sm text-[#48DFFF] tracking-wider">FUNGSI</th>
-                          <th className="py-2.5 px-2.5 border-r border-[#48DFFF]/25 text-xs lg:text-sm">0°</th>
-                          <th className="py-2.5 px-2.5 border-r border-[#48DFFF]/25 text-xs lg:text-sm">30°</th>
-                          <th className="py-2.5 px-2.5 border-r border-[#48DFFF]/25 text-xs lg:text-sm">45°</th>
-                          <th className="py-2.5 px-2.5 border-r border-[#48DFFF]/25 text-xs lg:text-sm">60°</th>
-                          <th className="py-2.5 px-2.5 text-xs lg:text-sm">90°</th>
+                        <tr className="bg-[#060C18] text-[#48DFFF] font-heading">
+                          <th className="border-b border-r border-[#48DFFF]/25 p-2 sm:p-3">θ</th>
+                          <th className="border-b border-r border-[#48DFFF]/25 p-2 sm:p-3">0°</th>
+                          <th className="border-b border-r border-[#48DFFF]/25 p-2 sm:p-3">30°</th>
+                          <th className="border-b border-r border-[#48DFFF]/25 p-2 sm:p-3">45°</th>
+                          <th className="border-b border-r border-[#48DFFF]/25 p-2 sm:p-3">60°</th>
+                          <th className="border-b border-[#48DFFF]/25 p-2 sm:p-3">90°</th>
                         </tr>
                       </thead>
-                      <tbody className="text-[#FFFFFF] font-medium">
-                        <tr className="border-b border-[#48DFFF]/25 bg-[#48DFFF]/8">
-                          <td className="py-2.5 px-2.5 font-heading font-bold text-[#48DFFF] border-r border-[#48DFFF]/30 tracking-wider">sin(θ)</td>
-                          <td className="py-2.5 px-2.5 border-r border-[#48DFFF]/20 font-semibold">0</td>
-                          <td className="py-2.5 px-2.5 border-r border-[#48DFFF]/20"><MathFraction top="1" bottom="2" lineClassName="border-[#FFFFFF]" /></td>
-                          <td className="py-2.5 px-2.5 border-r border-[#48DFFF]/20"><MathFraction top={<MathSqrt>2</MathSqrt>} bottom="2" lineClassName="border-[#FFFFFF]" /></td>
-                          <td className="py-2.5 px-2.5 border-r border-[#48DFFF]/20"><MathFraction top={<MathSqrt>3</MathSqrt>} bottom="2" lineClassName="border-[#FFFFFF]" /></td>
-                          <td className="py-2.5 px-2.5 font-semibold">1</td>
+                      <tbody className="text-center font-body text-[#FFFFFF] font-semibold">
+                        <tr className="bg-[#48DFFF]/5 hover:bg-[#48DFFF]/10 transition-colors">
+                          <td className="border-b border-r border-[#48DFFF]/20 p-2 sm:p-3 font-ui font-bold text-[#48DFFF]">sin θ</td>
+                          <td className="border-b border-r border-[#48DFFF]/20 p-2 sm:p-3">0</td>
+                          <td className="border-b border-r border-[#48DFFF]/20 p-2 sm:p-3"><MathFraction top="1" bottom="2" lineClassName="border-[#FFFFFF]/80" /></td>
+                          <td className="border-b border-r border-[#48DFFF]/20 p-2 sm:p-3"><MathFraction top={<MathSqrt>2</MathSqrt>} bottom="2" lineClassName="border-[#FFFFFF]/80" /></td>
+                          <td className="border-b border-r border-[#48DFFF]/20 p-2 sm:p-3"><MathFraction top={<MathSqrt>3</MathSqrt>} bottom="2" lineClassName="border-[#FFFFFF]/80" /></td>
+                          <td className="border-b border-[#48DFFF]/20 p-2 sm:p-3">1</td>
                         </tr>
-                        <tr className="border-b border-[#48DFFF]/25 bg-[#3978F6]/10">
-                          <td className="py-2.5 px-2.5 font-heading font-bold text-[#93C5FD] border-r border-[#48DFFF]/30 tracking-wider">cos(θ)</td>
-                          <td className="py-2.5 px-2.5 border-r border-[#48DFFF]/20 font-semibold">1</td>
-                          <td className="py-2.5 px-2.5 border-r border-[#48DFFF]/20"><MathFraction top={<MathSqrt>3</MathSqrt>} bottom="2" lineClassName="border-[#FFFFFF]" /></td>
-                          <td className="py-2.5 px-2.5 border-r border-[#48DFFF]/20"><MathFraction top={<MathSqrt>2</MathSqrt>} bottom="2" lineClassName="border-[#FFFFFF]" /></td>
-                          <td className="py-2.5 px-2.5 border-r border-[#48DFFF]/20"><MathFraction top="1" bottom="2" lineClassName="border-[#FFFFFF]" /></td>
-                          <td className="py-2.5 px-2.5 font-semibold">0</td>
-                        </tr>
-                        <tr className="bg-[#D946EF]/10">
-                          <td className="py-2.5 px-2.5 font-heading font-bold text-[#F5D0FE] border-r border-[#48DFFF]/30 tracking-wider">tan(θ)</td>
-                          <td className="py-2.5 px-2.5 border-r border-[#48DFFF]/20 font-semibold">0</td>
-                          <td className="py-2.5 px-2.5 border-r border-[#48DFFF]/20"><MathFraction top={<MathSqrt>3</MathSqrt>} bottom="3" lineClassName="border-[#FFFFFF]" /></td>
-                          <td className="py-2.5 px-2.5 border-r border-[#48DFFF]/20 font-semibold">1</td>
-                          <td className="py-2.5 px-2.5 border-r border-[#48DFFF]/20"><MathSqrt>3</MathSqrt></td>
-                          <td className="py-2.5 px-2.5 font-tech text-xs text-[#F5D0FE]">Tak Terdefinisi</td>
+                        <tr className="hover:bg-[#D946EF]/10 transition-colors">
+                          <td className="border-r border-[#48DFFF]/20 p-2 sm:p-3 font-ui font-bold text-[#F5D0FE]">cos θ</td>
+                          <td className="border-r border-[#48DFFF]/20 p-2 sm:p-3">1</td>
+                          <td className="border-r border-[#48DFFF]/20 p-2 sm:p-3"><MathFraction top={<MathSqrt>3</MathSqrt>} bottom="2" lineClassName="border-[#FFFFFF]/80" /></td>
+                          <td className="border-r border-[#48DFFF]/20 p-2 sm:p-3"><MathFraction top={<MathSqrt>2</MathSqrt>} bottom="2" lineClassName="border-[#FFFFFF]/80" /></td>
+                          <td className="border-r border-[#48DFFF]/20 p-2 sm:p-3"><MathFraction top="1" bottom="2" lineClassName="border-[#FFFFFF]/80" /></td>
+                          <td className="p-2 sm:p-3">0</td>
                         </tr>
                       </tbody>
                     </table>
                   </div>
                 </div>
 
-                <div className="shrink-0 flex justify-end">
-                  <button
-                    onClick={() => { playSfx('ui-click'); advanceStory(); }}
-                    className="space-btn w-full sm:w-auto bg-[#48DFFF] hover:bg-[#FFFFFF] text-[#070E1C] font-ui text-xs lg:text-sm px-6 py-2 font-bold tracking-wider cursor-pointer shadow-[0_0_18px_rgba(72,223,255,0.3)]"
-                  >
-                    LANJUTKAN DIALOG
-                  </button>
-                </div>
+                <button
+                  onClick={() => {
+                    playSfx('ui-click');
+                    advanceStory();
+                  }}
+                  className="space-btn mt-4 px-8 py-2.5 bg-[#48DFFF] hover:bg-[#FFFFFF] text-[#070E1C] font-ui font-bold text-xs sm:text-sm tracking-wider shadow-[0_0_20px_rgba(72,223,255,0.3)] flex items-center gap-2 cursor-pointer"
+                >
+                  LANJUTKAN <ChevronRight className="w-5 h-5"/>
+                </button>
               </div>
             )}
 
             {/* ================================================================= */}
-            {/* HOLOGRAM 4: CHEAT CODE POLA CEPAT (INTERACTIVE DECRYPTOR)        */}
+            {/* HOLOGRAM 4: POLA CEPAT SINUS & KOSINUS (SCI-FI REGISTER HUD)      */}
             {/* ================================================================= */}
-            {currentScene.materiType === 'cheatcode' && (() => {
-              const activeCheat = selectedCheatIdx !== null ? CHEATCODE_ANGLES[selectedCheatIdx] : null;
-              return (
-                <div className="w-full h-full flex flex-col justify-between gap-2 min-h-0">
-                  <div className="relative flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 shrink-0 bg-[#091326]/95 border border-[#48DFFF]/35 holo-card px-3.5 py-2">
-                    <HudCorners color="cyan" />
-                    <div>
-                      <div className="font-tech text-[10px] tracking-[0.2em] text-[#48DFFF] mb-0.5">
-                        CIPHER-KEY // RUMUS GENERATOR SUDUT ISTIMEWA
-                      </div>
-                      <h2 className="font-heading text-xs sm:text-sm lg:text-base text-[#FFFFFF] font-bold tracking-wide">
-                        Pola Cepat Mengingat Nilai sin(θ) dan cos(θ)
-                      </h2>
-                      <p className="font-body text-xs lg:text-sm text-[#E2E8F0]">
-                        Nilai sinus dan kosinus sudut istimewa mengikuti rumus{' '}
-                        <span className="inline-flex items-center px-2 py-0.5 bg-[#060C18] border border-[#48DFFF]/50 text-[#48DFFF] font-semibold">
-                          <MathFraction top="1" bottom="2" lineClassName="border-current" />
-                          <span className="ml-0.5"><MathSqrt>n</MathSqrt></span>
-                        </span>
-                        . Klik sudut di bawah untuk menguji dekripsi nilai!
-                      </p>
-                    </div>
-                    <span className="font-tech text-xs text-[#48DFFF] border border-[#48DFFF]/45 bg-[#060C18] px-2.5 py-1 hidden sm:inline shrink-0">
-                      POLA-04
-                    </span>
-                  </div>
-
-                  {/* Interactive Cipher Matrix + Live Evaluator */}
-                  <div className="relative flex-1 grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-stretch bg-[#091326]/95 border border-[#48DFFF]/35 p-2.5 lg:p-3 holo-card min-h-0 overflow-hidden">
-                    <div className="pointer-events-none absolute inset-0 space-grid-overlay opacity-15" />
-                    <HudCorners color="cyan" />
-
-                    {/* Matrix Table */}
-                    <div className="relative z-10 lg:col-span-8 flex flex-col justify-center min-h-0">
-                      <div className="w-full overflow-x-auto border border-[#48DFFF]/45 bg-[#070E1C] holo-card">
-                        <table className="w-full min-w-[420px] text-center border-collapse font-body text-xs lg:text-sm">
-                          <thead>
-                            <tr className="bg-[#111D32] text-[#FFFFFF] font-heading border-b border-[#48DFFF]/45">
-                              <th className="py-2 px-2.5 border-r border-[#48DFFF]/30 text-left text-xs text-[#48DFFF] tracking-wider">SUDUT (θ)</th>
-                              {CHEATCODE_ANGLES.map((item, idx) => {
-                                const isSel = selectedCheatIdx === idx;
-                                return (
-                                  <th key={item.deg} className="p-1 border-r last:border-r-0 border-[#48DFFF]/25">
-                                    <button
-                                      type="button"
-                                      onClick={() => {
-                                        playSfx('symbol-tap');
-                                        setSelectedCheatIdx(isSel ? null : idx);
-                                      }}
-                                      className={`w-full py-1 px-2 font-heading font-bold text-xs lg:text-sm cursor-pointer transition-all border ${
-                                        isSel
-                                          ? 'bg-[#48DFFF] text-[#070E1C] border-[#FFFFFF] shadow-[0_0_12px_rgba(72,223,255,0.45)]'
-                                          : 'bg-[#070E1C] text-[#FFFFFF] border-transparent hover:border-[#48DFFF]/60'
-                                      }`}
-                                    >
-                                      {item.deg}
-                                    </button>
-                                  </th>
-                                );
-                              })}
-                            </tr>
-                          </thead>
-                          <tbody className="text-[#FFFFFF] font-semibold">
-                            <tr className="border-b border-[#48DFFF]/25 bg-[#48DFFF]/10">
-                              <td className="py-2.5 px-2.5 border-r border-[#48DFFF]/30 text-left font-heading text-[#48DFFF] text-xs">
-                                n untuk sin(θ) <span className="font-tech text-[10px] text-[#94A3B8] block sm:inline">(naik 0→4)</span>
-                              </td>
-                              {CHEATCODE_ANGLES.map((item, idx) => (
-                                <td
-                                  key={item.deg}
-                                  onClick={() => { playSfx('symbol-tap'); setSelectedCheatIdx(idx); }}
-                                  className={`py-2.5 px-2 border-r last:border-r-0 border-[#48DFFF]/20 cursor-pointer transition-colors ${
-                                    selectedCheatIdx === idx ? 'bg-[#48DFFF]/30 text-[#FFFFFF] font-extrabold' : ''
-                                  }`}
-                                >
-                                  n = {item.sinN}
-                                </td>
-                              ))}
-                            </tr>
-                            <tr className="bg-[#D946EF]/10">
-                              <td className="py-2.5 px-2.5 border-r border-[#48DFFF]/30 text-left font-heading text-[#F5D0FE] text-xs">
-                                n untuk cos(θ) <span className="font-tech text-[10px] text-[#94A3B8] block sm:inline">(turun 4→0)</span>
-                              </td>
-                              {CHEATCODE_ANGLES.map((item, idx) => (
-                                <td
-                                  key={item.deg}
-                                  onClick={() => { playSfx('symbol-tap'); setSelectedCheatIdx(idx); }}
-                                  className={`py-2.5 px-2 border-r last:border-r-0 border-[#48DFFF]/20 cursor-pointer transition-colors ${
-                                    selectedCheatIdx === idx ? 'bg-[#D946EF]/30 text-[#FFFFFF] font-extrabold' : ''
-                                  }`}
-                                >
-                                  n = {item.cosN}
-                                </td>
-                              ))}
-                            </tr>
-                          </tbody>
-                        </table>
-                      </div>
-                    </div>
-
-                    {/* Live Decoder Readout Card */}
-                    <div className="relative z-10 lg:col-span-4 flex flex-col justify-between bg-[#070F1F]/95 border border-[#48DFFF]/40 holo-card p-3">
-                      <HudCorners color={activeCheat ? 'magenta' : 'cyan'} />
-                      <div className="flex items-center justify-between font-tech text-[10px] text-[#94A3B8] border-b border-[#48DFFF]/20 pb-1.5">
-                        <span>DECODER OUTPUT</span>
-                        <span className="text-[#48DFFF]">{activeCheat ? `θ = ${activeCheat.deg}` : 'PILIH SUDUT'}</span>
-                      </div>
-
-                      {activeCheat ? (
-                        <div className="my-auto py-2 flex flex-col gap-2 font-body text-xs lg:text-sm">
-                          <div className="bg-[#48DFFF]/12 border border-[#48DFFF]/45 holo-card px-3 py-2 flex items-center justify-between gap-2">
-                            <span className="font-heading font-bold text-[#48DFFF]">sin({activeCheat.deg})</span>
-                            <div className="flex items-center gap-1.5 text-[#FFFFFF]">
-                              <MathFraction top="1" bottom="2" lineClassName="border-current" />
-                              <MathSqrt>{activeCheat.sinN}</MathSqrt>
-                              <span>=</span>
-                              <strong className="text-[#48DFFF]">{renderExactFromN(activeCheat.sinN)}</strong>
-                            </div>
-                          </div>
-
-                          <div className="bg-[#D946EF]/12 border border-[#D946EF]/45 holo-card px-3 py-2 flex items-center justify-between gap-2">
-                            <span className="font-heading font-bold text-[#F5D0FE]">cos({activeCheat.deg})</span>
-                            <div className="flex items-center gap-1.5 text-[#FFFFFF]">
-                              <MathFraction top="1" bottom="2" lineClassName="border-current" />
-                              <MathSqrt>{activeCheat.cosN}</MathSqrt>
-                              <span>=</span>
-                              <strong className="text-[#F5D0FE]">{renderExactFromN(activeCheat.cosN)}</strong>
-                            </div>
-                          </div>
-                        </div>
-                      ) : (
-                        <div className="my-auto py-2 flex flex-col gap-2 font-body text-xs text-[#E2E8F0]">
-                          <div className="bg-[#060C18] border border-[#48DFFF]/30 holo-card p-2.5 flex items-center justify-between gap-2">
-                            <span className="text-[#CBD5E1]">Contoh sin(30°), n = 1:</span>
-                            <div className="inline-flex items-center gap-1 font-bold text-[#FFFFFF]">
-                              <MathFraction top="1" bottom="2" lineClassName="border-current" />
-                              <MathSqrt>1</MathSqrt>
-                              <span>=</span>
-                              <MathFraction top="1" bottom="2" lineClassName="border-[#48DFFF]" />
-                            </div>
-                          </div>
-                          <div className="bg-[#060C18] border border-[#D946EF]/35 holo-card p-2.5 flex items-center justify-between gap-2">
-                            <span className="text-[#CBD5E1]">Contoh cos(30°), n = 3:</span>
-                            <div className="inline-flex items-center gap-1 font-bold text-[#FFFFFF]">
-                              <MathFraction top="1" bottom="2" lineClassName="border-current" />
-                              <MathSqrt>3</MathSqrt>
-                              <span>=</span>
-                              <MathFraction top={<MathSqrt>3</MathSqrt>} bottom="2" lineClassName="border-[#F5D0FE]" />
-                            </div>
-                          </div>
-                        </div>
-                      )}
-
-                      <div className="font-tech text-[10px] text-[#94A3B8] text-center border-t border-[#48DFFF]/20 pt-1">
-                        KLIK KOLOM SUDUT PADA TABEL UNTUK UJI LANGSUNG
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="shrink-0 flex justify-end">
-                    <button
-                      onClick={() => { playSfx('ui-click'); advanceStory(); }}
-                      className="space-btn w-full sm:w-auto bg-[#48DFFF] hover:bg-[#FFFFFF] text-[#070E1C] font-ui text-xs lg:text-sm px-6 py-2 font-bold tracking-wider cursor-pointer shadow-[0_0_18px_rgba(72,223,255,0.3)]"
-                    >
-                      LANJUTKAN DIALOG
-                    </button>
-                  </div>
+            {currentScene.materiType === 'cheatcode' && (
+              <div className="w-full max-w-4xl flex flex-col items-center py-1">
+                <div className="flex items-center gap-2 mb-1">
+                  <span className="h-[1px] w-6 bg-[#48DFFF]/50"></span>
+                  <p className="font-tech text-[11px] sm:text-xs tracking-[0.24em] text-[#48DFFF]">ARSIP REFERENSI AEGIS</p>
+                  <span className="h-[1px] w-6 bg-[#48DFFF]/50"></span>
                 </div>
-              );
-            })()}
+                <h2 className="font-heading text-base sm:text-xl lg:text-2xl text-[#FFFFFF] font-bold mb-3 text-center tracking-wide">
+                  Pola Cepat Sinus dan Kosinus
+                </h2>
 
-            {/* ================================================================= */}
-            {/* HOLOGRAM 5: KUADRAN & SUDUT ACUAN (SCI-FI TACTICAL SECTOR HUD)    */}
-            {/* ================================================================= */}
-            {currentScene.materiType === 'kuadran' && (
-              <div className="w-full h-full flex flex-col justify-between gap-2.5 min-h-0">
-                <div className="relative flex flex-col sm:flex-row sm:items-center justify-between gap-1 shrink-0 bg-[#091326]/95 border border-[#48DFFF]/35 holo-card px-3.5 py-2">
-                  <HudCorners color="cyan" />
-                  <div>
-                    <div className="font-tech text-[10px] tracking-[0.2em] text-[#48DFFF] mb-0.5">
-                      SECTOR-MAP // TANDA FUNGSI &amp; SUDUT ACUAN (α)
+                {/* BINGKAI UTAMA HUD TAKTIS */}
+                <div className="relative w-full bg-[#091326]/95 border border-[#48DFFF]/40 holo-shell p-3.5 sm:p-5 shadow-[0_0_34px_rgba(7,14,28,0.85)] overflow-hidden">
+                  <div className="pointer-events-none absolute inset-0 space-grid-overlay opacity-25" />
+                  <HudCorners color="cyan" size="md" />
+
+                  {/* Telemetry Header Bar */}
+                  <div className="relative z-10 flex items-center justify-between gap-2 border-b border-[#48DFFF]/20 pb-2 mb-3.5 font-tech text-[10px] sm:text-[11px] text-[#94A3B8]">
+                    <div className="flex items-center gap-2">
+                      <span className="w-2 h-2 rounded-full bg-[#48DFFF] animate-pulse" />
+                      <span className="text-[#CBD5E1] tracking-widest">INDEX-REGISTER // MATRIX</span>
                     </div>
-                    <h2 className="font-heading text-xs sm:text-sm lg:text-base text-[#FFFFFF] font-bold tracking-wide">
-                      Kuadran Bidang Koordinat dan Sudut Acuan (α)
-                    </h2>
-                    <p className="font-body text-xs lg:text-sm text-[#E2E8F0]">
-                      Hubungan sudut <span className="text-[#48DFFF] font-semibold">θ</span> terhadap sudut acuan lancip <span className="text-[#F5D0FE] font-semibold">α</span> dan tanda fungsi trigonometri pada tiap kuadran.
+                    <span className="tracking-wider text-[#48DFFF]">θ ∈ &#123;0°, 30°, 45°, 60°, 90°&#125;</span>
+                  </div>
+
+                  {/* Core Formula Reticle */}
+                  <div className="relative z-10 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-5 mb-3.5">
+                    <div className="relative inline-flex items-center gap-3.5 px-5 py-2 bg-[#060C18] border border-[#48DFFF]/45 holo-card shadow-[inset_0_0_18px_rgba(72,223,255,0.08)]">
+                      <HudCorners color="cyan" />
+                      <span className="font-tech text-[11px] sm:text-xs tracking-[0.18em] text-[#94A3B8] uppercase">
+                        RUMUS POLA
+                      </span>
+                      <span className="h-6 w-[1px] bg-[#48DFFF]/25" />
+                      <div className="text-lg sm:text-xl lg:text-2xl text-[#FFFFFF]">
+                        <MathFraction top={<MathSqrt>n</MathSqrt>} bottom="2" lineClassName="border-[#48DFFF]" />
+                      </div>
+                    </div>
+
+                    <p className="font-body text-xs sm:text-sm text-[#CBD5E1] text-center sm:text-left max-w-sm leading-relaxed">
+                      Substitusikan indeks <strong className="text-[#48DFFF] font-semibold">n</strong> secara berurutan ke dalam rumus untuk memperoleh nilai eksak setiap sudut:
                     </p>
                   </div>
-                  <span className="font-tech text-xs text-[#48DFFF] border border-[#48DFFF]/45 bg-[#060C18] px-2.5 py-1 hidden sm:inline">
-                    DIAGRAM 05
-                  </span>
+
+                  {/* DUA MODUL REGISTER SCI-FI (sin θ & cos θ) */}
+                  <div className="relative z-10 grid grid-cols-1 lg:grid-cols-2 gap-3.5">
+                    {/* REGISTER SINUS */}
+                    <div className="relative bg-[#070F1F]/95 border border-[#48DFFF]/40 holo-card p-3 sm:p-3.5">
+                      <HudCorners color="cyan" />
+
+                      <div className="flex items-center justify-between gap-2 pb-2 mb-2.5 border-b border-[#48DFFF]/20">
+                        <div className="flex items-center gap-2">
+                          <span className="px-2 py-0.5 bg-[#48DFFF]/15 border border-[#48DFFF]/50 text-[#48DFFF] font-heading font-bold text-xs sm:text-sm tracking-wider">
+                            sin θ
+                          </span>
+                          <span className="font-tech text-[10px] sm:text-[11px] text-[#94A3B8] tracking-widest">
+                            REG-01 // NAIK
+                          </span>
+                        </div>
+                        <span className="font-tech text-[11px] text-[#48DFFF]">n = 0, 1, 2, 3, 4</span>
+                      </div>
+
+                      <div className="grid grid-cols-5 gap-1.5">
+                        {CHEATCODE_ANGLES.map((item, idx) => {
+                          const isSelected = selectedCheatIdx === idx;
+                          return (
+                            <button
+                              key={item.deg}
+                              type="button"
+                              onClick={() => {
+                                playSfx('symbol-tap');
+                                setSelectedCheatIdx(isSelected ? null : idx);
+                              }}
+                              className={`flex flex-col items-center rounded border transition-all cursor-pointer overflow-hidden ${
+                                isSelected
+                                  ? 'border-[#48DFFF] bg-[#123254] shadow-[0_0_12px_rgba(72,223,255,0.3)] -translate-y-0.5'
+                                  : 'border-[#48DFFF]/25 bg-[#0B172D] hover:border-[#48DFFF]/70'
+                              }`}
+                            >
+                              <span className="w-full py-1 text-center font-tech text-[10px] sm:text-[11px] text-[#CBD5E1] bg-[#060C18] border-b border-[#48DFFF]/20">
+                                {item.deg}
+                              </span>
+                              <div className="py-1.5 flex flex-col items-center justify-center">
+                                <span className="font-tech text-[9px] text-[#48DFFF]/80 leading-none mb-0.5">n</span>
+                                <span className="font-heading font-bold text-sm sm:text-base text-[#FFFFFF] leading-none">
+                                  {item.sinN}
+                                </span>
+                              </div>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    {/* REGISTER KOSINUS */}
+                    <div className="relative bg-[#070F1F]/95 border border-[#D946EF]/40 holo-card p-3 sm:p-3.5">
+                      <HudCorners color="magenta" />
+
+                      <div className="flex items-center justify-between gap-2 pb-2 mb-2.5 border-b border-[#D946EF]/20">
+                        <div className="flex items-center gap-2">
+                          <span className="px-2 py-0.5 bg-[#D946EF]/15 border border-[#D946EF]/50 text-[#F5D0FE] font-heading font-bold text-xs sm:text-sm tracking-wider">
+                            cos θ
+                          </span>
+                          <span className="font-tech text-[10px] sm:text-[11px] text-[#94A3B8] tracking-widest">
+                            REG-02 // TURUN
+                          </span>
+                        </div>
+                        <span className="font-tech text-[11px] text-[#F5D0FE]">n = 4, 3, 2, 1, 0</span>
+                      </div>
+
+                      <div className="grid grid-cols-5 gap-1.5">
+                        {CHEATCODE_ANGLES.map((item, idx) => {
+                          const isSelected = selectedCheatIdx === idx;
+                          return (
+                            <button
+                              key={item.deg}
+                              type="button"
+                              onClick={() => {
+                                playSfx('symbol-tap');
+                                setSelectedCheatIdx(isSelected ? null : idx);
+                              }}
+                              className={`flex flex-col items-center rounded border transition-all cursor-pointer overflow-hidden ${
+                                isSelected
+                                  ? 'border-[#D946EF] bg-[#2D1445] shadow-[0_0_12px_rgba(217,70,239,0.3)] -translate-y-0.5'
+                                  : 'border-[#D946EF]/25 bg-[#120D26] hover:border-[#D946EF]/70'
+                              }`}
+                            >
+                              <span className="w-full py-1 text-center font-tech text-[10px] sm:text-[11px] text-[#CBD5E1] bg-[#060C18] border-b border-[#D946EF]/20">
+                                {item.deg}
+                              </span>
+                              <div className="py-1.5 flex flex-col items-center justify-center">
+                                <span className="font-tech text-[9px] text-[#F5D0FE]/80 leading-none mb-0.5">n</span>
+                                <span className="font-heading font-bold text-sm sm:text-base text-[#FFFFFF] leading-none">
+                                  {item.cosN}
+                                </span>
+                              </div>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Baris Inspeksi Substitusi Bawah */}
+                  <div className="relative z-10 mt-3 pt-2.5 border-t border-[#48DFFF]/20 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-xs sm:text-sm font-body min-h-[36px]">
+                    {selectedCheatIdx !== null ? (
+                      <>
+                        <span className="font-tech text-xs text-[#48DFFF] tracking-wider">
+                          [θ = {CHEATCODE_ANGLES[selectedCheatIdx].deg}]
+                        </span>
+                        <span className="inline-flex items-center gap-1.5 text-[#FFFFFF]">
+                          <strong className="text-[#48DFFF]">sin {CHEATCODE_ANGLES[selectedCheatIdx].deg}</strong> ={' '}
+                          <MathFraction
+                            top={<MathSqrt>{CHEATCODE_ANGLES[selectedCheatIdx].sinN}</MathSqrt>}
+                            bottom="2"
+                            lineClassName="border-[#48DFFF]"
+                          />{' '}
+                          = <strong className="text-[#48DFFF]">{renderExactFromN(CHEATCODE_ANGLES[selectedCheatIdx].sinN)}</strong>
+                        </span>
+                        <span className="text-[#64748B] hidden sm:inline">|</span>
+                        <span className="inline-flex items-center gap-1.5 text-[#FFFFFF]">
+                          <strong className="text-[#F5D0FE]">cos {CHEATCODE_ANGLES[selectedCheatIdx].deg}</strong> ={' '}
+                          <MathFraction
+                            top={<MathSqrt>{CHEATCODE_ANGLES[selectedCheatIdx].cosN}</MathSqrt>}
+                            bottom="2"
+                            lineClassName="border-[#D946EF]"
+                          />{' '}
+                          = <strong className="text-[#F5D0FE]">{renderExactFromN(CHEATCODE_ANGLES[selectedCheatIdx].cosN)}</strong>
+                        </span>
+                      </>
+                    ) : (
+                      <span className="font-tech text-[11px] sm:text-xs text-[#94A3B8] tracking-wider text-center">
+                        KETUK SALAH SATU SLOT SUDUT (0°–90°) UNTUK UJI SUBSTITUSI RUMUS
+                      </span>
+                    )}
+                  </div>
                 </div>
 
-                <div className="relative flex-1 grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-stretch bg-[#091326]/95 border border-[#48DFFF]/35 p-3 holo-card min-h-0 overflow-hidden">
-                  <div className="pointer-events-none absolute inset-0 space-grid-overlay opacity-15" />
-                  <HudCorners color="cyan" />
+                <button
+                  onClick={() => {
+                    playSfx('ui-click');
+                    advanceStory();
+                  }}
+                  className="space-btn mt-3.5 px-8 py-2.5 bg-[#48DFFF] hover:bg-[#FFFFFF] text-[#070E1C] font-ui font-bold text-xs sm:text-sm tracking-wider shadow-[0_0_20px_rgba(72,223,255,0.3)] flex items-center gap-2 cursor-pointer"
+                >
+                  LANJUTKAN <ChevronRight className="w-5 h-5"/>
+                </button>
+              </div>
+            )}
 
-                  <div className="relative z-10 lg:col-span-5 flex flex-col items-center justify-between bg-[#070F1F]/90 border border-[#48DFFF]/30 holo-card p-2">
-                    <HudCorners color="cyan" />
-                    <div className="w-full flex items-center justify-between font-tech text-[10px] text-[#94A3B8] border-b border-[#48DFFF]/20 pb-1">
-                      <span>KOORDINAT CARTESIUS</span>
-                      <span className="text-[#48DFFF]">0° – 360°</span>
-                    </div>
-                    <svg viewBox="0 0 240 240" className="w-40 h-40 sm:w-44 sm:h-44 lg:w-52 lg:h-52 my-auto">
-                      <circle cx="120" cy="120" r="88" fill="rgba(57, 120, 246, 0.14)" stroke="#48DFFF" strokeWidth="1.5" strokeDasharray="4,3"/>
-                      <line x1="16" y1="120" x2="224" y2="120" stroke="#94A3B8" strokeWidth="1.6"/>
-                      <line x1="120" y1="16" x2="120" y2="224" stroke="#94A3B8" strokeWidth="1.6"/>
-                      <line x1="120" y1="120" x2="48" y2="74" stroke="#D946EF" strokeWidth="2.3"/>
-                      <path d="M 148 120 A 28 28 0 0 0 96 105" fill="none" stroke="#48DFFF" strokeWidth="1.8"/>
-                      <text x="128" y="92" fill="#48DFFF" fontSize="11" fontFamily="Inter, sans-serif" fontWeight="700">θ</text>
-                      <path d="M 88 120 A 32 32 0 0 1 93 103" fill="none" stroke="#FFFFFF" strokeWidth="1.8"/>
-                      <text x="72" y="114" fill="#FFFFFF" fontSize="11" fontFamily="Inter, sans-serif" fontWeight="700">α</text>
-                      <text x="226" y="124" fill="#FFFFFF" fontSize="11" fontFamily="Inter, sans-serif" fontWeight="700">x</text>
-                      <text x="116" y="12" fill="#FFFFFF" fontSize="11" fontFamily="Inter, sans-serif" fontWeight="700">y</text>
-                      <text x="150" y="64" fill="#FFFFFF" fontSize="10" fontFamily="Oxanium, sans-serif" fontWeight="700">KUADRAN I</text>
-                      <text x="42" y="64" fill="#FFFFFF" fontSize="10" fontFamily="Oxanium, sans-serif" fontWeight="700">KUADRAN II</text>
-                      <text x="38" y="182" fill="#FFFFFF" fontSize="10" fontFamily="Oxanium, sans-serif" fontWeight="700">KUADRAN III</text>
-                      <text x="148" y="182" fill="#FFFFFF" fontSize="10" fontFamily="Oxanium, sans-serif" fontWeight="700">KUADRAN IV</text>
+            {/* ================================================================= */}
+            {/* HOLOGRAM 5: BIDANG KOORDINAT EMPAT KUADRAN (SCI-FI HUD)           */}
+            {/* ================================================================= */}
+            {currentScene.materiType === 'kuadran' && (
+              <div className="w-full h-full max-w-5xl flex flex-col items-center justify-between gap-2.5 min-h-0">
+                <div className="text-center shrink-0">
+                  <h2 className="font-heading text-sm sm:text-base lg:text-xl text-[#FFFFFF] font-bold tracking-wide">
+                    Tanda Fungsi Trigonometri di Empat Kuadran
+                  </h2>
+                </div>
+
+                {/* TAMPILAN KHUSUS HP & TABLET (< lg): DIAGRAM SUMBU X-Y + KARTU KUADRAN HUD */}
+                <div className="relative w-full lg:hidden flex flex-col gap-2.5 bg-[#070E1C] border border-[#48DFFF]/45 p-2.5 sm:p-3 holo-card">
+                  <HudCorners color="cyan" />
+                  <div className="relative w-full h-[185px] sm:h-[205px] border border-[#48DFFF]/40 holo-card overflow-hidden bg-[#081020]">
+                    <div className="absolute inset-0 space-grid-overlay pointer-events-none" />
+                    <svg
+                      viewBox="0 0 360 190"
+                      preserveAspectRatio="xMidYMid meet"
+                      className="relative z-10 w-full h-full pointer-events-none"
+                    >
+                      <line x1="180" y1="14" x2="180" y2="176" stroke="#48DFFF" strokeWidth="2.4" />
+                      <polygon points="180,7 175,18 185,18" fill="#48DFFF" />
+                      <polygon points="180,183 175,172 185,172" fill="#48DFFF" />
+
+                      <line x1="12" y1="95" x2="348" y2="95" stroke="#48DFFF" strokeWidth="2.4" />
+                      <polygon points="355,95 344,90 344,100" fill="#48DFFF" />
+                      <polygon points="5,95 16,90 16,100" fill="#48DFFF" />
+
+                      <circle cx="180" cy="95" r="4.2" fill="#FFFFFF" stroke="#48DFFF" strokeWidth="2" />
+                      <rect x="186" y="100" width="38" height="14" rx="2" fill="#0B1426" stroke="#48DFFF" strokeOpacity="0.45" strokeWidth="0.9" />
+                      <text x="205" y="110" textAnchor="middle" fill="#FFFFFF" fontSize="8.5" fontFamily="Share Tech Mono, monospace" fontWeight="700">
+                        O(0,0)
+                      </text>
+
+                      <rect x="188" y="8" width="66" height="16" rx="2" fill="#0B1426" stroke="#48DFFF" strokeWidth="1" />
+                      <text x="221" y="19" textAnchor="middle" fill="#48DFFF" fontSize="9.5" fontFamily="Oxanium, sans-serif" fontWeight="700">
+                        Sumbu y (+)
+                      </text>
+
+                      <rect x="188" y="166" width="66" height="16" rx="2" fill="#0B1426" stroke="#48DFFF" strokeOpacity="0.55" strokeWidth="1" />
+                      <text x="221" y="177" textAnchor="middle" fill="#CBD5E1" fontSize="9" fontFamily="Oxanium, sans-serif" fontWeight="700">
+                        Sumbu y (−)
+                      </text>
+
+                      <rect x="276" y="72" width="66" height="16" rx="2" fill="#0B1426" stroke="#48DFFF" strokeWidth="1" />
+                      <text x="309" y="83" textAnchor="middle" fill="#48DFFF" fontSize="9.5" fontFamily="Oxanium, sans-serif" fontWeight="700">
+                        Sumbu x (+)
+                      </text>
+
+                      <rect x="18" y="72" width="66" height="16" rx="2" fill="#0B1426" stroke="#48DFFF" strokeOpacity="0.55" strokeWidth="1" />
+                      <text x="51" y="83" textAnchor="middle" fill="#CBD5E1" fontSize="9" fontFamily="Oxanium, sans-serif" fontWeight="700">
+                        Sumbu x (−)
+                      </text>
+
+                      <rect x="34" y="34" width="112" height="24" rx="2" fill="#111D32" stroke="#3978F6" strokeWidth="1.1" />
+                      <text x="90" y="45" textAnchor="middle" fill="#48DFFF" fontSize="9.5" fontFamily="Oxanium, sans-serif" fontWeight="700">
+                        KUADRAN II
+                      </text>
+                      <text x="90" y="55" textAnchor="middle" fill="#E2E8F0" fontSize="8" fontFamily="Share Tech Mono, monospace">
+                        (x−, y+) • sin (+)
+                      </text>
+
+                      <rect x="214" y="34" width="112" height="24" rx="2" fill="#111D32" stroke="#48DFFF" strokeWidth="1.1" />
+                      <text x="270" y="45" textAnchor="middle" fill="#48DFFF" fontSize="9.5" fontFamily="Oxanium, sans-serif" fontWeight="700">
+                        KUADRAN I
+                      </text>
+                      <text x="270" y="55" textAnchor="middle" fill="#E2E8F0" fontSize="8" fontFamily="Share Tech Mono, monospace">
+                        (x+, y+) • semua (+)
+                      </text>
+
+                      <rect x="34" y="132" width="112" height="24" rx="2" fill="#111D32" stroke="#D946EF" strokeWidth="1.1" />
+                      <text x="90" y="143" textAnchor="middle" fill="#F5D0FE" fontSize="9.5" fontFamily="Oxanium, sans-serif" fontWeight="700">
+                        KUADRAN III
+                      </text>
+                      <text x="90" y="153" textAnchor="middle" fill="#E2E8F0" fontSize="8" fontFamily="Share Tech Mono, monospace">
+                        (x−, y−) • tan (+)
+                      </text>
+
+                      <rect x="214" y="132" width="112" height="24" rx="2" fill="#111D32" stroke="#D946EF" strokeWidth="1.1" />
+                      <text x="270" y="143" textAnchor="middle" fill="#F5D0FE" fontSize="9.5" fontFamily="Oxanium, sans-serif" fontWeight="700">
+                        KUADRAN IV
+                      </text>
+                      <text x="270" y="153" textAnchor="middle" fill="#E2E8F0" fontSize="8" fontFamily="Share Tech Mono, monospace">
+                        (x+, y−) • cos (+)
+                      </text>
                     </svg>
                   </div>
 
-                  <div className="relative z-10 lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    <div className="relative bg-[#070F1F]/95 border border-[#48DFFF]/45 holo-card p-3 flex flex-col justify-between">
+                  {/* Rincian Formula & Tanda Tiap Kuadran */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <div className="relative holo-card border border-[#48DFFF]/55 bg-[#070F1F]/95 p-2.5">
                       <HudCorners color="cyan" />
-                      <div>
-                        <div className="flex items-center justify-between border-b border-[#48DFFF]/25 pb-1 mb-1">
-                          <span className="font-heading font-bold text-[#48DFFF] text-xs lg:text-sm">Kuadran I (0° &lt; θ &lt; 90°)</span>
-                          <span className="font-tech text-[10px] text-[#48DFFF]">[Q-01]</span>
-                        </div>
-                        <p className="font-body text-xs lg:text-sm text-[#FFFFFF] font-semibold">Semua fungsi bernilai positif (+)</p>
+                      <div className="flex items-center justify-between gap-1 border-b border-[#48DFFF]/20 pb-1 mb-1">
+                        <span className="text-[#48DFFF] font-heading font-bold text-xs">QUAD-01 // KUADRAN I</span>
+                        <span className="font-tech text-[10px] text-[#FFFFFF] bg-[#060C18] px-1.5 py-0.5 border border-[#48DFFF]/30">0° &lt; θ &lt; 90°</span>
                       </div>
-                      <p className="font-body text-xs lg:text-sm text-[#E2E8F0] mt-1.5 pt-1.5 border-t border-white/10">Sudut acuan: <strong className="text-[#FFFFFF]">α = θ</strong></p>
+                      <p className="font-body text-xs text-[#FFFFFF] leading-snug">
+                        <strong className="text-[#48DFFF]">sin, cos, tan semua positif</strong>
+                      </p>
+                      <p className="font-body font-bold text-xs text-[#BAE6FD] mt-0.5">θ = α</p>
                     </div>
 
-                    <div className="relative bg-[#070F1F]/95 border border-[#D946EF]/45 holo-card p-3 flex flex-col justify-between">
+                    <div className="relative holo-card border border-[#3978F6]/55 bg-[#070F1F]/95 p-2.5">
+                      <HudCorners color="blue" />
+                      <div className="flex items-center justify-between gap-1 border-b border-[#3978F6]/20 pb-1 mb-1">
+                        <span className="text-[#48DFFF] font-heading font-bold text-xs">QUAD-02 // KUADRAN II</span>
+                        <span className="font-tech text-[10px] text-[#FFFFFF] bg-[#060C18] px-1.5 py-0.5 border border-[#3978F6]/30">90° &lt; θ &lt; 180°</span>
+                      </div>
+                      <p className="font-body text-xs text-[#FFFFFF] leading-snug">
+                        <strong className="text-[#48DFFF]">sin positif</strong>; cos dan tan negatif
+                      </p>
+                      <p className="font-body font-bold text-xs text-[#BAE6FD] mt-0.5">θ = 180° − α</p>
+                    </div>
+
+                    <div className="relative holo-card border border-[#D946EF]/55 bg-[#070F1F]/95 p-2.5">
                       <HudCorners color="magenta" />
-                      <div>
-                        <div className="flex items-center justify-between border-b border-[#D946EF]/25 pb-1 mb-1">
-                          <span className="font-heading font-bold text-[#F5D0FE] text-xs lg:text-sm">Kuadran II (90° &lt; θ &lt; 180°)</span>
-                          <span className="font-tech text-[10px] text-[#F5D0FE]">[Q-02]</span>
-                        </div>
-                        <p className="font-body text-xs lg:text-sm text-[#FFFFFF] font-semibold">sin(θ) dan csc(θ) bernilai positif (+)</p>
+                      <div className="flex items-center justify-between gap-1 border-b border-[#D946EF]/20 pb-1 mb-1">
+                        <span className="text-[#F5D0FE] font-heading font-bold text-xs">QUAD-03 // KUADRAN III</span>
+                        <span className="font-tech text-[10px] text-[#FFFFFF] bg-[#060C18] px-1.5 py-0.5 border border-[#D946EF]/30">180° &lt; θ &lt; 270°</span>
                       </div>
-                      <p className="font-body text-xs lg:text-sm text-[#E2E8F0] mt-1.5 pt-1.5 border-t border-white/10">Sudut acuan: <strong className="text-[#FFFFFF]">α = 180° − θ</strong></p>
+                      <p className="font-body text-xs text-[#FFFFFF] leading-snug">
+                        <strong className="text-[#F5D0FE]">tan positif</strong>; sin dan cos negatif
+                      </p>
+                      <p className="font-body font-bold text-xs text-[#F5D0FE] mt-0.5">θ = 180° + α</p>
                     </div>
 
-                    <div className="relative bg-[#070F1F]/95 border border-[#D946EF]/45 holo-card p-3 flex flex-col justify-between">
+                    <div className="relative holo-card border border-[#D946EF]/55 bg-[#070F1F]/95 p-2.5">
                       <HudCorners color="magenta" />
-                      <div>
-                        <div className="flex items-center justify-between border-b border-[#D946EF]/25 pb-1 mb-1">
-                          <span className="font-heading font-bold text-[#F5D0FE] text-xs lg:text-sm">Kuadran III (180° &lt; θ &lt; 270°)</span>
-                          <span className="font-tech text-[10px] text-[#F5D0FE]">[Q-03]</span>
-                        </div>
-                        <p className="font-body text-xs lg:text-sm text-[#FFFFFF] font-semibold">tan(θ) dan cot(θ) bernilai positif (+)</p>
+                      <div className="flex items-center justify-between gap-1 border-b border-[#D946EF]/20 pb-1 mb-1">
+                        <span className="text-[#F5D0FE] font-heading font-bold text-xs">QUAD-04 // KUADRAN IV</span>
+                        <span className="font-tech text-[10px] text-[#FFFFFF] bg-[#060C18] px-1.5 py-0.5 border border-[#D946EF]/30">270° &lt; θ &lt; 360°</span>
                       </div>
-                      <p className="font-body text-xs lg:text-sm text-[#E2E8F0] mt-1.5 pt-1.5 border-t border-white/10">Sudut acuan: <strong className="text-[#FFFFFF]">α = θ − 180°</strong></p>
-                    </div>
-
-                    <div className="relative bg-[#070F1F]/95 border border-[#48DFFF]/45 holo-card p-3 flex flex-col justify-between">
-                      <HudCorners color="cyan" />
-                      <div>
-                        <div className="flex items-center justify-between border-b border-[#48DFFF]/25 pb-1 mb-1">
-                          <span className="font-heading font-bold text-[#48DFFF] text-xs lg:text-sm">Kuadran IV (270° &lt; θ &lt; 360°)</span>
-                          <span className="font-tech text-[10px] text-[#48DFFF]">[Q-04]</span>
-                        </div>
-                        <p className="font-body text-xs lg:text-sm text-[#FFFFFF] font-semibold">cos(θ) dan sec(θ) bernilai positif (+)</p>
-                      </div>
-                      <p className="font-body text-xs lg:text-sm text-[#E2E8F0] mt-1.5 pt-1.5 border-t border-white/10">Sudut acuan: <strong className="text-[#FFFFFF]">α = 360° − θ</strong></p>
+                      <p className="font-body text-xs text-[#FFFFFF] leading-snug">
+                        <strong className="text-[#F5D0FE]">cos positif</strong>; sin dan tan negatif
+                      </p>
+                      <p className="font-body font-bold text-xs text-[#F5D0FE] mt-0.5">θ = 360° − α</p>
                     </div>
                   </div>
                 </div>
 
-                <div className="shrink-0 flex justify-end">
-                  <button
-                    onClick={() => { playSfx('ui-click'); advanceStory(); }}
-                    className="space-btn w-full sm:w-auto bg-[#48DFFF] hover:bg-[#FFFFFF] text-[#070E1C] font-ui text-xs lg:text-sm px-6 py-2 font-bold tracking-wider cursor-pointer shadow-[0_0_18px_rgba(72,223,255,0.3)]"
-                  >
-                    LANJUTKAN DIALOG
-                  </button>
+                {/* TAMPILAN DESKTOP (>= lg): DIAGRAM KARTESIUS PENUH */}
+                <div className="hidden lg:block relative flex-1 w-full min-h-[250px] max-h-[330px] border border-[#48DFFF]/45 overflow-hidden bg-[#070E1C] holo-card shadow-[0_0_28px_rgba(7,14,28,0.75)]">
+                  <div className="absolute inset-0 space-grid-overlay"></div>
+                  <HudCorners color="cyan" size="md" />
+
+                  <svg viewBox="0 0 800 320" preserveAspectRatio="none" className="absolute inset-0 w-full h-full pointer-events-none">
+                    <line x1="400" y1="12" x2="400" y2="308" stroke="#48DFFF" strokeWidth="2.6" />
+                    <polygon points="400,5 394,18 406,18" fill="#48DFFF" />
+                    <polygon points="400,315 394,302 406,302" fill="#48DFFF" />
+
+                    <line x1="14" y1="160" x2="786" y2="160" stroke="#48DFFF" strokeWidth="2.6" />
+                    <polygon points="793,160 780,154 780,166" fill="#48DFFF" />
+                    <polygon points="7,160 20,154 20,166" fill="#48DFFF" />
+
+                    <circle cx="400" cy="160" r="4.5" fill="#FFFFFF" stroke="#48DFFF" strokeWidth="2" />
+                  </svg>
+
+                  <div className="absolute top-2 left-1/2 translate-x-2.5 bg-[#0B1426]/95 border border-[#48DFFF]/60 px-2 py-0.5 font-heading font-bold text-xs text-[#48DFFF]">
+                    Sumbu y (+)
+                  </div>
+                  <div className="absolute bottom-2 left-1/2 translate-x-2.5 bg-[#0B1426]/95 border border-[#48DFFF]/40 px-2 py-0.5 font-heading font-bold text-[11px] text-[#CBD5E1]">
+                    Sumbu y (−)
+                  </div>
+                  <div className="absolute right-3 top-1/2 -translate-y-8 bg-[#0B1426]/95 border border-[#48DFFF]/60 px-2 py-0.5 font-heading font-bold text-xs text-[#48DFFF]">
+                    Sumbu x (+)
+                  </div>
+                  <div className="absolute left-3 top-1/2 -translate-y-8 bg-[#0B1426]/95 border border-[#48DFFF]/40 px-2 py-0.5 font-heading font-bold text-[11px] text-[#CBD5E1]">
+                    Sumbu x (−)
+                  </div>
+                  <div className="absolute left-1/2 top-1/2 translate-x-2 translate-y-1.5 font-tech text-[11px] text-[#FFFFFF] bg-[#0B1426]/90 px-1.5">
+                    O(0,0)
+                  </div>
+
+                  <div className="absolute top-3 left-6 w-[39%] holo-card border border-[#3978F6]/65 bg-[#091326]/95 p-3">
+                    <HudCorners color="blue" />
+                    <div className="flex flex-wrap items-center justify-between gap-1 border-b border-[#3978F6]/25 pb-1 mb-1">
+                      <span className="text-[#48DFFF] font-heading font-bold text-sm">QUAD-02 // KUADRAN II</span>
+                      <span className="font-tech text-[11px] text-[#FFFFFF] bg-[#060C18] px-1.5 py-0.5 border border-[#3978F6]/35">90° &lt; θ &lt; 180°</span>
+                    </div>
+                    <p className="font-body text-sm text-[#FFFFFF] leading-snug">
+                      <strong className="text-[#48DFFF]">sin positif</strong>; cos dan tan negatif
+                    </p>
+                    <p className="font-body font-bold text-sm text-[#BAE6FD] mt-0.5">
+                      θ = 180° − α
+                    </p>
+                  </div>
+
+                  <div className="absolute top-3 right-6 w-[39%] holo-card border border-[#48DFFF]/65 bg-[#091326]/95 p-3">
+                    <HudCorners color="cyan" />
+                    <div className="flex flex-wrap items-center justify-between gap-1 border-b border-[#48DFFF]/25 pb-1 mb-1">
+                      <span className="text-[#48DFFF] font-heading font-bold text-sm">QUAD-01 // KUADRAN I</span>
+                      <span className="font-tech text-[11px] text-[#FFFFFF] bg-[#060C18] px-1.5 py-0.5 border border-[#48DFFF]/35">0° &lt; θ &lt; 90°</span>
+                    </div>
+                    <p className="font-body text-sm text-[#FFFFFF] leading-snug">
+                      <strong className="text-[#48DFFF]">sin, cos, tan semua positif</strong>
+                    </p>
+                    <p className="font-body font-bold text-sm text-[#BAE6FD] mt-0.5">
+                      θ = α
+                    </p>
+                  </div>
+
+                  <div className="absolute bottom-3 left-6 w-[39%] holo-card border border-[#D946EF]/60 bg-[#091326]/95 p-3">
+                    <HudCorners color="magenta" />
+                    <div className="flex flex-wrap items-center justify-between gap-1 border-b border-[#D946EF]/25 pb-1 mb-1">
+                      <span className="text-[#F5D0FE] font-heading font-bold text-sm">QUAD-03 // KUADRAN III</span>
+                      <span className="font-tech text-[11px] text-[#FFFFFF] bg-[#060C18] px-1.5 py-0.5 border border-[#D946EF]/35">180° &lt; θ &lt; 270°</span>
+                    </div>
+                    <p className="font-body text-sm text-[#FFFFFF] leading-snug">
+                      <strong className="text-[#F5D0FE]">tan positif</strong>; sin dan cos negatif
+                    </p>
+                    <p className="font-body font-bold text-sm text-[#F5D0FE] mt-0.5">
+                      θ = 180° + α
+                    </p>
+                  </div>
+
+                  <div className="absolute bottom-3 right-6 w-[39%] holo-card border border-[#D946EF]/60 bg-[#091326]/95 p-3">
+                    <HudCorners color="magenta" />
+                    <div className="flex flex-wrap items-center justify-between gap-1 border-b border-[#D946EF]/25 pb-1 mb-1">
+                      <span className="text-[#F5D0FE] font-heading font-bold text-sm">QUAD-04 // KUADRAN IV</span>
+                      <span className="font-tech text-[11px] text-[#FFFFFF] bg-[#060C18] px-1.5 py-0.5 border border-[#D946EF]/35">270° &lt; θ &lt; 360°</span>
+                    </div>
+                    <p className="font-body text-sm text-[#FFFFFF] leading-snug">
+                      <strong className="text-[#F5D0FE]">cos positif</strong>; sin dan tan negatif
+                    </p>
+                    <p className="font-body font-bold text-sm text-[#F5D0FE] mt-0.5">
+                      θ = 360° − α
+                    </p>
+                  </div>
                 </div>
+
+                <div className="relative shrink-0 font-body text-xs lg:text-sm text-[#FFFFFF] bg-[#091326]/95 border border-[#48DFFF]/35 holo-card px-4 py-1.5 text-center">
+                  <HudCorners color="cyan" />
+                  <strong className="text-[#48DFFF]">α</strong> adalah sudut acuan dengan <strong className="text-[#FFFFFF]">0° &lt; α &lt; 90°</strong>. Sudut yang terletak tepat pada sumbu koordinat bukan bagian dari kuadran.
+                </div>
+
+                <button
+                  onClick={() => {
+                    playSfx('ui-click');
+                    advanceStory();
+                  }}
+                  className="space-btn shrink-0 px-8 py-2 bg-[#48DFFF] hover:bg-[#FFFFFF] text-[#070E1C] font-ui font-bold text-xs lg:text-sm tracking-wider shadow-[0_0_20px_rgba(72,223,255,0.3)] flex items-center gap-2 cursor-pointer"
+                >
+                  LANJUTKAN <ChevronRight className="w-4 h-4"/>
+                </button>
               </div>
             )}
-
           </div>
         </div>
       </div>
@@ -4765,342 +4918,709 @@ export const StoryLevel: React.FC = () => {
   }
 
   // ==========================================================================
-  // MENAMPILKAN PERMAINAN RADAR GRAFIK (RESPONSIF MOBILE + MUAT 1 LAYAR DESKTOP)
+  // TAMPILAN SIMULASI RADAR (SCI-FI TACTICAL HUD)
   // ==========================================================================
-  return (
-    <div className="w-full h-[100dvh] relative space-nebula-bg text-[#FFFFFF] flex flex-col justify-between p-2 sm:p-3 lg:p-3.5 pt-[max(0.5rem,env(safe-area-inset-top))] pb-[max(0.5rem,env(safe-area-inset-bottom))] select-none overflow-y-auto overflow-x-hidden lg:overflow-hidden">
-      <SpaceCyberStyles />
-      <SpaceBackground imageSrc="/assets/bg-kabin-hologram1.jpg" />
+  if (currentScene.type === 'simulation') {
+    const rad = (angle * Math.PI) / 180;
+    const tipX = 50 + 44 * Math.cos(rad);
+    const tipY = 50 - 44 * Math.sin(rad);
 
-      <div className="relative z-10 w-full max-w-6xl mx-auto flex justify-between items-center bg-[#0B1426]/92 backdrop-blur-md border border-[#48DFFF]/40 px-3 py-1.5 lg:px-4 lg:py-2 holo-card shrink-0">
-        <HudCorners color="cyan" />
-        <div className="flex items-center gap-2 lg:gap-3 min-w-0">
-          <button
-            onClick={() => {
-              playSfx('ui-click');
-              navigate('/map');
-            }}
-            className="space-btn shrink-0 p-1.5 bg-[#111D32] border border-[#48DFFF]/50 text-[#48DFFF] hover:bg-[#48DFFF] hover:text-[#070E1C] cursor-pointer"
-          >
-            <ArrowLeft className="w-4 h-4" />
-          </button>
-          <Cpu className="text-[#48DFFF] w-5 h-5 hidden sm:block shrink-0" />
-          <div className="truncate">
-            <h1 className="font-heading text-xs sm:text-sm lg:text-base font-bold text-[#FFFFFF] tracking-wider uppercase truncate">
-              RADAR SUDUT ISTIMEWA
-            </h1>
-            <p className="font-tech text-[10px] sm:text-xs text-[#CBD5E1] hidden sm:block truncate">
-              KALIBRASI FUNGSI TRIGONOMETRI UNTUK MENGUNCI POSISI RANJAU
-            </p>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          {radarTargets.map((t, i) => (
-            <div key={i} className={`px-2 py-0.5 sm:px-2.5 sm:py-1 text-[11px] sm:text-xs font-tech border transition-all flex items-center gap-1 ${
-              t.found 
-                ? 'bg-[#48DFFF]/20 border-[#48DFFF] text-[#48DFFF]' 
-                : (i === currentTargetIndex 
-                    ? 'bg-[#D946EF]/20 border-[#D946EF] text-[#FFFFFF] animate-pulse' 
-                    : 'bg-[#111D32] border-[#64748B]/40 text-[#94A3B8]')
-            }`}>
-              <span>{t.found ? '✓' : '◎'}</span>
-              <span>{t.name}</span>
-            </div>
-          ))}
-          <AudioToggleButton />
-        </div>
-      </div>
-
-      <div className="relative z-10 w-full max-w-6xl mx-auto flex-1 grid grid-cols-1 lg:grid-cols-12 gap-2.5 lg:gap-3.5 my-2 min-h-0">
+    return (
+      <div className="w-full h-[100dvh] space-nebula-bg text-[#FFFFFF] flex flex-col relative overflow-y-auto overflow-x-hidden lg:overflow-hidden select-none font-body">
+        <SpaceCyberStyles />
+        <SpaceBackground imageSrc={currentScene.bg || '/assets/bg-kabin-hologram1.jpg'} />
         
-        <div className="lg:col-span-8 bg-[#0B1426]/92 backdrop-blur-md border border-[#48DFFF]/40 holo-shell p-2.5 sm:p-3 flex flex-col justify-between relative min-h-[250px] sm:min-h-[290px] lg:min-h-0">
-          <HudCorners color="cyan" size="md" />
-          <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-1.5 border-b border-[#48DFFF]/25 pb-2 mb-1.5 shrink-0">
-            <span className="font-tech text-xs text-[#E2E8F0] tracking-wider">GRAFIK FUNGSI GELOMBANG</span>
-            {currentTarget ? (
-              <div className="font-body text-xs lg:text-sm bg-[#D946EF]/20 border border-[#D946EF]/60 text-[#FFFFFF] px-3 py-1 holo-card w-fit">
-                <span>Misi Aktif: </span>
-                <strong className="text-[#F5D0FE]"><MathText text={currentTarget.mathText} /></strong>
+        <header className="relative z-10 shrink-0 px-3.5 py-2.5 lg:px-6 border-b border-[#48DFFF]/30 bg-[#0B1426]/92 backdrop-blur-xl flex justify-between items-center gap-2 pt-[max(0.65rem,env(safe-area-inset-top))]">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className={`w-8 h-8 sm:w-9 sm:h-9 shrink-0 holo-card border flex items-center justify-center transition-colors ${
+              scanStatusAlert
+                ? 'border-[#FF2D55] bg-[#3B0A18] text-[#FF859D]'
+                : 'border-[#48DFFF]/60 bg-[#111D32] text-[#48DFFF]'
+            }`}>
+              <Activity className="w-4 h-4 sm:w-5 sm:h-5" />
+            </div>
+            <div className="min-w-0">
+              <h1 className="font-heading font-bold text-xs sm:text-sm lg:text-base text-[#FFFFFF] tracking-wider uppercase truncate">
+                PEMANTAU SINYAL RADAR TRIGOVERSE
+              </h1>
+              <p className="text-[10px] sm:text-xs text-[#48DFFF] font-tech uppercase truncate">
+                STATUS MISI: {isSimulationComplete ? 'SELESAI' : 'PEMINDAIAN AKTIF'}
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2 shrink-0" aria-label="Kemajuan sasaran radar">
+            <span className="font-tech text-xs text-[#CBD5E1] hidden sm:inline">SASARAN TERKUNCI:</span>
+            {radarTargets.map((t, i) => (
+              <div
+                key={i}
+                title={`Sasaran ${t.name}: ${t.found ? 'ditemukan' : 'belum ditemukan'}`}
+                className={`w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full border transition-all ${
+                  t.found
+                    ? 'border-[#48DFFF] bg-[#48DFFF] shadow-[0_0_10px_rgba(72,223,255,0.65)]'
+                    : 'border-[#64748B] bg-[#111D32]'
+                }`}
+              ></div>
+            ))}
+            <AudioToggleButton className="ml-1" />
+          </div>
+        </header>
+
+        <main
+          key={scanShakeKey}
+          className={`relative z-10 shrink-0 lg:shrink lg:flex-1 grid grid-cols-1 lg:grid-cols-2 gap-3 p-3 lg:p-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] lg:pb-4 items-stretch lg:min-h-0 overflow-visible lg:overflow-hidden ${
+            scanShakeKey > 0 && scanStatusAlert ? 'trigoverse-shake' : ''
+          }`}
+        >
+          {/* PANEL RADAR SUDUT */}
+          <section className={`bg-[#091326]/95 p-3 lg:p-4 flex flex-col justify-between items-center border transition-colors relative overflow-visible lg:overflow-hidden holo-card gap-2.5 lg:gap-3 ${
+            scanStatusAlert
+              ? 'border-[#FF2D55]'
+              : 'border-[#48DFFF]/40'
+          }`}>
+            <HudCorners color={scanStatusAlert ? 'red' : 'cyan'} size="md" />
+            <div className="w-full flex items-center justify-between gap-2 border-b border-[#48DFFF]/20 pb-2">
+              <div className="flex items-center gap-2">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#48DFFF] animate-pulse" />
+                <h2 className="font-ui font-bold text-xs lg:text-sm text-[#48DFFF] tracking-wider uppercase">PENGATUR SUDUT θ</h2>
               </div>
-            ) : (
-              <div className="font-body text-xs lg:text-sm bg-[#48DFFF]/20 border border-[#48DFFF] text-[#FFFFFF] px-3 py-1 holo-card font-semibold w-fit">
-                Semua Ranjau Terdeteksi
+              <span className="font-body text-xs lg:text-sm font-semibold text-[#FFFFFF] bg-[#060C18] px-2.5 py-0.5 border border-[#48DFFF]/40">
+                {mode.toLowerCase()}({angle}°) = <MathText text={formatTrigValue(mode, angle)} />
+              </span>
+            </div>
+
+            {scanStatusAlert && (
+              <div className="w-full px-3 py-1 holo-card bg-[#3B0A18] border border-[#FF2D55] text-[#FFD0D9] font-ui font-semibold text-xs text-center">
+                Sinyal belum tepat — periksa bantuan di bawah
               </div>
             )}
-          </div>
-          
-          <div className="w-full flex-1 flex items-center justify-center relative min-h-[195px] sm:min-h-[225px] lg:min-h-0 overflow-hidden bg-[#070E1C]/60 border border-[#48DFFF]/20 rounded">
-            <canvas
-              ref={canvasRef}
-              className="w-full h-full block"
-            />
-          </div>
-        </div>
-
-        <div className="lg:col-span-4 bg-[#0B1426]/92 backdrop-blur-md border border-[#48DFFF]/40 holo-shell p-2.5 sm:p-3 lg:p-3.5 flex flex-col justify-between gap-2.5 min-h-0 relative">
-          <HudCorners color="cyan" size="md" />
-          
-          <div>
-            <label className="font-body text-xs font-semibold text-[#E2E8F0] block mb-1.5">
-              1. Pilih Fungsi Radar
-            </label>
-            <div className="grid grid-cols-2 gap-2">
-              <button 
-                onClick={() => {
-                  setMode('SIN');
-                  playSfx('ui-click');
-                  if (scanStatusAlert) setScanStatusAlert(false);
-                }} 
-                className={`space-btn py-2 font-body text-xs lg:text-sm font-bold border transition-all cursor-pointer ${
-                  mode === 'SIN' 
-                    ? 'bg-[#48DFFF] text-[#070E1C] border-[#48DFFF] shadow-[0_0_16px_rgba(72,223,255,0.3)]' 
-                    : 'bg-[#111D32] text-[#E2E8F0] border-[#48DFFF]/35 hover:text-[#FFFFFF]'
-                }`}
-              >
-                sin(θ)
-              </button>
-              <button 
-                onClick={() => {
-                  setMode('COS');
-                  playSfx('ui-click');
-                  if (scanStatusAlert) setScanStatusAlert(false);
-                }} 
-                className={`space-btn py-2 font-body text-xs lg:text-sm font-bold border transition-all cursor-pointer ${
-                  mode === 'COS' 
-                    ? 'bg-[#D946EF] text-[#FFFFFF] border-[#D946EF] shadow-[0_0_16px_rgba(217,70,239,0.3)]' 
-                    : 'bg-[#111D32] text-[#E2E8F0] border-[#48DFFF]/35 hover:text-[#FFFFFF]'
-                }`}
-              >
-                cos(θ)
-              </button>
-            </div>
-          </div>
-
-          <div className="bg-[#070E1C]/90 p-2.5 lg:p-3 border border-[#48DFFF]/30 holo-card">
-            <div className="flex justify-between items-baseline mb-1.5">
-              <span className="font-body text-xs font-semibold text-[#E2E8F0]">2. Sudut (θ)</span>
-              <span className="font-heading text-lg lg:text-xl text-[#48DFFF] font-bold">{angle}°</span>
-            </div>
-
-            <div className="flex items-center gap-1.5 mb-2">
-              <button
-                type="button"
-                onClick={() => adjustAngle(-1)}
-                className="space-btn shrink-0 px-2.5 py-1 bg-[#111D32] hover:bg-[#3978F6]/30 border border-[#48DFFF]/45 text-xs font-body font-bold text-[#FFFFFF] cursor-pointer"
-                title="Kurangi 1 derajat"
-              >
-                −1°
-              </button>
-
-              <input 
-                type="range" 
-                min="0" 
-                max="360" 
-                step="1"
-                value={angle} 
-                onChange={(e) => {
-                  setAngle(Number(e.target.value));
-                  if (scanStatusAlert) setScanStatusAlert(false);
-                }} 
-                className="flex-1 min-w-0 h-2 bg-[#1E293B] rounded-lg appearance-none cursor-pointer accent-[#48DFFF]"
-              />
-
-              <button
-                type="button"
-                onClick={() => adjustAngle(1)}
-                className="space-btn shrink-0 px-2.5 py-1 bg-[#111D32] hover:bg-[#3978F6]/30 border border-[#48DFFF]/45 text-xs font-body font-bold text-[#FFFFFF] cursor-pointer"
-                title="Tambah 1 derajat"
-              >
-                +1°
-              </button>
-            </div>
             
-            <div className="text-center font-body text-xs lg:text-sm bg-[#111D32] py-1.5 px-2 border border-[#48DFFF]/35 text-[#FFFFFF]">
-              <span>Nilai: </span>
-              <strong className={mode === 'SIN' ? 'text-[#48DFFF]' : 'text-[#F5D0FE]'}>
-                {mode.toLowerCase()}({angle}°) = <MathText text={formatTrigValue(mode, angle)} />
-              </strong>
-            </div>
-          </div>
-
-          <div className="flex flex-col gap-2">
-            <div
-              key={scanShakeKey}
-              className={`p-2.5 holo-card border font-body text-xs leading-relaxed transition-colors ${
+            <div className="w-full flex lg:flex-col items-center justify-around lg:justify-center gap-3 my-auto">
+              <div className={`relative w-32 h-32 sm:w-36 sm:h-36 lg:w-52 lg:h-52 aspect-square shrink-0 rounded-full border-2 flex items-center justify-center transition-colors bg-[#070E1C] ${
                 scanStatusAlert
-                  ? 'bg-[#2D0D1A] border-[#FF2D55] text-[#FFFFFF] trigoverse-shake'
-                  : 'bg-[#070E1C]/90 border-[#48DFFF]/30 text-[#E2E8F0]'
-              }`}
-            >
-              <div className="flex items-start gap-2">
-                {scanStatusAlert ? (
-                  <ShieldAlert className="w-4 h-4 text-[#FF6B8B] shrink-0 mt-0.5" />
-                ) : (
-                  <Activity className="w-4 h-4 text-[#48DFFF] shrink-0 mt-0.5" />
-                )}
-                <span>{scanStatusMsg}</span>
+                  ? 'border-[#FF2D55] shadow-[0_0_24px_rgba(255,45,85,0.3)]'
+                  : 'border-[#48DFFF]/60 shadow-[0_0_24px_rgba(72,223,255,0.18)]'
+              }`}>
+                <div className={`absolute inset-0 rounded-full border border-dashed opacity-50 animate-[spin_14s_linear_infinite] ${scanStatusAlert ? 'border-[#FF2D55]' : 'border-[#48DFFF]'}`}></div>
+                <div className="w-24 h-24 sm:w-28 sm:h-28 lg:w-40 lg:h-40 aspect-square rounded-full border border-[#48DFFF]/25 flex items-center justify-center">
+                  <div className="w-14 h-14 sm:w-16 sm:h-16 lg:w-24 lg:h-24 aspect-square rounded-full border border-[#48DFFF]/25" />
+                </div>
+                
+                <span className="absolute right-1.5 lg:right-2 top-1/2 -translate-y-1/2 font-tech text-[9px] lg:text-[10px] text-[#FFFFFF]">0°</span>
+                <span className="absolute top-1 lg:top-1.5 left-1/2 -translate-x-1/2 font-tech text-[9px] lg:text-[10px] text-[#FFFFFF]">90°</span>
+                <span className="absolute left-1.5 lg:left-2 top-1/2 -translate-y-1/2 font-tech text-[9px] lg:text-[10px] text-[#FFFFFF]">180°</span>
+                <span className="absolute bottom-1 lg:bottom-1.5 left-1/2 -translate-x-1/2 font-tech text-[9px] lg:text-[10px] text-[#FFFFFF]">270°</span>
+
+                <svg viewBox="0 0 100 100" className="absolute inset-0 w-full h-full pointer-events-none">
+                  <line x1="6" y1="50" x2="94" y2="50" stroke="rgba(72,223,255,0.25)" strokeWidth="0.6" />
+                  <line x1="50" y1="6" x2="50" y2="94" stroke="rgba(72,223,255,0.25)" strokeWidth="0.6" />
+                  <line
+                    x1={tipX}
+                    y1="50"
+                    x2={tipX}
+                    y2={tipY}
+                    stroke={mode === 'SIN' ? '#48DFFF' : 'rgba(72,223,255,0.25)'}
+                    strokeWidth={mode === 'SIN' ? '2.2' : '0.8'}
+                    strokeDasharray={mode === 'SIN' ? undefined : '2,2'}
+                  />
+                  <line
+                    x1="50"
+                    y1={tipY}
+                    x2={tipX}
+                    y2={tipY}
+                    stroke={mode === 'COS' ? '#D946EF' : 'rgba(217,70,239,0.25)'}
+                    strokeWidth={mode === 'COS' ? '2.2' : '0.8'}
+                    strokeDasharray={mode === 'COS' ? undefined : '2,2'}
+                  />
+                  <line
+                    x1="50"
+                    y1="50"
+                    x2={tipX}
+                    y2={tipY}
+                    stroke={mode === 'SIN' ? '#48DFFF' : '#D946EF'}
+                    strokeWidth="1.8"
+                  />
+                  <circle
+                    cx={tipX}
+                    cy={tipY}
+                    r="3.2"
+                    fill={mode === 'SIN' ? '#48DFFF' : '#D946EF'}
+                  />
+                </svg>
+                
+                <div className="absolute z-20 w-11 h-11 sm:w-12 sm:h-12 lg:w-14 lg:h-14 aspect-square flex items-center justify-center bg-[#0B1426] rounded-full border border-[#48DFFF]/55">
+                  <div className="text-xs sm:text-sm lg:text-base font-bold font-heading text-[#FFFFFF]">{angle}°</div>
+                </div>
               </div>
 
-              {scanHintMsg && (
-                <div className="mt-2 pt-2 border-t border-[#FF2D55]/45 flex items-start gap-2 text-[#FFFFFF]">
-                  <HelpCircle className="w-4 h-4 text-[#48DFFF] shrink-0 mt-0.5" />
+              <div className="flex lg:hidden flex-col gap-2 flex-1 max-w-[175px]">
+                <span className="font-tech text-[10px] text-[#CBD5E1] tracking-wider text-center">FUNGSI RADAR</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    playSfx('ui-click');
+                    setMode('SIN');
+                    setScanStatusAlert(false);
+                    setScanHintMsg(null);
+                    setScanStatusMsg('Mode grafik sin(θ) aktif. Sesuaikan sudut θ lalu tekan Pindai Sinyal.');
+                  }}
+                  className={`space-btn w-full py-2.5 font-ui text-xs font-bold border cursor-pointer ${
+                    mode === 'SIN'
+                      ? 'bg-[#48DFFF]/25 border-[#48DFFF] text-[#FFFFFF] shadow-[0_0_15px_rgba(72,223,255,0.28)]'
+                      : 'bg-[#070E1C] border-[#64748B]/50 text-[#CBD5E1]'
+                  }`}
+                >
+                  sin(θ)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    playSfx('ui-click');
+                    setMode('COS');
+                    setScanStatusAlert(false);
+                    setScanHintMsg(null);
+                    setScanStatusMsg('Mode grafik cos(θ) aktif. Sesuaikan sudut θ lalu tekan Pindai Sinyal.');
+                  }}
+                  className={`space-btn w-full py-2.5 font-ui text-xs font-bold border cursor-pointer ${
+                    mode === 'COS'
+                      ? 'bg-[#D946EF]/25 border-[#D946EF] text-[#FFFFFF] shadow-[0_0_15px_rgba(217,70,239,0.28)]'
+                      : 'bg-[#070E1C] border-[#64748B]/50 text-[#CBD5E1]'
+                  }`}
+                >
+                  cos(θ)
+                </button>
+              </div>
+            </div>
+
+            <div className="w-full space-y-2 lg:space-y-2.5">
+              <div className="flex items-center justify-between font-tech text-[11px] sm:text-xs text-[#CBD5E1]">
+                <span>0°</span><span className="text-[#48DFFF]">GESER BESAR SUDUT θ</span><span>360°</span>
+              </div>
+              <input 
+                type="range" min="0" max="360" step="1" 
+                value={angle} 
+                onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
+                  setAngle(Number(e.target.value));
+                  playSfx('angle-tick');
+                  if (scanStatusAlert) setScanStatusAlert(false);
+                }} 
+                className="w-full accent-[#48DFFF] cursor-pointer h-2.5" 
+                disabled={isSimulationComplete} 
+              />
+
+              <div className="grid grid-cols-4 gap-1.5">
+                <button
+                  type="button"
+                  disabled={isSimulationComplete}
+                  onClick={() => adjustAngle(-5)}
+                  className="space-btn py-1.5 bg-[#111D32] border border-[#48DFFF]/40 text-[#E2E8F0] hover:border-[#48DFFF] hover:text-white font-tech text-xs cursor-pointer"
+                >
+                  −5°
+                </button>
+                <button
+                  type="button"
+                  disabled={isSimulationComplete}
+                  onClick={() => adjustAngle(-1)}
+                  className="space-btn py-1.5 bg-[#111D32] border border-[#48DFFF]/40 text-[#E2E8F0] hover:border-[#48DFFF] hover:text-white font-tech text-xs cursor-pointer"
+                >
+                  −1°
+                </button>
+                <button
+                  type="button"
+                  disabled={isSimulationComplete}
+                  onClick={() => adjustAngle(1)}
+                  className="space-btn py-1.5 bg-[#111D32] border border-[#48DFFF]/40 text-[#E2E8F0] hover:border-[#48DFFF] hover:text-white font-tech text-xs cursor-pointer"
+                >
+                  +1°
+                </button>
+                <button
+                  type="button"
+                  disabled={isSimulationComplete}
+                  onClick={() => adjustAngle(5)}
+                  className="space-btn py-1.5 bg-[#111D32] border border-[#48DFFF]/40 text-[#E2E8F0] hover:border-[#48DFFF] hover:text-white font-tech text-xs cursor-pointer"
+                >
+                  +5°
+                </button>
+              </div>
+
+              <div className="hidden lg:flex gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    playSfx('ui-click');
+                    setMode('SIN');
+                    setScanStatusAlert(false);
+                    setScanHintMsg(null);
+                    setScanStatusMsg('Mode grafik sin(θ) aktif. Sesuaikan sudut θ lalu tekan Pindai Sinyal.');
+                  }}
+                  className={`space-btn flex-1 py-2 font-ui text-xs lg:text-sm font-bold border cursor-pointer ${
+                    mode === 'SIN'
+                      ? 'bg-[#48DFFF]/25 border-[#48DFFF] text-[#FFFFFF] shadow-[0_0_15px_rgba(72,223,255,0.28)]'
+                      : 'bg-[#070E1C] border-[#64748B]/50 text-[#CBD5E1] hover:border-[#48DFFF]/60 hover:text-[#FFFFFF]'
+                  }`}
+                >
+                  sin(θ)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    playSfx('ui-click');
+                    setMode('COS');
+                    setScanStatusAlert(false);
+                    setScanHintMsg(null);
+                    setScanStatusMsg('Mode grafik cos(θ) aktif. Sesuaikan sudut θ lalu tekan Pindai Sinyal.');
+                  }}
+                  className={`space-btn flex-1 py-2 font-ui text-xs lg:text-sm font-bold border cursor-pointer ${
+                    mode === 'COS'
+                      ? 'bg-[#D946EF]/25 border-[#D946EF] text-[#FFFFFF] shadow-[0_0_15px_rgba(217,70,239,0.28)]'
+                      : 'bg-[#070E1C] border-[#64748B]/50 text-[#CBD5E1] hover:border-[#D946EF]/60 hover:text-[#FFFFFF]'
+                  }`}
+                >
+                  cos(θ)
+                </button>
+              </div>
+            </div>
+          </section>
+
+          {/* PANEL GRAFIK SINYAL */}
+          <section className={`bg-[#091326]/95 border flex flex-col p-3 lg:p-4 transition-colors relative overflow-visible lg:overflow-hidden lg:min-h-0 holo-card ${
+            scanStatusAlert
+              ? 'border-[#FF2D55]'
+              : 'border-[#48DFFF]/40'
+          }`}>
+            <HudCorners color={scanStatusAlert ? 'red' : 'cyan'} size="md" />
+            <div className="flex items-center justify-between gap-2 border-b border-[#48DFFF]/20 pb-1.5 mb-1.5">
+              <div className="flex items-center gap-2">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#48DFFF] animate-pulse" />
+                <h2 className="font-ui font-bold text-[#FFFFFF] text-xs sm:text-sm lg:text-base tracking-wide uppercase">GRAFIK SINYAL RADAR</h2>
+              </div>
+              <span className={`font-tech text-[11px] sm:text-xs px-2 py-0.5 border ${
+                mode === 'SIN'
+                  ? 'border-[#48DFFF]/60 text-[#48DFFF] bg-[#48DFFF]/15'
+                  : 'border-[#D946EF]/60 text-[#F5D0FE] bg-[#D946EF]/15'
+              }`}>
+                y = {mode.toLowerCase()}(θ)
+              </span>
+            </div>
+            <p className="text-xs lg:text-sm font-body text-[#FFFFFF] mb-2">
+              Target ({currentTarget ? currentTarget.name : 'SELESAI'}):{' '}
+              {isSimulationComplete ? (
+                'Semua sasaran telah ditemukan.'
+              ) : (
+                <>
+                  Pilih fungsi dan sudut agar{' '}
+                  <span className="text-[#FF859D] font-bold">
+                    <MathText text={currentTarget?.mathText ?? ''} />
+                  </span>
+                </>
+              )}
+            </p>
+            
+            <div className="h-[255px] sm:h-[280px] lg:h-auto lg:flex-1 shrink-0 lg:shrink w-full bg-[#060C18] border border-[#48DFFF]/35 holo-card relative overflow-hidden">
+               <canvas ref={canvasRef} width={600} height={300} className="w-full h-full block"></canvas>
+            </div>
+            
+            <div className={`relative mt-2.5 p-2.5 lg:p-3 holo-card flex flex-col gap-1.5 transition-colors border ${
+              isSimulationComplete
+                ? 'bg-[#48DFFF]/15 border-[#48DFFF]/70'
+                : scanStatusAlert
+                  ? 'bg-[#2D0D1A] border-[#FF2D55]'
+                  : 'bg-[#070F1F]/95 border-[#48DFFF]/35'
+            }`}>
+              <HudCorners color={scanStatusAlert ? 'red' : 'cyan'} />
+              <div className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5">
+                <div className="min-w-0 flex-1">
+                  <p className={`text-[10px] sm:text-[11px] font-tech tracking-wider ${scanStatusAlert ? 'text-[#FF859D]' : 'text-[#CBD5E1]'}`}>
+                    {scanStatusAlert ? 'PERINGATAN PEMINDAIAN' : 'STATUS PEMINDAIAN'}
+                  </p>
+                  <p className="text-xs lg:text-sm font-body font-medium text-[#FFFFFF] mt-0.5">
+                    {isSimulationComplete ? 'Semua koordinat ranjau berhasil direkam.' : scanStatusMsg}
+                  </p>
+                </div>
+                
+                {!isSimulationComplete ? (
+                  <button onClick={handleScan} className="space-btn shrink-0 w-full sm:w-auto justify-center px-4 py-2.5 bg-[#3978F6] hover:bg-[#48DFFF] text-[#FFFFFF] hover:text-[#070E1C] font-ui font-bold text-xs lg:text-sm shadow-[0_0_16px_rgba(57,120,246,0.35)] flex items-center gap-1.5 cursor-pointer">
+                    <Target className="w-4 h-4"/> PINDAI SINYAL
+                  </button>
+                ) : (
+                  <button
+                    onClick={() => {
+                      playSfx('ui-click');
+                      advanceStory();
+                    }}
+                    className="space-btn shrink-0 w-full sm:w-auto justify-center px-5 py-2.5 bg-[#48DFFF] text-[#070E1C] font-ui font-bold text-xs lg:text-sm shadow-[0_0_16px_rgba(72,223,255,0.4)] flex items-center gap-1.5 cursor-pointer"
+                  >
+                    LANJUTKAN <ChevronRight className="w-4 h-4" />
+                  </button>
+                )}
+              </div>
+
+              {scanHintMsg && !isSimulationComplete && (
+                <div className="flex items-start gap-2 font-body text-xs text-[#FFFFFF] border-t border-[#FF2D55]/40 pt-1.5 leading-snug">
+                  <HelpCircle className="w-4 h-4 text-[#FF6B8B] shrink-0 mt-0.5" />
                   <span>{scanHintMsg}</span>
                 </div>
               )}
             </div>
-
-            {!isSimulationComplete ? (
-              <button 
-                onClick={handleScan} 
-                className="space-btn w-full py-2.5 lg:py-3 bg-[#48DFFF] hover:bg-[#FFFFFF] text-[#070E1C] font-ui font-bold text-xs lg:text-sm tracking-wider shadow-[0_0_20px_rgba(72,223,255,0.32)] cursor-pointer"
-              >
-                3. PINDAI SINYAL
-              </button>
-            ) : (
-              <button 
-                onClick={() => {
-                  playSfx('ui-click');
-                  advanceStory();
-                }} 
-                className="space-btn w-full py-2.5 lg:py-3 bg-[#D946EF] hover:bg-[#F5D0FE] text-[#FFFFFF] hover:text-[#070E1C] font-ui font-bold text-xs lg:text-sm tracking-wider shadow-[0_0_20px_rgba(217,70,239,0.4)] cursor-pointer flex items-center justify-center gap-2"
-              >
-                <span>LANJUTKAN MISI</span>
-                <ChevronRight className="w-4 h-4 lg:w-5 lg:h-5" />
-              </button>
-            )}
-          </div>
-
-        </div>
+          </section>
+        </main>
       </div>
-    </div>
-  );
+    );
+  }
+
+  return null;
 };
 
 // ============================================================================
-// PERTARUNGAN BOSS KASTOLAN (/boss)
+// PERTARUNGAN PUNCAK (/boss)
 // ============================================================================
 
-export const BossBattle: React.FC = () => {
+export const BossStage: React.FC = () => {
   const navigate = useNavigate();
-  const [hp, setHp] = useState(100);
-  const [answered, setAnswered] = useState(false);
+  const [bossHp, setBossHp] = useState<number>(100);
+  const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
+  const [feedback, setFeedback] = useState<string | null>(null);
 
   useEffect(() => {
-    playBgm('/assets/bgm-boss.mp3');
+    playBgm('/assets/bgm-exploration.mp3');
   }, []);
 
-  const handleCorrectAnswer = () => {
-    playSfx('boss-hit');
-    setHp(0);
-    setAnswered(true);
-    setTimeout(() => {
-      playSfx('victory');
-      navigate('/ending');
-    }, 1500);
+  const question = {
+    prompt: "Perangkat lunak perusak Kastolan mengunci katup turbin. Jika tan θ = 1 di Kuadran I, berapakah besar sudut θ?",
+    options: [
+      {
+        id: 1,
+        text: `30° (sin 30° = ${HALF_FRACTION_TOKEN})`,
+        correct: false,
+        hint: 'Bantuan: Ingat tan θ = sin θ / cos θ. Pada sudut 30°, nilai sin 30° lebih kecil daripada cos 30°, sehingga hasil baginya belum bernilai 1.',
+      },
+      {
+        id: 2,
+        text: "45° (sin 45° = cos 45°)",
+        correct: true,
+        hint: '',
+      },
+      {
+        id: 3,
+        text: `60° (tan 60° = ${SQRT_3_TOKEN})`,
+        correct: false,
+        hint: 'Bantuan: Pada sudut 60°, nilai sin 60° lebih besar daripada cos 60°, sehingga hasil bagi sin 60° / cos 60° lebih besar dari 1.',
+      },
+      {
+        id: 4,
+        text: "90° (tan 90° tidak terdefinisi)",
+        correct: false,
+        hint: 'Bantuan: Karena cos 90° = 0, pembagian sin 90° / cos 90° tidak terdefinisi. Cari sudut di Kuadran I saat nilai sin θ dan cos θ sama besar!',
+      },
+    ]
+  };
+
+  const handleAttack = () => {
+    if (selectedAnswer === null) return;
+    const opt = question.options.find(o => o.id === selectedAnswer);
+    if (opt?.correct) {
+      playSfx('boss-hit');
+      setBossHp(0);
+      setFeedback("SERANGAN BERHASIL! Enkripsi Kastolan runtuh sepenuhnya!");
+      localStorage.setItem('trigoverse_progress', '5');
+    } else if (opt) {
+      playSfx('error');
+      setFeedback(opt.hint);
+    }
   };
 
   return (
-    <div className="w-full h-[100dvh] space-nebula-bg text-[#FFFFFF] flex flex-col justify-between p-4 sm:p-5 lg:p-6 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] select-none relative overflow-y-auto overflow-x-hidden">
+    <div className="w-full h-[100dvh] relative overflow-y-auto overflow-x-hidden space-nebula-bg text-[#FFFFFF] flex flex-col justify-between p-4 sm:p-5 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] select-none">
       <SpaceCyberStyles />
-      <SpaceBackground imageSrc="/assets/bg-kabin-radar1.jpg" />
+      <SpaceBackground imageSrc="/assets/bg-kabin-hologram1.jpg" />
 
-      <div className="relative z-10 w-full max-w-4xl mx-auto flex justify-between items-center gap-2 bg-[#180C24]/95 border border-[#D946EF] p-3 lg:p-3.5 holo-card shrink-0">
-        <HudCorners color="magenta" />
-        <div className="flex items-center gap-2 lg:gap-3">
+      <header className="relative z-10 shrink-0 flex items-center justify-between gap-2 border-b border-[#D946EF]/40 pb-3">
+        <div className="flex items-center gap-2.5 min-w-0">
           <button
             onClick={() => {
               playSfx('ui-click');
               navigate('/map');
             }}
-            className="space-btn shrink-0 p-1.5 bg-[#111D32] border border-[#48DFFF]/50 text-[#48DFFF] hover:bg-[#48DFFF] hover:text-[#070E1C] cursor-pointer"
+            className="space-btn shrink-0 cursor-pointer px-3 py-1.5 bg-[#111D32] border border-[#D946EF]/55 hover:border-[#48DFFF] text-[#FFFFFF] flex items-center gap-1.5"
           >
-            <ArrowLeft className="w-4 h-4" />
+            <ArrowLeft className="w-4 h-4" /><span className="text-xs font-ui font-semibold hidden sm:inline">PETA SEKTOR</span>
           </button>
-          <span className="font-heading text-xs sm:text-sm lg:text-base text-[#F5D0FE] font-bold tracking-wider">INTI SISTEM KASTOLAN</span>
+          <ShieldAlert className="w-5 h-5 sm:w-6 sm:h-6 text-[#D946EF] animate-pulse shrink-0" />
+          <h1 className="font-heading font-bold text-sm sm:text-base lg:text-xl text-[#FFFFFF] truncate">AMBIL ALIH KILANG!</h1>
         </div>
+        <AudioToggleButton />
+      </header>
 
-        <div className="flex items-center gap-2.5 sm:gap-3">
-          <div className="w-24 sm:w-44 lg:w-64 h-3 lg:h-3.5 bg-[#070E1C] rounded-full overflow-hidden border border-[#D946EF]/60">
-            <div className="h-full bg-gradient-to-r from-[#D946EF] to-[#48DFFF] transition-all duration-500" style={{ width: `${hp}%` }}></div>
+      <main className="relative z-10 max-w-3xl mx-auto w-full my-auto py-4">
+        <div className="relative bg-[#091326]/95 border border-[#D946EF]/55 holo-shell p-4 sm:p-6 lg:p-8 backdrop-blur-md shadow-[0_0_40px_rgba(7,14,28,0.85)] overflow-hidden">
+          <div className="pointer-events-none absolute inset-0 space-grid-overlay opacity-20" />
+          <HudCorners color="magenta" size="md" />
+
+          <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 mb-2">
+            <h2 className="font-heading font-bold text-[#F5D0FE] text-base sm:text-lg">SISTEM INDUK KASTOLAN V.3</h2>
+            <span className="font-tech text-xs sm:text-sm text-[#D946EF]">INTEGRITAS: {bossHp}%</span>
           </div>
-          <AudioToggleButton />
-        </div>
-      </div>
 
-      <div className="relative z-10 flex-1 flex flex-col items-center justify-center my-3">
-        <div className={`w-28 h-28 sm:w-32 sm:h-32 lg:w-44 lg:h-44 rounded-full border-4 border-[#D946EF] bg-[#2D123B] flex items-center justify-center shadow-[0_0_50px_rgba(217,70,239,0.45)] transition-transform ${answered ? 'scale-0 opacity-0 duration-700' : 'animate-pulse'}`}>
-          <span className="font-heading text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#FFFFFF]">OMEGA</span>
-        </div>
-        {answered && <div className="font-heading text-xl sm:text-2xl lg:text-3xl text-[#48DFFF] font-bold animate-bounce mt-4 text-center">SISTEM TERORIS DILUMPUHKAN!</div>}
-      </div>
+          <div className="relative z-10 w-full h-3 bg-[#070E1C] rounded-full overflow-hidden border border-[#D946EF]/40 mb-5">
+            <div style={{ width: `${bossHp}%` }} className="h-full bg-gradient-to-r from-[#D946EF] via-[#3978F6] to-[#48DFFF] transition-all duration-500" />
+          </div>
 
-      <div className="relative z-10 w-full max-w-4xl mx-auto bg-[#0B1426]/95 border border-[#48DFFF]/55 p-4 lg:p-6 holo-shell shrink-0">
-        <HudCorners color="cyan" size="md" />
-        <h3 className="font-heading text-xs sm:text-sm text-[#48DFFF] mb-2 uppercase tracking-widest">
-          [DEKRIPSI FINAL: ANALISIS KONSEPTUAL]
-        </h3>
-        <p className="font-body text-sm sm:text-base lg:text-lg mb-4 text-[#FFFFFF]">
-          Jika diketahui <span className="text-[#48DFFF] font-bold">sin(α) = 0,6</span> dengan sudut α berada di <span className="text-[#F5D0FE] font-bold">Kuadran II</span>, maka nilai dari <span className="text-[#48DFFF] font-bold">cos(α)</span> adalah...
-        </p>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 lg:gap-3">
-          {['0,8', '−0,8', '0,4', '−0,4'].map((opt) => (
-            <button
-              key={opt}
-              onClick={() => {
-                if (opt === '−0,8') handleCorrectAnswer();
-                else playSfx('error');
-              }}
-              className="space-btn py-2.5 lg:py-3 bg-[#111D32] hover:bg-[#3978F6]/35 border border-[#48DFFF]/55 hover:border-[#48DFFF] font-body text-base lg:text-lg font-bold text-[#FFFFFF] cursor-pointer"
-            >
-              {opt}
-            </button>
-          ))}
+          {bossHp > 0 ? (
+            <div className="relative z-10">
+              <p className="font-body text-sm sm:text-base lg:text-lg text-[#FFFFFF] leading-relaxed mb-5">{question.prompt}</p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3 mb-5">
+                {question.options.map((opt) => (
+                  <button
+                    key={opt.id}
+                    onClick={() => {
+                      playSfx('ui-click');
+                      setSelectedAnswer(opt.id);
+                      setFeedback(null);
+                    }}
+                    className={`space-btn cursor-pointer p-3 sm:p-3.5 border text-left text-xs sm:text-sm font-body font-medium ${
+                      selectedAnswer === opt.id
+                        ? 'border-[#48DFFF] bg-[#3978F6]/30 text-[#FFFFFF]'
+                        : 'border-[#48DFFF]/30 bg-[#070F1F] text-[#E2E8F0] hover:text-[#FFFFFF]'
+                    }`}
+                  >
+                    <MathText text={opt.text} />
+                  </button>
+                ))}
+              </div>
+              {feedback && (
+                <div className={`relative p-3 sm:p-3.5 holo-card text-xs sm:text-sm font-body mb-4 border flex items-start gap-2.5 ${
+                  feedback.includes('BERHASIL')
+                    ? 'bg-[#48DFFF]/20 border-[#48DFFF]/60 text-[#FFFFFF]'
+                    : 'bg-[#2D0D1A] border-[#FF2D55] text-[#FFFFFF]'
+                }`}>
+                  <HudCorners color={feedback.includes('BERHASIL') ? 'cyan' : 'red'} />
+                  <HelpCircle className="w-4 h-4 text-[#FF6B8B] shrink-0 mt-0.5" />
+                  <span>{feedback}</span>
+                </div>
+              )}
+              <button
+                onClick={handleAttack}
+                disabled={selectedAnswer === null}
+                className="space-btn cursor-pointer w-full py-3 bg-[#3978F6] hover:bg-[#48DFFF] disabled:opacity-50 text-[#FFFFFF] hover:text-[#070E1C] font-ui font-bold text-xs sm:text-sm tracking-wider"
+              >
+                EKSEKUSI PEMULIHAN
+              </button>
+            </div>
+          ) : (
+            <div className="relative z-10 text-center py-4 sm:py-6 space-y-4">
+              <h3 className="font-heading font-bold text-lg sm:text-2xl text-[#48DFFF]">PROGRAM PERUSAK BERHASIL DIBERSIHKAN!</h3>
+              <button
+                onClick={() => {
+                  playSfx('ui-click');
+                  navigate('/quotes');
+                }}
+                className="space-btn cursor-pointer px-6 sm:px-8 py-3 bg-[#48DFFF] text-[#070E1C] font-ui font-bold text-xs sm:text-sm flex items-center justify-center mx-auto gap-2"
+              >
+                LIHAT KESIMPULAN <ChevronRight className="w-4 h-4" />
+              </button>
+            </div>
+          )}
         </div>
-      </div>
+      </main>
     </div>
   );
 };
 
 // ============================================================================
-// PENUTUP MISI (/ending)
+// LAYAR PENUTUP (/quotes)
 // ============================================================================
 
-export const EndingScreen: React.FC = () => {
+export const EndQuotes: React.FC = () => {
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    playBgm('/assets/bgm-exploration.mp3');
+    playSfx('victory');
+  }, []);
+
+  const handlePlayAgain = () => {
+    playSfx('ui-click');
+    localStorage.setItem('trigoverse_progress', '1');
+    navigate('/');
+  };
+
+  return (
+    <div className="w-full h-[100dvh] relative overflow-y-auto overflow-x-hidden space-nebula-bg text-[#FFFFFF] flex flex-col justify-between p-4 sm:p-5 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] select-none">
+      <SpaceCyberStyles />
+      <SpaceBackground imageSrc="/assets/bg-kabin-hologram1.jpg" />
+
+      <header className="relative z-10 shrink-0 flex items-center justify-between gap-2 border-b border-[#48DFFF]/30 pb-3">
+        <div className="flex items-center gap-2 text-[#48DFFF] font-heading text-xs sm:text-sm truncate">
+          <Sparkles className="w-4 h-4 shrink-0" />
+          <span className="truncate">PENUTUP MISI // MISI SELESAI</span>
+        </div>
+        <div className="flex items-center gap-2 shrink-0">
+          <AudioToggleButton />
+          <button
+            onClick={() => {
+              playSfx('ui-click');
+              navigate('/menu');
+            }}
+            className="space-btn cursor-pointer px-3 py-1.5 bg-[#111D32] border border-[#48DFFF]/45 hover:border-[#48DFFF] text-xs font-ui font-semibold text-[#FFFFFF] flex items-center gap-1.5"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            <span className="hidden sm:inline">MENU UTAMA</span>
+          </button>
+        </div>
+      </header>
+
+      <main className="relative z-10 max-w-2xl mx-auto w-full text-center my-auto py-4">
+        <div className="relative bg-[#091326]/95 border border-[#48DFFF]/45 holo-shell p-5 sm:p-7 lg:p-10 backdrop-blur-md shadow-[0_0_50px_rgba(7,14,28,0.85)] overflow-hidden">
+          <div className="pointer-events-none absolute inset-0 space-grid-overlay opacity-20" />
+          <HudCorners color="cyan" size="md" />
+
+          <div className="relative z-10 w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-[#3978F6]/25 border border-[#48DFFF]/60 flex items-center justify-center mx-auto mb-4 sm:mb-5 text-[#48DFFF]">
+            <Award className="w-6 h-6 sm:w-7 sm:h-7" />
+          </div>
+
+          <blockquote className="relative z-10 font-heading text-lg sm:text-2xl lg:text-3xl font-bold text-[#FFFFFF] leading-snug mb-4 sm:mb-5">
+            &ldquo;Matematika bukanlah tentang angka, rumus, atau komputasi; matematika adalah tentang pemahaman.&rdquo;
+          </blockquote>
+
+          <cite className="relative z-10 block font-ui text-sm sm:text-base lg:text-lg text-[#48DFFF] font-semibold mb-4 sm:mb-5 not-italic">
+            — William Paul Thurston (Peraih Medali Fields)
+          </cite>
+
+          <p className="relative z-10 font-body text-xs sm:text-sm lg:text-base text-[#E2E8F0] max-w-lg mx-auto leading-relaxed mb-6 sm:mb-7">
+            Dengan menguasai trigonometri, kamu tidak hanya memecahkan soal ujian sekolah—kamu menguasai bahasa yang digunakan para insinyur, pelaut, dan penjelajah antariksa untuk mengubah dunia.
+          </p>
+
+          <div className="relative z-10 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
+            <button
+              onClick={handlePlayAgain}
+              className="space-btn cursor-pointer w-full sm:w-auto px-6 py-3 bg-[#48DFFF] hover:bg-[#FFFFFF] text-[#070E1C] font-ui text-xs lg:text-sm font-bold tracking-wider uppercase"
+            >
+              MAIN LAGI DARI AWAL
+            </button>
+            <button
+              onClick={() => {
+                playSfx('ui-click');
+                navigate('/menu');
+              }}
+              className="space-btn cursor-pointer w-full sm:w-auto px-6 py-3 bg-[#111D32] hover:bg-[#3978F6]/25 border border-[#48DFFF]/45 text-[#FFFFFF] font-ui text-xs lg:text-sm font-bold tracking-wider uppercase"
+            >
+              MENU UTAMA
+            </button>
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+};
+
+// ============================================================================
+// MENU UTAMA (/menu)
+// ============================================================================
+
+export const MainMenu: React.FC = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
     playBgm('/assets/bgm-exploration.mp3');
   }, []);
 
+  const goWithAudio = (path: string) => {
+    playSfx('ui-click');
+    playBgm('/assets/bgm-exploration.mp3');
+    navigate(path);
+  };
+
   return (
-    <div className="w-full h-[100dvh] space-nebula-bg text-[#FFFFFF] flex flex-col items-center justify-center p-5 sm:p-6 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] text-center select-none relative overflow-y-auto overflow-x-hidden">
+    <div className="w-full h-[100dvh] relative overflow-y-auto overflow-x-hidden space-nebula-bg text-[#FFFFFF] flex flex-col justify-between p-4 sm:p-5 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] select-none">
       <SpaceCyberStyles />
-      <SpaceBackground imageSrc="/assets/bg-kabin-radar1.jpg" variant="command" />
+      <SpaceBackground imageSrc="/assets/bg-kabin-radar1.jpg" />
 
-      <div className="fixed top-[max(0.75rem,env(safe-area-inset-top))] right-4 z-30">
-        <AudioToggleButton />
-      </div>
+      <header className="relative z-10 shrink-0 flex items-center justify-between gap-2 border-b border-[#48DFFF]/30 pb-3">
+        <div className="flex items-center gap-2 min-w-0">
+          <button onClick={() => goWithAudio('/')} className="space-btn shrink-0 cursor-pointer p-2 bg-[#111D32] border border-[#48DFFF]/45 hover:border-[#48DFFF] text-[#48DFFF] mr-1">
+            <ArrowLeft className="w-4 h-4" />
+          </button>
+          <span className="w-2.5 h-2.5 rounded-full bg-[#48DFFF] animate-pulse shrink-0" />
+          <span className="font-heading font-bold text-[#FFFFFF] text-sm sm:text-base tracking-wider truncate">PUSAT TRIGOVERSE</span>
+        </div>
+        <div className="flex items-center gap-2 shrink-0">
+          <span className="font-tech text-xs text-[#CBD5E1] hidden sm:block">AKADEMI OCEANIC // KONTROL NAVIGASI</span>
+          <AudioToggleButton />
+        </div>
+      </header>
 
-      <div className="relative z-10 flex flex-col items-center max-w-xl w-full bg-[#0B1426]/90 border border-[#48DFFF]/45 holo-shell p-6 sm:p-8 lg:p-10 backdrop-blur-xl shadow-[0_0_50px_rgba(7,14,28,0.9)]">
-        <HudCorners color="cyan" size="md" />
-        <Award className="w-16 h-16 sm:w-20 sm:h-20 lg:w-24 lg:h-24 text-[#48DFFF] mb-4 lg:mb-5 animate-bounce drop-shadow-[0_0_24px_rgba(72,223,255,0.45)]" />
-        <h1 className="font-heading text-2xl sm:text-3xl lg:text-5xl font-extrabold text-[#FFFFFF] mb-2 tracking-wide">
-          MISI SELESAI
-        </h1>
-        <p className="font-body text-xs sm:text-sm lg:text-base text-[#E2E8F0] mb-6 lg:mb-8 leading-relaxed">
-          Kilang Ultra Oceanic-X berhasil diamankan! Seluruh kompetensi trigonometri dalam misi ini telah tervalidasi.
-        </p>
-        <button 
-          onClick={() => {
-            playSfx('ui-click');
-            navigate('/');
-          }}
-          className="space-btn px-7 py-3 lg:px-8 lg:py-3.5 bg-[#48DFFF] hover:bg-[#FFFFFF] text-[#070E1C] font-ui font-bold text-xs sm:text-sm lg:text-base tracking-widest cursor-pointer shadow-[0_0_24px_rgba(72,223,255,0.35)]"
-        >
-          KEMBALI KE MENU UTAMA
-        </button>
-      </div>
+      <main className="relative z-10 max-w-md mx-auto w-full my-auto py-4">
+        <div className="relative bg-[#091326]/95 border border-[#48DFFF]/40 holo-shell p-4 sm:p-6 shadow-[0_0_40px_rgba(7,14,28,0.85)] space-y-2.5 sm:space-y-3 overflow-hidden">
+          <div className="pointer-events-none absolute inset-0 space-grid-overlay opacity-20" />
+          <HudCorners color="cyan" size="md" />
+
+          <div className="relative z-10 text-center mb-4">
+            <p className="font-tech text-[10px] tracking-[0.22em] text-[#48DFFF] mb-1">NAV-CONSOLE // AEGIS</p>
+            <h1 className="font-heading font-extrabold text-2xl sm:text-3xl text-[#FFFFFF] uppercase mb-1">
+              MENU UTAMA
+            </h1>
+            <p className="font-body text-xs sm:text-sm text-[#CBD5E1]">Pilih modul operasional Trigoverse</p>
+          </div>
+
+          <button
+            onClick={() => goWithAudio('/')}
+            className="relative z-10 space-btn cursor-pointer w-full p-3.5 bg-[#070F1F]/95 hover:bg-[#3978F6]/25 border border-[#48DFFF]/40 hover:border-[#48DFFF] text-left font-ui text-xs sm:text-sm font-bold flex items-center justify-between group"
+          >
+            <div className="flex items-center gap-3">
+              <Play className="w-5 h-5 text-[#48DFFF] group-hover:scale-110 transition-transform shrink-0" />
+              <span>HALAMAN PEMBUKA</span>
+            </div>
+            <ChevronRight className="w-4 h-4 text-[#CBD5E1] group-hover:text-[#48DFFF] shrink-0" />
+          </button>
+
+          <button
+            onClick={() => goWithAudio('/intro')}
+            className="relative z-10 space-btn cursor-pointer w-full p-3.5 bg-[#070F1F]/95 hover:bg-[#3978F6]/25 border border-[#48DFFF]/40 hover:border-[#48DFFF] text-left font-ui text-xs sm:text-sm font-bold flex items-center justify-between group"
+          >
+            <div className="flex items-center gap-3">
+              <Terminal className="w-5 h-5 text-[#48DFFF] group-hover:scale-110 transition-transform shrink-0" />
+              <span>PENGANTAR CERITA INTERAKTIF</span>
+            </div>
+            <ChevronRight className="w-4 h-4 text-[#CBD5E1] group-hover:text-[#48DFFF] shrink-0" />
+          </button>
+
+          <button
+            onClick={() => goWithAudio('/confirmation')}
+            className="relative z-10 space-btn cursor-pointer w-full p-3.5 bg-[#070F1F]/95 hover:bg-[#3978F6]/25 border border-[#48DFFF]/40 hover:border-[#48DFFF] text-left font-ui text-xs sm:text-sm font-bold flex items-center justify-between group"
+          >
+            <div className="flex items-center gap-3">
+              <ShieldAlert className="w-5 h-5 text-[#48DFFF] group-hover:scale-110 transition-transform shrink-0" />
+              <span>KONFIRMASI MISI</span>
+            </div>
+            <ChevronRight className="w-4 h-4 text-[#CBD5E1] group-hover:text-[#48DFFF] shrink-0" />
+          </button>
+
+          <button
+            onClick={() => goWithAudio('/map')}
+            className="relative z-10 space-btn cursor-pointer w-full p-3.5 bg-[#070F1F]/95 hover:bg-[#3978F6]/25 border border-[#48DFFF]/40 hover:border-[#48DFFF] text-left font-ui text-xs sm:text-sm font-bold flex items-center justify-between group"
+          >
+            <div className="flex items-center gap-3">
+              <MapPin className="w-5 h-5 text-[#48DFFF] group-hover:scale-110 transition-transform shrink-0" />
+              <span>PETA SEKTOR KILANG</span>
+            </div>
+            <ChevronRight className="w-4 h-4 text-[#CBD5E1] group-hover:text-[#48DFFF] shrink-0" />
+          </button>
+
+          <button
+            onClick={() => goWithAudio('/boss')}
+            className="relative z-10 space-btn cursor-pointer w-full p-3.5 bg-[#070F1F]/95 hover:bg-[#D946EF]/20 border border-[#D946EF]/50 hover:border-[#D946EF] text-left font-ui text-xs sm:text-sm font-bold flex items-center justify-between group"
+          >
+            <div className="flex items-center gap-3">
+              <Cpu className="w-5 h-5 text-[#D946EF] group-hover:scale-110 transition-transform shrink-0" />
+              <span className="text-[#F5D0FE]">PERTARUNGAN PUNCAK: KASTOLAN</span>
+            </div>
+            <ChevronRight className="w-4 h-4 text-[#D946EF] shrink-0" />
+          </button>
+        </div>
+      </main>
+
+      <footer className="relative z-10 shrink-0 text-center text-[11px] sm:text-xs font-tech text-[#CBD5E1] pt-2">
+        TRIGOVERSE 2026 // SPACE EXPLORATION × CYBERPUNK EDITION
+      </footer>
     </div>
   );
 };
