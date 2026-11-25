@@ -1359,7 +1359,7 @@ const sektor2Sequence: Sector2Scene[] = [
   // Halaman 16 - Tampilan halaman buku Lingkaran Satuan
   {
     type: 'dialogue',
-    bg: '/assets/bg-s2-buku-lingkaran-intro.jpg.jpg',
+    bg: '/assets/bg-s2-buku-lingkaran-intro.jpg',
     char: '/assets/kaela-terbang.png',
     speaker: 'KAELA',
     tail: 'right',
