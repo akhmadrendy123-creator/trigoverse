@@ -638,7 +638,7 @@ export const SplashScreen: React.FC = () => {
 
             <Play className="w-5 h-5 fill-cyan-400 text-cyan-400 group-hover:scale-115 transition-transform" />
             <span className="text-white drop-shadow-[0_0_12px_rgba(6,182,212,0.9)]">
-              START MISSION
+              AYO MULAI
             </span>
           </button>
         </div>
