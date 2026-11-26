@@ -12,17 +12,18 @@ import { playSfx, playBgm, toggleMute, getIsMuted } from '../utils/soundEffects'
 // ============================================================================
 
 const HudCorners: React.FC<{
-  color?: 'cyan' | 'magenta' | 'blue' | 'slate' | 'red';
+  color?: 'cyan' | 'magenta' | 'blue' | 'slate' | 'red' | 'emerald';
   size?: 'sm' | 'md';
 }> = ({ color = 'cyan', size = 'sm' }) => {
   const colorMap = {
     cyan: 'border-[#48DFFF]',
     magenta: 'border-[#D946EF]',
     blue: 'border-[#3978F6]',
-    slate: 'border-[#94A3B8]',
+    slate: 'border-[#E2E8F0]',
     red: 'border-[#FF2D55]',
+    emerald: 'border-emerald-400',
   };
-  const dim = size === 'md' ? 'w-3 h-3' : 'w-2.5 h-2.5';
+  const dim = size === 'md' ? 'w-3.5 h-3.5' : 'w-2.5 h-2.5';
   const cls = colorMap[color];
 
   return (
@@ -31,6 +32,30 @@ const HudCorners: React.FC<{
       <span className={`pointer-events-none absolute top-0 right-0 ${dim} border-t-2 border-r-2 ${cls}`} />
       <span className={`pointer-events-none absolute bottom-0 left-0 ${dim} border-b-2 border-l-2 ${cls}`} />
       <span className={`pointer-events-none absolute bottom-0 right-0 ${dim} border-b-2 border-r-2 ${cls}`} />
+    </>
+  );
+};
+
+const HoloPanelFX: React.FC<{
+  accent?: 'cyan' | 'magenta' | 'emerald' | 'red';
+  withGrid?: boolean;
+}> = ({ accent = 'cyan', withGrid = true }) => {
+  const barGradient =
+    accent === 'magenta'
+      ? 'from-[#3978F6] via-[#D946EF] to-[#48DFFF]'
+      : accent === 'emerald'
+        ? 'from-[#48DFFF] via-emerald-400 to-[#48DFFF]'
+        : accent === 'red'
+          ? 'from-[#FF2D55] via-[#FF859D] to-[#FF2D55]'
+          : 'from-[#3978F6] via-[#48DFFF] to-[#D946EF]';
+
+  return (
+    <>
+      {withGrid && <div className="pointer-events-none absolute inset-0 space-grid-overlay opacity-20" />}
+      <div className="pointer-events-none absolute inset-0 holo-scanlines opacity-65" />
+      <div className="pointer-events-none absolute inset-0 holo-sweep-beam" />
+      <div className={`pointer-events-none absolute top-0 left-8 right-8 h-[1.5px] bg-gradient-to-r ${barGradient} opacity-85`} />
+      <div className={`pointer-events-none absolute bottom-0 left-12 right-12 h-[1px] bg-gradient-to-r ${barGradient} opacity-45`} />
     </>
   );
 };
@@ -237,6 +262,51 @@ const SpaceCyberStyles: React.FC = () => {
           radial-gradient(1.4px 1.4px at 365px 245px, rgba(72, 223, 255, 0.8), transparent);
         background-size: 400px 280px;
         animation: spaceTwinkle 6s ease-in-out infinite;
+      }
+
+      @keyframes holoSweep {
+        0% { transform: translateY(-100%); opacity: 0; }
+        15% { opacity: 0.32; }
+        85% { opacity: 0.32; }
+        100% { transform: translateY(100%); opacity: 0; }
+      }
+      .holo-scanlines {
+        background-image: repeating-linear-gradient(
+          to bottom,
+          rgba(72, 223, 255, 0.055) 0px,
+          rgba(72, 223, 255, 0.055) 1px,
+          transparent 1px,
+          transparent 4px
+        );
+      }
+      .holo-sweep-beam {
+        overflow: hidden;
+      }
+      .holo-sweep-beam::after {
+        content: '';
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 0;
+        height: 44%;
+        background: linear-gradient(
+          to bottom,
+          transparent,
+          rgba(72, 223, 255, 0.07) 60%,
+          rgba(72, 223, 255, 0.14) 95%,
+          transparent
+        );
+        animation: holoSweep 5.5s linear infinite;
+        pointer-events: none;
+      }
+      .holo-tube-stripes {
+        background-image: repeating-linear-gradient(
+          to top,
+          rgba(255, 255, 255, 0.18) 0px,
+          rgba(255, 255, 255, 0.18) 2px,
+          transparent 2px,
+          transparent 7px
+        );
       }
     `}</style>
   );
@@ -1519,13 +1589,13 @@ const ArBookTanModule: React.FC<{ onComplete: () => void }> = ({ onComplete }) =
   return (
     <div className="w-full h-full flex flex-col justify-between p-3 sm:p-5 overflow-y-auto bg-[#070E1C]/85 relative">
       {/* Header Status & Tombol Referensi */}
-      <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#48DFFF]/25">
+      <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#48DFFF]/25">
         <div className="flex items-center gap-2 font-tech text-[11px] sm:text-xs">
           <span
             className={`px-2 py-1 border ${
               stage === 1
-                ? 'border-[#48DFFF] bg-[#48DFFF]/20 text-[#48DFFF]'
-                : 'border-emerald-400/50 bg-emerald-500/15 text-emerald-300'
+                ? 'border-[#48DFFF] bg-[#48DFFF]/20 text-[#FFFFFF]'
+                : 'border-emerald-400/60 bg-emerald-500/20 text-emerald-200'
             }`}
           >
             1. BAGI MIRING
@@ -1533,10 +1603,10 @@ const ArBookTanModule: React.FC<{ onComplete: () => void }> = ({ onComplete }) =
           <span
             className={`px-2 py-1 border ${
               stage === 2
-                ? 'border-[#48DFFF] bg-[#48DFFF]/20 text-[#48DFFF]'
+                ? 'border-[#48DFFF] bg-[#48DFFF]/20 text-[#FFFFFF]'
                 : stage === 3
-                  ? 'border-emerald-400/50 bg-emerald-500/15 text-emerald-300'
-                  : 'border-slate-700 text-slate-500'
+                  ? 'border-emerald-400/60 bg-emerald-500/20 text-emerald-200'
+                  : 'border-[#48DFFF]/30 bg-[#0B1426] text-[#CBD5E1]'
             }`}
           >
             2. KONVERSI SIN/COS
@@ -1544,8 +1614,8 @@ const ArBookTanModule: React.FC<{ onComplete: () => void }> = ({ onComplete }) =
           <span
             className={`px-2 py-1 border ${
               stage === 3
-                ? 'border-emerald-400 bg-emerald-500/25 text-emerald-300'
-                : 'border-slate-700 text-slate-500'
+                ? 'border-emerald-400 bg-emerald-500/25 text-emerald-200'
+                : 'border-[#48DFFF]/30 bg-[#0B1426] text-[#CBD5E1]'
             }`}
           >
             3. TERBUKA
@@ -1556,14 +1626,14 @@ const ArBookTanModule: React.FC<{ onComplete: () => void }> = ({ onComplete }) =
           <button
             type="button"
             onClick={() => setShowRef((v) => !v)}
-            className="space-btn px-2.5 py-1 bg-[#111D32] border border-[#48DFFF]/50 text-[#48DFFF] font-tech text-[11px] cursor-pointer hover:bg-[#48DFFF] hover:text-[#070E1C]"
+            className="space-btn px-2.5 py-1 bg-[#111D32] border border-[#48DFFF]/50 text-[#7DD3FC] font-tech text-[11px] cursor-pointer hover:bg-[#48DFFF] hover:text-[#070E1C]"
           >
             {showRef ? 'TUTUP MEMORI' : 'MEMORI SEGITIGA'}
           </button>
           <button
             type="button"
             onClick={handleReset}
-            className="space-btn px-2.5 py-1 bg-[#111D32] border border-slate-600 text-slate-300 font-tech text-[11px] cursor-pointer hover:border-white"
+            className="space-btn px-2.5 py-1 bg-[#111D32] border border-[#48DFFF]/40 text-[#E2E8F0] font-tech text-[11px] cursor-pointer hover:border-white hover:text-white"
           >
             ↺ ULANG
           </button>
@@ -1572,7 +1642,7 @@ const ArBookTanModule: React.FC<{ onComplete: () => void }> = ({ onComplete }) =
 
       {/* Popover Memori Segitiga Siku-Siku */}
       {showRef && (
-        <div className="my-2 p-3 bg-[#09152B] border border-[#48DFFF]/60 holo-card flex flex-wrap items-center justify-around gap-3 text-xs font-body">
+        <div className="relative z-10 my-2 p-3 bg-[#09152B] border border-[#48DFFF]/60 holo-card flex flex-wrap items-center justify-around gap-3 text-xs font-body">
           <span className="text-[#48DFFF] font-bold">
             sin(θ) = <MathFraction top="Depan" bottom="Miring" lineClassName="border-current" />
           </span>
@@ -1586,31 +1656,35 @@ const ArBookTanModule: React.FC<{ onComplete: () => void }> = ({ onComplete }) =
       )}
 
       {/* Kanvas Hologram Kitab Kuno */}
-      <div className="my-auto py-4 flex flex-col items-center justify-center">
+      <div className="relative z-10 my-auto py-4 flex flex-col items-center justify-center">
         <div
-          className={`w-full max-w-xl p-5 sm:p-7 holo-card border-2 transition-all relative ${
+          className={`w-full max-w-xl p-5 sm:p-7 holo-card border-2 transition-all relative overflow-hidden ${
             stage === 3
-              ? 'bg-emerald-950/40 border-emerald-400 shadow-[0_0_30px_rgba(16,185,129,0.28)]'
-              : 'bg-[#091326]/95 border-[#48DFFF]/60 shadow-[0_0_28px_rgba(72,223,255,0.2)]'
+              ? 'bg-emerald-950/45 border-emerald-400 shadow-[0_0_32px_rgba(16,185,129,0.3)]'
+              : 'bg-[#091326]/95 border-[#48DFFF]/60 shadow-[0_0_30px_rgba(72,223,255,0.22)]'
           }`}
         >
-          <HudCorners color={stage === 3 ? 'cyan' : 'magenta'} />
-          <div className="flex items-center justify-between text-[10px] font-tech text-[#94A3B8] border-b border-white/10 pb-2 mb-5">
-            <span>KITAB PROFESOR SEAN // BAB PERBANDINGAN</span>
-            <span className={stage === 3 ? 'text-emerald-300 font-bold' : 'text-amber-300'}>
+          <HoloPanelFX accent={stage === 3 ? 'emerald' : 'magenta'} />
+          <HudCorners color={stage === 3 ? 'emerald' : 'magenta'} size="md" />
+          <div className="relative z-10 flex items-center justify-between text-[10px] font-tech text-[#BAE6FD] border-b border-[#48DFFF]/25 pb-2 mb-5">
+            <span className="flex items-center gap-1.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#48DFFF] animate-pulse" />
+              KITAB PROFESOR SEAN // BAB PERBANDINGAN
+            </span>
+            <span className={stage === 3 ? 'text-emerald-300 font-bold' : 'text-amber-200 font-bold'}>
               {stage === 3 ? 'SANDI TERBUKA ✓' : 'PROYEKSI AR AKTIF'}
             </span>
           </div>
 
           {/* Tahap 1: tan(θ) = Depan / Samping */}
           {stage === 1 && (
-            <div className="flex flex-col items-center gap-5">
+            <div className="relative z-10 flex flex-col items-center gap-5">
               <div className="flex items-center justify-center gap-4 text-2xl sm:text-3xl font-heading font-bold">
-                <span className="text-amber-300">tan(θ)</span>
-                <span className="text-slate-400">=</span>
-                <div className="inline-flex flex-col items-center px-5 py-2.5 bg-[#060C18] border border-dashed border-amber-400/70 text-lg sm:text-xl">
+                <span className="text-amber-200">tan(θ)</span>
+                <span className="text-[#F1F5F9]">=</span>
+                <div className="inline-flex flex-col items-center px-5 py-2.5 bg-[#060C18] border border-dashed border-amber-300/80 text-lg sm:text-xl">
                   <span className="text-[#48DFFF]">Depan</span>
-                  <span className="w-full h-[2px] bg-white/80 my-1.5" />
+                  <span className="w-full h-[2px] bg-white/85 my-1.5" />
                   <span className="text-[#F5D0FE]">Samping</span>
                 </div>
               </div>
@@ -1626,10 +1700,10 @@ const ArBookTanModule: React.FC<{ onComplete: () => void }> = ({ onComplete }) =
 
           {/* Tahap 2: Konversi Depan/Miring & Samping/Miring */}
           {stage === 2 && (
-            <div className="flex flex-col items-center gap-4">
+            <div className="relative z-10 flex flex-col items-center gap-4">
               <div className="flex items-center justify-center gap-4 text-2xl sm:text-3xl font-heading font-bold">
-                <span className="text-amber-300">tan(θ)</span>
-                <span className="text-slate-400">=</span>
+                <span className="text-amber-200">tan(θ)</span>
+                <span className="text-[#F1F5F9]">=</span>
                 <div className="inline-flex flex-col items-center gap-2">
                   {topDone ? (
                     <span className="px-5 py-1.5 bg-[#48DFFF]/20 border border-[#48DFFF] text-[#48DFFF] text-xl">
@@ -1776,36 +1850,46 @@ const ArBookCotModule: React.FC<{ onComplete: () => void }> = ({ onComplete }) =
   };
 
   return (
-    <div className="w-full h-full flex flex-col justify-between p-3 sm:p-5 overflow-y-auto bg-[#070E1C]/85">
-      <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#48DFFF]/25">
-        <span className="font-tech text-xs text-[#48DFFF]">
+    <div className="w-full h-full flex flex-col justify-between p-3 sm:p-5 overflow-y-auto bg-[#070E1C]/85 relative">
+      <div className="relative z-10 flex items-center justify-between gap-2 pb-3 border-b border-[#48DFFF]/25">
+        <span className="font-tech text-xs text-[#7DD3FC]">
           DERIVASI IDENTITAS KOTANGEN // LANGKAH {step + 1} DARI 4
         </span>
         <button
           type="button"
           onClick={handleReset}
-          className="space-btn px-2.5 py-1 bg-[#111D32] border border-slate-600 text-slate-300 font-tech text-[11px] cursor-pointer hover:border-white"
+          className="space-btn px-2.5 py-1 bg-[#111D32] border border-[#48DFFF]/40 text-[#E2E8F0] font-tech text-[11px] cursor-pointer hover:border-white hover:text-white"
         >
           ↺ ULANG
         </button>
       </div>
 
-      <div className="my-auto py-4 flex flex-col items-center justify-center">
+      <div className="relative z-10 my-auto py-4 flex flex-col items-center justify-center">
         <div
-          className={`w-full max-w-xl p-5 sm:p-7 holo-card border-2 relative transition-all ${
+          className={`w-full max-w-xl p-5 sm:p-7 holo-card border-2 relative overflow-hidden transition-all ${
             step === 3
-              ? 'bg-emerald-950/40 border-emerald-400 shadow-[0_0_30px_rgba(16,185,129,0.28)]'
-              : 'bg-[#091326]/95 border-[#48DFFF]/60'
+              ? 'bg-emerald-950/45 border-emerald-400 shadow-[0_0_32px_rgba(16,185,129,0.3)]'
+              : 'bg-[#091326]/95 border-[#48DFFF]/60 shadow-[0_0_28px_rgba(72,223,255,0.2)]'
           }`}
         >
-          <HudCorners color="cyan" />
+          <HoloPanelFX accent={step === 3 ? 'emerald' : 'cyan'} />
+          <HudCorners color={step === 3 ? 'emerald' : 'cyan'} size="md" />
+          <div className="relative z-10 flex items-center justify-between text-[10px] font-tech text-[#BAE6FD] border-b border-[#48DFFF]/25 pb-2 mb-5">
+            <span className="flex items-center gap-1.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#48DFFF] animate-pulse" />
+              AR BOOK DECODER // KOTANGEN
+            </span>
+            <span className={step === 3 ? 'text-emerald-300 font-bold' : 'text-amber-200 font-bold'}>
+              {step === 3 ? 'TERKUNCI ✓' : 'PROYEKSI AR AKTIF'}
+            </span>
+          </div>
 
           {/* Langkah 0: cot(θ) = 1 / tan(θ) */}
           {step === 0 && (
-            <div className="flex flex-col items-center gap-4">
+            <div className="relative z-10 flex flex-col items-center gap-4">
               <div className="flex items-center justify-center gap-4 text-2xl sm:text-3xl font-heading font-bold">
-                <span className="text-amber-300">cot(θ)</span>
-                <span className="text-slate-400">=</span>
+                <span className="text-amber-200">cot(θ)</span>
+                <span className="text-[#F1F5F9]">=</span>
                 <div className="inline-flex flex-col items-center">
                   <span className="text-white px-4">1</span>
                   <span className="w-28 h-[2px] bg-[#48DFFF] my-1.5" />
@@ -1815,20 +1899,20 @@ const ArBookCotModule: React.FC<{ onComplete: () => void }> = ({ onComplete }) =
                       playSfx('ui-click');
                       setShowChoices((v) => !v);
                     }}
-                    className="px-4 py-1 bg-[#48DFFF]/15 hover:bg-[#48DFFF]/30 border border-[#48DFFF] text-[#48DFFF] text-xl cursor-pointer animate-pulse"
+                    className="px-4 py-1 bg-[#48DFFF]/20 hover:bg-[#48DFFF]/35 border border-[#48DFFF] text-[#FFFFFF] text-xl cursor-pointer animate-pulse"
                   >
                     tan(θ)
                   </button>
                 </div>
               </div>
 
-              <p className="text-xs font-tech text-slate-300 text-center">
-                KETUK PENYEBUT <span className="text-[#48DFFF]">tan(θ)</span> UNTUK MENSUBSTITUSINYA
+              <p className="text-xs font-tech text-[#E2E8F0] text-center">
+                KETUK PENYEBUT <span className="text-[#7DD3FC] font-bold">tan(θ)</span> UNTUK MENSUBSTITUSINYA
               </p>
 
               {showChoices && (
-                <div className="w-full pt-3 border-t border-white/10 flex flex-col items-center gap-2.5">
-                  <span className="text-xs font-tech text-amber-300">GANTI tan(θ) DENGAN:</span>
+                <div className="w-full pt-3 border-t border-white/15 flex flex-col items-center gap-2.5">
+                  <span className="text-xs font-tech text-amber-200">GANTI tan(θ) DENGAN:</span>
                   <div className="flex items-center gap-3">
                     <button
                       type="button"
@@ -1840,13 +1924,13 @@ const ArBookCotModule: React.FC<{ onComplete: () => void }> = ({ onComplete }) =
                     <button
                       type="button"
                       onClick={() => handleChooseTan(false)}
-                      className="space-btn px-5 py-2 bg-[#0B1426] hover:bg-rose-500/20 border border-slate-500 text-white font-body font-bold text-sm cursor-pointer"
+                      className="space-btn px-5 py-2 bg-[#0B1426] hover:bg-rose-500/20 border border-[#48DFFF]/45 text-white font-body font-bold text-sm cursor-pointer"
                     >
                       <MathFraction top="cos(θ)" bottom="sin(θ)" lineClassName="border-current" />
                     </button>
                   </div>
                   {wrongChoice && (
-                    <span className="text-xs font-body text-rose-300">
+                    <span className="text-xs font-body text-rose-200">
                       Belum tepat! Ingat hasil dekripsi sebelumnya: tan(θ) = sin(θ) / cos(θ).
                     </span>
                   )}
@@ -1857,14 +1941,14 @@ const ArBookCotModule: React.FC<{ onComplete: () => void }> = ({ onComplete }) =
 
           {/* Langkah 1: Pecahan Bertumpuk 1 / (sin(θ)/cos(θ)) */}
           {step === 1 && (
-            <div className="flex flex-col items-center gap-5">
+            <div className="relative z-10 flex flex-col items-center gap-5">
               <div className="flex items-center justify-center gap-4 text-2xl sm:text-3xl font-heading font-bold">
-                <span className="text-amber-300">cot(θ)</span>
-                <span className="text-slate-400">=</span>
+                <span className="text-amber-200">cot(θ)</span>
+                <span className="text-[#F1F5F9]">=</span>
                 <div className="inline-flex flex-col items-center">
                   <span className="text-white">1</span>
                   <span className="w-36 h-[2px] bg-[#48DFFF] my-2" />
-                  <div className="px-4 py-1.5 bg-[#060C18] border border-[#48DFFF]/40 text-lg">
+                  <div className="px-4 py-1.5 bg-[#060C18] border border-[#48DFFF]/45 text-lg text-white">
                     <MathFraction top="sin(θ)" bottom="cos(θ)" lineClassName="border-[#48DFFF]" />
                   </div>
                 </div>
@@ -1881,14 +1965,14 @@ const ArBookCotModule: React.FC<{ onComplete: () => void }> = ({ onComplete }) =
 
           {/* Langkah 2: 1 × (cos(θ)/sin(θ)) */}
           {step === 2 && (
-            <div className="flex flex-col items-center gap-5">
+            <div className="relative z-10 flex flex-col items-center gap-5">
               <div className="flex items-center justify-center gap-3 text-2xl sm:text-3xl font-heading font-bold">
-                <span className="text-amber-300">cot(θ)</span>
-                <span className="text-slate-400">=</span>
-                <span className="px-2.5 py-1 bg-amber-400/20 border border-amber-300 text-amber-300 text-xl">
+                <span className="text-amber-200">cot(θ)</span>
+                <span className="text-[#F1F5F9]">=</span>
+                <span className="px-2.5 py-1 bg-amber-400/20 border border-amber-300 text-amber-200 text-xl">
                   1 ×
                 </span>
-                <div className="px-4 py-1.5 bg-[#060C18] border border-[#48DFFF]/50 text-xl">
+                <div className="px-4 py-1.5 bg-[#060C18] border border-[#48DFFF]/50 text-xl text-white">
                   <MathFraction top="cos(θ)" bottom="sin(θ)" lineClassName="border-[#48DFFF]" />
                 </div>
               </div>
@@ -1904,9 +1988,9 @@ const ArBookCotModule: React.FC<{ onComplete: () => void }> = ({ onComplete }) =
 
           {/* Langkah 3: Terverifikasi */}
           {step === 3 && (
-            <div className="flex flex-col items-center gap-3 text-center">
+            <div className="relative z-10 flex flex-col items-center gap-3 text-center">
               <div className="flex items-center gap-4 text-2xl sm:text-3xl font-heading font-bold px-6 py-3 bg-emerald-500/15 border border-emerald-400/70">
-                <span className="text-amber-300">cot(θ)</span>
+                <span className="text-amber-200">cot(θ)</span>
                 <span className="text-white">=</span>
                 <div className="inline-flex flex-col items-center text-xl sm:text-2xl">
                   <span className="text-[#F5D0FE]">cos(θ)</span>
@@ -1914,7 +1998,7 @@ const ArBookCotModule: React.FC<{ onComplete: () => void }> = ({ onComplete }) =
                   <span className="text-[#48DFFF]">sin(θ)</span>
                 </div>
               </div>
-              <p className="text-xs sm:text-sm font-body text-emerald-300">
+              <p className="text-xs sm:text-sm font-body text-emerald-200">
                 Identitas kotangen terkunci! Klik tombol <strong>LANJUTKAN CERITA</strong> di kanan atas.
               </p>
             </div>
@@ -2028,9 +2112,9 @@ const ArBookPythagorasModule: React.FC<{ onComplete: () => void }> = ({ onComple
   const isBranchFinished = solved.every(Boolean);
 
   return (
-    <div className="w-full h-full flex flex-col justify-between p-3 sm:p-5 overflow-y-auto bg-[#070E1C]/85">
-      <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#48DFFF]/25">
-        <span className="font-tech text-xs text-[#48DFFF]">
+    <div className="w-full h-full flex flex-col justify-between p-3 sm:p-5 overflow-y-auto bg-[#070E1C]/85 relative">
+      <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#48DFFF]/25">
+        <span className="font-tech text-xs text-[#7DD3FC]">
           IDENTITAS PYTHAGORAS TURUNAN // CABANG SELESAI:{' '}
           {(doneBranches.DIV_COS2 ? 1 : 0) + (doneBranches.DIV_SIN2 ? 1 : 0)}/2
         </span>
@@ -2042,52 +2126,62 @@ const ArBookPythagorasModule: React.FC<{ onComplete: () => void }> = ({ onComple
             setActiveTerm(null);
             setErrHint(null);
           }}
-          className="space-btn px-2.5 py-1 bg-[#111D32] border border-[#48DFFF]/50 text-[#48DFFF] font-tech text-[11px] cursor-pointer"
+          className="space-btn px-2.5 py-1 bg-[#111D32] border border-[#48DFFF]/50 text-[#7DD3FC] hover:text-white font-tech text-[11px] cursor-pointer"
         >
           ↺ BENTUK DASAR
         </button>
       </div>
 
-      <div className="my-auto py-4 flex flex-col items-center justify-center">
-        <div className="w-full max-w-2xl p-5 sm:p-7 holo-card border-2 border-[#48DFFF]/60 bg-[#091326]/95 relative">
-          <HudCorners color="cyan" />
+      <div className="relative z-10 my-auto py-4 flex flex-col items-center justify-center">
+        <div className="w-full max-w-2xl p-5 sm:p-7 holo-card border-2 border-[#48DFFF]/60 bg-[#091326]/95 relative overflow-hidden shadow-[0_0_28px_rgba(72,223,255,0.2)]">
+          <HoloPanelFX accent="cyan" />
+          <HudCorners color="cyan" size="md" />
+          <div className="relative z-10 flex items-center justify-between text-[10px] font-tech text-[#BAE6FD] border-b border-[#48DFFF]/25 pb-2 mb-5">
+            <span className="flex items-center gap-1.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#48DFFF] animate-pulse" />
+              AR BOOK DECODER // TURUNAN PYTHAGORAS
+            </span>
+            <span className="text-[#48DFFF] font-bold">
+              {branch === 'BASE' ? 'MODUL DASAR' : branch === 'DIV_COS2' ? 'CABANG ÷ COS²θ' : 'CABANG ÷ SIN²θ'}
+            </span>
+          </div>
 
           {branch === 'BASE' ? (
-            <div className="flex flex-col items-center gap-5 text-center">
-              <span className="font-tech text-[11px] text-[#48DFFF] tracking-widest">
+            <div className="relative z-10 flex flex-col items-center gap-5 text-center">
+              <span className="font-tech text-[11px] text-[#7DD3FC] tracking-widest">
                 IDENTITAS DASAR PYTHAGORAS
               </span>
-              <div className="px-6 py-3 bg-[#060C18] border border-[#48DFFF]/40 font-heading font-bold text-2xl sm:text-3xl text-white">
+              <div className="px-6 py-3 bg-[#060C18] border border-[#48DFFF]/45 font-heading font-bold text-2xl sm:text-3xl text-white">
                 <span className="text-[#48DFFF]">sin²θ</span> +{' '}
-                <span className="text-amber-300">cos²θ</span> = 1
+                <span className="text-amber-200">cos²θ</span> = 1
               </div>
 
               <div className="flex flex-wrap items-center justify-center gap-3">
                 <button
                   type="button"
                   onClick={() => startBranch('DIV_COS2')}
-                  className="space-btn px-5 py-2.5 bg-[#111D32] hover:bg-[#48DFFF] text-[#48DFFF] hover:text-[#070E1C] border border-[#48DFFF] font-heading font-bold text-xs sm:text-sm cursor-pointer"
+                  className="space-btn px-5 py-2.5 bg-[#111D32] hover:bg-[#48DFFF] text-[#7DD3FC] hover:text-[#070E1C] border border-[#48DFFF] font-heading font-bold text-xs sm:text-sm cursor-pointer"
                 >
                   [ ÷ cos²θ ] {doneBranches.DIV_COS2 ? '✓' : ''}
                 </button>
                 <button
                   type="button"
                   onClick={() => startBranch('DIV_SIN2')}
-                  className="space-btn px-5 py-2.5 bg-[#111D32] hover:bg-amber-300 text-amber-300 hover:text-[#070E1C] border border-amber-300 font-heading font-bold text-xs sm:text-sm cursor-pointer"
+                  className="space-btn px-5 py-2.5 bg-[#111D32] hover:bg-amber-300 text-amber-200 hover:text-[#070E1C] border border-amber-300 font-heading font-bold text-xs sm:text-sm cursor-pointer"
                 >
                   [ ÷ sin²θ ] {doneBranches.DIV_SIN2 ? '✓' : ''}
                 </button>
               </div>
 
               {(doneBranches.DIV_COS2 || doneBranches.DIV_SIN2) && (
-                <div className="flex flex-wrap items-center justify-center gap-2 text-xs font-tech text-emerald-300">
+                <div className="flex flex-wrap items-center justify-center gap-2 text-xs font-tech text-emerald-200">
                   {doneBranches.DIV_COS2 && (
-                    <span className="px-3 py-1 bg-emerald-500/15 border border-emerald-400/50">
+                    <span className="px-3 py-1 bg-emerald-500/20 border border-emerald-400/60">
                       ✓ tan²θ + 1 = sec²θ
                     </span>
                   )}
                   {doneBranches.DIV_SIN2 && (
-                    <span className="px-3 py-1 bg-emerald-500/15 border border-emerald-400/50">
+                    <span className="px-3 py-1 bg-emerald-500/20 border border-emerald-400/60">
                       ✓ 1 + cot²θ = csc²θ
                     </span>
                   )}
@@ -2095,18 +2189,18 @@ const ArBookPythagorasModule: React.FC<{ onComplete: () => void }> = ({ onComple
               )}
             </div>
           ) : (
-            <div className="flex flex-col items-center gap-4">
-              <span className="font-tech text-xs text-amber-300">
+            <div className="relative z-10 flex flex-col items-center gap-4">
+              <span className="font-tech text-xs text-amber-200 font-bold">
                 DIBAGI DENGAN {branch === 'DIV_COS2' ? 'cos²θ' : 'sin²θ'}
               </span>
 
               <div className="flex flex-wrap items-center justify-center gap-3 text-lg sm:text-2xl font-heading font-bold">
                 {branchTerms.map((term, idx) => (
                   <React.Fragment key={idx}>
-                    {idx === 1 && <span className="text-slate-400">+</span>}
-                    {idx === 2 && <span className="text-slate-400">=</span>}
+                    {idx === 1 && <span className="text-[#F1F5F9]">+</span>}
+                    {idx === 2 && <span className="text-[#F1F5F9]">=</span>}
                     {solved[idx] ? (
-                      <span className="px-4 py-2 bg-emerald-500/20 border border-emerald-400 text-emerald-300">
+                      <span className="px-4 py-2 bg-emerald-500/20 border border-emerald-400 text-emerald-200">
                         {term.ans}
                       </span>
                     ) : (
@@ -2124,7 +2218,7 @@ const ArBookPythagorasModule: React.FC<{ onComplete: () => void }> = ({ onComple
                       >
                         <div className="text-white">{term.top}</div>
                         <div className="w-full h-[1.5px] bg-[#48DFFF] my-0.5" />
-                        <div className="text-amber-300">{term.bot}</div>
+                        <div className="text-amber-200">{term.bot}</div>
                       </button>
                     )}
                   </React.Fragment>
@@ -2132,8 +2226,8 @@ const ArBookPythagorasModule: React.FC<{ onComplete: () => void }> = ({ onComple
               </div>
 
               {!isBranchFinished && activeTerm !== null && (
-                <div className="w-full pt-3 border-t border-white/10 flex flex-col items-center gap-2">
-                  <span className="font-tech text-xs text-slate-300">
+                <div className="w-full pt-3 border-t border-white/15 flex flex-col items-center gap-2">
+                  <span className="font-tech text-xs text-[#E2E8F0]">
                     SEDERHANAKAN SUKU KE-{activeTerm + 1}:
                   </span>
                   <div className="flex items-center gap-2.5">
@@ -2142,7 +2236,7 @@ const ArBookPythagorasModule: React.FC<{ onComplete: () => void }> = ({ onComple
                         key={opt}
                         type="button"
                         onClick={() => handleSelectOption(opt)}
-                        className="space-btn px-4 py-2 bg-[#0B1426] hover:bg-[#48DFFF] text-[#48DFFF] hover:text-[#070E1C] border border-[#48DFFF] font-heading font-bold text-sm cursor-pointer"
+                        className="space-btn px-4 py-2 bg-[#0B1426] hover:bg-[#48DFFF] text-[#7DD3FC] hover:text-[#070E1C] border border-[#48DFFF] font-heading font-bold text-sm cursor-pointer"
                       >
                         {opt}
                       </button>
@@ -2345,14 +2439,36 @@ const SimulatorSinyalSirkuitModule: React.FC<{ onComplete: () => void }> = ({ on
   // Koordinat titik pada Lingkaran Satuan SVG
   const cx = 90;
   const cy = 90;
-  const r = 64;
+  const r = 60;
   const px = cx + cosVal * r;
   const py = cy - sinVal * r;
 
+  // Parameter diagram tabung vertikal untuk Pembacaan Output Sirkuit (-2.0 s.d. +2.0)
+  const targetVal: number | null = door.id === 2 ? tanVal : 1.0;
+  const SCALE_MAX = 2.0;
+  const getTubeFillStyle = (val: number | null) => {
+    if (val === null) return { heightPct: 0, bottomPct: 50, isNeg: false, isOverload: false };
+    const isNeg = val < 0;
+    const absClamped = Math.min(Math.abs(val), SCALE_MAX);
+    const heightPct = (absClamped / SCALE_MAX) * 50;
+    return {
+      heightPct,
+      bottomPct: isNeg ? 50 - heightPct : 50,
+      isNeg,
+      isOverload: Math.abs(val) > SCALE_MAX,
+    };
+  };
+  const outputTube = getTubeFillStyle(outputVal);
+  const targetTube = getTubeFillStyle(targetVal);
+  const targetLineBottomPct =
+    targetVal !== null
+      ? 50 + (Math.max(-SCALE_MAX, Math.min(SCALE_MAX, targetVal)) / SCALE_MAX) * 50
+      : null;
+
   return (
-    <div className="w-full h-full flex flex-col justify-between p-3 sm:p-4 overflow-y-auto bg-[#070E1C]/88 gap-3">
+    <div className="w-full h-full flex flex-col justify-between p-3 sm:p-4 overflow-y-auto bg-[#070E1C]/88 gap-3 relative">
       {/* Navigasi Tab 3 Lapisan Pintu */}
-      <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[#48DFFF]/25">
+      <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[#48DFFF]/35">
         <div className="flex flex-wrap items-center gap-1.5">
           {doors.map((d, idx) => (
             <button
@@ -2361,10 +2477,10 @@ const SimulatorSinyalSirkuitModule: React.FC<{ onComplete: () => void }> = ({ on
               onClick={() => switchDoor(idx)}
               className={`space-btn px-3 py-1.5 font-heading font-bold text-xs cursor-pointer border transition-all ${
                 doorIdx === idx
-                  ? 'bg-[#48DFFF] text-[#070E1C] border-[#48DFFF]'
+                  ? 'bg-[#48DFFF] text-[#070E1C] border-[#FFFFFF] shadow-[0_0_16px_rgba(72,223,255,0.45)]'
                   : doorDone[idx]
-                    ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/60'
-                    : 'bg-[#111D32] text-slate-300 border-slate-700 hover:border-[#48DFFF]'
+                    ? 'bg-emerald-500/25 text-emerald-200 border-emerald-400/75'
+                    : 'bg-[#111D32] text-[#E2E8F0] border-[#48DFFF]/35 hover:border-[#48DFFF] hover:text-white'
               }`}
             >
               {d.title} {doorDone[idx] ? '✓' : ''}
@@ -2375,26 +2491,32 @@ const SimulatorSinyalSirkuitModule: React.FC<{ onComplete: () => void }> = ({ on
         <button
           type="button"
           onClick={() => switchDoor(doorIdx)}
-          className="space-btn px-2.5 py-1 bg-[#111D32] border border-slate-600 text-slate-300 font-tech text-[11px] cursor-pointer"
+          className="space-btn px-2.5 py-1 bg-[#111D32] border border-[#48DFFF]/45 text-[#E2E8F0] hover:border-[#48DFFF] hover:text-white font-tech text-[11px] cursor-pointer"
         >
           ↺ RESET PINTU
         </button>
       </div>
 
       {/* Grid Utama Simulator: Kiri (Sirkuit & Tuas Sudut) | Kanan (Lingkaran Satuan & Gerbang) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 my-auto">
+      <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-3 my-auto">
         {/* Kolom Kiri */}
-        <div className="lg:col-span-6 bg-[#091326]/95 border border-[#48DFFF]/40 holo-card p-3.5 flex flex-col justify-between gap-3">
-          <div>
-            <div className="flex items-center justify-between text-[10px] font-tech text-[#48DFFF] mb-2">
-              <span>{door.subtitle}</span>
-              <span>TARGET: {door.rightLabel}</span>
+        <div className="lg:col-span-6 relative overflow-hidden bg-[#091326]/95 border border-[#48DFFF]/50 holo-card p-3.5 flex flex-col justify-between gap-3 shadow-[0_0_26px_rgba(72,223,255,0.14)]">
+          <HoloPanelFX accent={isCorrectChip ? 'emerald' : 'cyan'} />
+          <HudCorners color={isCorrectChip ? 'emerald' : 'cyan'} size="md" />
+
+          <div className="relative z-10">
+            <div className="flex items-center justify-between text-[10px] font-tech text-[#BAE6FD] mb-2 border-b border-[#48DFFF]/20 pb-1.5">
+              <span className="flex items-center gap-1.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#48DFFF] animate-pulse" />
+                {door.subtitle}
+              </span>
+              <span className="text-emerald-300 font-bold">TARGET: {door.rightLabel}</span>
             </div>
 
             {/* Papan Persamaan Sirkuit */}
-            <div className="p-3 bg-[#060C18] border border-slate-700 flex flex-wrap items-center justify-center gap-2.5 font-heading font-bold text-lg sm:text-xl">
+            <div className="relative p-3 bg-[#060C18]/95 border border-[#48DFFF]/40 holo-card flex flex-wrap items-center justify-center gap-2.5 font-heading font-bold text-lg sm:text-xl shadow-[inset_0_0_20px_rgba(72,223,255,0.08)]">
               <span className="text-[#48DFFF]">{door.leftLabel}</span>
-              <span className="text-slate-400">{door.op}</span>
+              <span className="text-[#F1F5F9]">{door.op}</span>
               <button
                 type="button"
                 onClick={() => {
@@ -2403,23 +2525,23 @@ const SimulatorSinyalSirkuitModule: React.FC<{ onComplete: () => void }> = ({ on
                 }}
                 className={`px-3.5 py-1 border-2 font-tech text-sm sm:text-base cursor-pointer ${
                   selectedChip
-                    ? 'border-amber-300 bg-amber-400/20 text-amber-300'
-                    : 'border-dashed border-amber-400 text-amber-300 animate-pulse'
+                    ? 'border-amber-300 bg-amber-400/25 text-amber-200'
+                    : 'border-dashed border-amber-300 text-amber-200 animate-pulse'
                 }`}
               >
                 {selectedChip
                   ? door.chips.find((c) => c.id === selectedChip)?.label
                   : '[ ? ]'}
               </button>
-              <span className="text-slate-400">=</span>
+              <span className="text-[#F1F5F9]">=</span>
               <span className="text-emerald-300">{door.rightLabel}</span>
             </div>
 
             {/* Umpan Balik Hasil Uji Sinyal */}
             <p
-              className={`mt-2 text-xs font-body ${
+              className={`mt-2 text-xs font-body font-medium ${
                 !selectedChip
-                  ? 'text-amber-300'
+                  ? 'text-amber-200'
                   : isCorrectChip
                     ? 'text-emerald-300'
                     : 'text-rose-300'
@@ -2438,7 +2560,7 @@ const SimulatorSinyalSirkuitModule: React.FC<{ onComplete: () => void }> = ({ on
           </div>
 
           {/* 4 Pilihan Chip Rumus */}
-          <div className="grid grid-cols-2 gap-2">
+          <div className="relative z-10 grid grid-cols-2 gap-2">
             {door.chips.map((chip) => (
               <button
                 key={chip.id}
@@ -2450,8 +2572,8 @@ const SimulatorSinyalSirkuitModule: React.FC<{ onComplete: () => void }> = ({ on
                 }}
                 className={`space-btn py-2 px-3 font-heading font-bold text-sm border cursor-pointer transition-all ${
                   selectedChip === chip.id
-                    ? 'bg-amber-300 text-[#070E1C] border-white'
-                    : 'bg-[#0B1426] text-white border-[#48DFFF]/40 hover:border-[#48DFFF]'
+                    ? 'bg-amber-300 text-[#070E1C] border-white shadow-[0_0_14px_rgba(252,211,77,0.45)]'
+                    : 'bg-[#0B1426] text-white border-[#48DFFF]/45 hover:border-[#48DFFF] hover:bg-[#112240]'
                 }`}
               >
                 {chip.label}
@@ -2460,10 +2582,12 @@ const SimulatorSinyalSirkuitModule: React.FC<{ onComplete: () => void }> = ({ on
           </div>
 
           {/* Kontrol Tuas Sudut θ */}
-          <div className="p-3 bg-[#060C18] border border-[#48DFFF]/30 flex flex-col gap-2">
+          <div className="relative z-10 p-3 bg-[#060C18]/95 border border-[#48DFFF]/40 holo-card flex flex-col gap-2">
             <div className="flex items-center justify-between text-xs font-tech">
-              <span className="text-slate-300">TUAS SUDUT FASE (θ)</span>
-              <span className="text-[#48DFFF] text-base font-bold">{angle}°</span>
+              <span className="text-[#BAE6FD] tracking-wider">TUAS SUDUT FASE (θ)</span>
+              <span className="text-[#FFFFFF] bg-[#111D32] border border-[#48DFFF]/50 px-2 py-0.5 text-sm sm:text-base font-bold">
+                {angle}°
+              </span>
             </div>
             <input
               type="range"
@@ -2483,86 +2607,251 @@ const SimulatorSinyalSirkuitModule: React.FC<{ onComplete: () => void }> = ({ on
                 if (angle >= 360) setAngle(0);
                 setIsSweeping((v) => !v);
               }}
-              className="space-btn w-full py-2 bg-[#48DFFF]/20 hover:bg-[#48DFFF] text-[#48DFFF] hover:text-[#070E1C] border border-[#48DFFF] font-heading font-bold text-xs cursor-pointer"
+              className="space-btn w-full py-2 bg-[#48DFFF]/25 hover:bg-[#48DFFF] text-[#FFFFFF] hover:text-[#070E1C] border border-[#48DFFF] font-heading font-bold text-xs cursor-pointer shadow-[0_0_14px_rgba(72,223,255,0.2)]"
             >
               {isSweeping ? '⏸ HENTIKAN SAPUAN' : '▶ UJI SAPUAN OTOMATIS (0°–360°)'}
             </button>
           </div>
         </div>
 
-        {/* Kolom Kanan: Lingkaran Satuan + Indikator 3 Selot Pintu */}
-        <div className="lg:col-span-6 bg-[#091326]/95 border border-[#48DFFF]/40 holo-card p-3.5 flex flex-col justify-between gap-3">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
+        {/* Kolom Kanan: Lingkaran Satuan + Pembacaan Tabung Output + Indikator 3 Selot Pintu */}
+        <div className="lg:col-span-6 relative overflow-hidden bg-[#091326]/95 border border-[#48DFFF]/50 holo-card p-3.5 flex flex-col justify-between gap-3 shadow-[0_0_26px_rgba(72,223,255,0.14)]">
+          <HoloPanelFX accent={doorDone[doorIdx] ? 'emerald' : 'cyan'} />
+          <HudCorners color={doorDone[doorIdx] ? 'emerald' : 'cyan'} size="md" />
+
+          <div className="relative z-10 grid grid-cols-1 sm:grid-cols-2 gap-3 items-stretch">
             {/* SVG Lingkaran Satuan */}
-            <div className="p-2 bg-[#060C18] border border-slate-700 flex flex-col items-center">
-              <span className="font-tech text-[10px] text-slate-400 mb-1">
-                LINGKARAN SATUAN (r = 1)
-              </span>
+            <div className="relative p-2.5 bg-[#060C18]/95 border border-[#48DFFF]/35 holo-card flex flex-col items-center justify-between">
+              <HudCorners color="cyan" />
+              <div className="w-full flex items-center justify-between font-tech text-[10px] text-[#BAE6FD] mb-1 border-b border-[#48DFFF]/20 pb-1">
+                <span>LINGKARAN SATUAN (r = 1)</span>
+                <span className="text-[#48DFFF]">UNIT-O</span>
+              </div>
               <svg viewBox="0 0 180 180" className="w-36 h-36">
-                <line x1="14" y1={cy} x2="166" y2={cy} stroke="#334155" strokeWidth="1" />
-                <line x1={cx} y1="14" x2={cx} y2="166" stroke="#334155" strokeWidth="1" />
+                <defs>
+                  <radialGradient id="unitHoloBg" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stopColor="#48DFFF" stopOpacity="0.14" />
+                    <stop offset="100%" stopColor="#060C18" stopOpacity="0" />
+                  </radialGradient>
+                </defs>
+                <circle cx={cx} cy={cy} r={r + 12} fill="url(#unitHoloBg)" />
+                <circle cx={cx} cy={cy} r={r + 10} fill="none" stroke="#48DFFF" strokeOpacity="0.2" strokeDasharray="3 4" strokeWidth="1" />
+                <circle cx={cx} cy={cy} r={r * 0.5} fill="none" stroke="#3978F6" strokeOpacity="0.25" strokeDasharray="2 3" strokeWidth="1" />
+                <line x1="12" y1={cy} x2="168" y2={cy} stroke="#48DFFF" strokeOpacity="0.32" strokeWidth="1" />
+                <line x1={cx} y1="12" x2={cx} y2="168" stroke="#48DFFF" strokeOpacity="0.32" strokeWidth="1" />
+                {[0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330].map((deg) => {
+                  const radTick = (deg * Math.PI) / 180;
+                  const x1 = cx + (r - 3) * Math.cos(radTick);
+                  const y1 = cy - (r - 3) * Math.sin(radTick);
+                  const x2 = cx + (r + 3) * Math.cos(radTick);
+                  const y2 = cy - (r + 3) * Math.sin(radTick);
+                  return (
+                    <line
+                      key={deg}
+                      x1={x1}
+                      y1={y1}
+                      x2={x2}
+                      y2={y2}
+                      stroke="#48DFFF"
+                      strokeOpacity={deg % 90 === 0 ? '0.85' : '0.35'}
+                      strokeWidth={deg % 90 === 0 ? '1.6' : '1'}
+                    />
+                  );
+                })}
+                <polygon
+                  points={`${cx},${cy} ${px},${cy} ${px},${py}`}
+                  fill="rgba(72, 223, 255, 0.14)"
+                />
                 <circle
                   cx={cx}
                   cy={cy}
                   r={r}
                   fill="none"
                   stroke="#48DFFF"
-                  strokeOpacity="0.45"
-                  strokeWidth="1.5"
+                  strokeOpacity="0.65"
+                  strokeWidth="1.6"
                 />
-                <line x1={cx} y1={cy} x2={px} y2={cy} stroke="#FBBF24" strokeWidth="2.5" />
-                <line x1={px} y1={cy} x2={px} y2={py} stroke="#48DFFF" strokeWidth="2.5" />
-                <line x1={cx} y1={cy} x2={px} y2={py} stroke="#FFFFFF" strokeWidth="1.5" />
-                <circle cx={px} cy={py} r="4" fill="#48DFFF" stroke="#FFFFFF" strokeWidth="1.2" />
+                <text x="163" y={cy - 4} textAnchor="end" fill="#E2E8F0" fontSize="8" fontFamily="Share Tech Mono, monospace">0°</text>
+                <text x={cx + 4} y="20" fill="#E2E8F0" fontSize="8" fontFamily="Share Tech Mono, monospace">90°</text>
+                <text x="16" y={cy - 4} fill="#E2E8F0" fontSize="8" fontFamily="Share Tech Mono, monospace">180°</text>
+                <text x={cx + 4} y="166" fill="#E2E8F0" fontSize="8" fontFamily="Share Tech Mono, monospace">270°</text>
+
+                <line x1={cx} y1={cy} x2={px} y2={cy} stroke="#FBBF24" strokeWidth="2.6" />
+                <line x1={px} y1={cy} x2={px} y2={py} stroke="#48DFFF" strokeWidth="2.6" />
+                <line x1={cx} y1={cy} x2={px} y2={py} stroke="#FFFFFF" strokeWidth="1.6" />
+                <circle cx={cx} cy={cy} r="2.8" fill="#FFFFFF" />
+                <circle cx={px} cy={py} r="4.5" fill="#48DFFF" stroke="#FFFFFF" strokeWidth="1.4" />
               </svg>
-              <div className="text-[11px] font-tech text-center space-y-0.5">
-                <div className="text-[#48DFFF]">sin({angle}°) = {sinVal.toFixed(2)}</div>
-                <div className="text-amber-300">cos({angle}°) = {cosVal.toFixed(2)}</div>
+              <div className="text-[11px] font-tech text-center space-y-0.5 w-full pt-1 border-t border-[#48DFFF]/20">
+                <div className="text-[#7DD3FC] font-bold">sin({angle}°) = {sinVal.toFixed(2)}</div>
+                <div className="text-amber-200 font-bold">cos({angle}°) = {cosVal.toFixed(2)}</div>
               </div>
             </div>
 
-            {/* Pembacaan Sinyal Output */}
-            <div className="p-3 bg-[#060C18] border border-slate-700 flex flex-col justify-between h-full gap-2">
-              <span className="font-tech text-[10px] text-slate-400">
-                PEMBACAAN OUTPUT SIRKUIT
-              </span>
-              <div className="my-auto text-center space-y-1">
-                <div className="font-tech text-xs text-slate-400">NILAI RANGKAIAN</div>
-                <div
-                  className={`font-heading font-bold text-2xl ${
-                    isCorrectChip ? 'text-emerald-300' : 'text-amber-300'
+            {/* Pembacaan Sinyal Output: Diagram Tabung / Batang Naik Turun */}
+            <div className="relative p-2.5 bg-[#060C18]/95 border border-[#48DFFF]/35 holo-card flex flex-col justify-between gap-2">
+              <HudCorners color={isCorrectChip ? 'emerald' : 'cyan'} />
+              <div className="flex items-center justify-between gap-1 border-b border-[#48DFFF]/20 pb-1">
+                <span className="font-tech text-[10px] text-[#BAE6FD]">
+                  PEMBACAAN OUTPUT SIRKUIT
+                </span>
+                <span
+                  className={`font-tech text-[9px] px-1.5 py-0.5 border ${
+                    !selectedChip
+                      ? 'border-[#48DFFF]/50 bg-[#48DFFF]/15 text-[#7DD3FC]'
+                      : isCorrectChip
+                        ? 'border-emerald-400/70 bg-emerald-500/20 text-emerald-200'
+                        : 'border-amber-400/70 bg-amber-500/20 text-amber-200'
                   }`}
                 >
-                  {outputVal !== null ? outputVal.toFixed(2) : '—'}
+                  {!selectedChip ? 'STANDBY' : isCorrectChip ? 'SINKRON' : 'TIDAK COCOK'}
+                </span>
+              </div>
+
+              {/* Kontainer Diagram Tabung Hologram */}
+              <div className="relative flex-1 min-h-[144px] flex items-stretch gap-2 px-1.5 py-2 bg-[#040914] border border-[#48DFFF]/25 rounded">
+                {/* Skala Vertikal +2 s.d. -2 */}
+                <div className="flex flex-col justify-between items-end pr-1 font-tech text-[9px] text-[#E2E8F0] select-none w-7 shrink-0 leading-none">
+                  <span>+2</span>
+                  <span>+1</span>
+                  <span className="text-[#48DFFF] font-bold">0</span>
+                  <span>−1</span>
+                  <span>−2</span>
                 </div>
-                <div className="font-tech text-[11px] text-slate-400">
-                  TARGET:{' '}
-                  <span className="text-emerald-300">
-                    {door.id === 2
-                      ? tanVal !== null
-                        ? tanVal.toFixed(2)
-                        : '±∞'
-                      : '1.00'}
-                  </span>
+
+                {/* Area 2 Tabung Vertikal */}
+                <div className="relative flex-1 grid grid-cols-2 gap-3 px-2">
+                  {/* Garis Referensi Nol (0) */}
+                  <div className="pointer-events-none absolute left-0 right-0 top-1/2 -translate-y-1/2 h-[1px] bg-[#48DFFF]/45" />
+                  {/* Garis Referensi +1 dan -1 */}
+                  <div className="pointer-events-none absolute left-0 right-0 top-1/4 h-[1px] bg-[#48DFFF]/18" />
+                  <div className="pointer-events-none absolute left-0 right-0 top-3/4 h-[1px] bg-[#48DFFF]/18" />
+
+                  {/* Garis Level Target Putus-putus */}
+                  {targetLineBottomPct !== null && (
+                    <div
+                      className="pointer-events-none absolute left-0 right-0 border-t border-dashed border-emerald-300/85 transition-all duration-100 z-20"
+                      style={{ bottom: `${targetLineBottomPct}%` }}
+                    />
+                  )}
+
+                  {/* TABUNG 1: NILAI RANGKAIAN (OUTPUT) */}
+                  <div className="relative h-full flex flex-col items-center">
+                    <div className="relative w-full max-w-[44px] h-full rounded-md border border-[#48DFFF]/50 bg-[#081226] overflow-hidden shadow-[inset_0_0_12px_rgba(72,223,255,0.16)]">
+                      {/* Segmen garis ukur tabung */}
+                      <div className="pointer-events-none absolute inset-0 holo-tube-stripes opacity-45 z-10" />
+                      {/* Kilau kaca sisi kiri */}
+                      <div className="pointer-events-none absolute top-1 bottom-1 left-1 w-1 rounded-full bg-white/15 z-10" />
+
+                      {/* Isi Cairan/Energi Tabung Output */}
+                      {selectedChip && outputVal === null ? (
+                        <div className="absolute inset-x-1 top-1 bottom-1 bg-gradient-to-t from-rose-500/70 via-fuchsia-400/70 to-amber-300/80 animate-pulse rounded-sm" />
+                      ) : (
+                        <div
+                          className={`absolute inset-x-1 rounded-sm transition-all duration-100 ${
+                            isCorrectChip
+                              ? 'bg-gradient-to-t from-emerald-500 via-emerald-400 to-[#6EE7B7] shadow-[0_0_14px_rgba(52,211,153,0.7)]'
+                              : 'bg-gradient-to-t from-amber-500 via-amber-400 to-yellow-200 shadow-[0_0_12px_rgba(251,191,36,0.6)]'
+                          }`}
+                          style={{
+                            bottom: `${outputTube.bottomPct}%`,
+                            height: `${outputTube.heightPct}%`,
+                          }}
+                        >
+                          {outputTube.heightPct > 0 && (
+                            <div
+                              className={`absolute inset-x-0 ${outputTube.isNeg ? 'bottom-0' : 'top-0'} h-[3px] bg-white/90 shadow-[0_0_8px_#FFFFFF]`}
+                            />
+                          )}
+                        </div>
+                      )}
+
+                      {outputTube.isOverload && (
+                        <span
+                          className={`absolute inset-x-0 ${outputTube.isNeg ? 'bottom-1' : 'top-1'} text-center font-tech text-[8px] text-white bg-rose-600/85 z-20`}
+                        >
+                          MAX
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* TABUNG 2: TARGET */}
+                  <div className="relative h-full flex flex-col items-center">
+                    <div className="relative w-full max-w-[44px] h-full rounded-md border border-emerald-400/50 bg-[#081226] overflow-hidden shadow-[inset_0_0_12px_rgba(16,185,129,0.16)]">
+                      <div className="pointer-events-none absolute inset-0 holo-tube-stripes opacity-45 z-10" />
+                      <div className="pointer-events-none absolute top-1 bottom-1 left-1 w-1 rounded-full bg-white/15 z-10" />
+
+                      {targetVal === null ? (
+                        <div className="absolute inset-x-1 top-1 bottom-1 bg-gradient-to-t from-[#3978F6]/70 via-[#48DFFF]/70 to-emerald-300/80 animate-pulse rounded-sm" />
+                      ) : (
+                        <div
+                          className="absolute inset-x-1 rounded-sm transition-all duration-100 bg-gradient-to-t from-[#2563EB] via-[#48DFFF] to-[#A5F3FC] shadow-[0_0_12px_rgba(72,223,255,0.6)]"
+                          style={{
+                            bottom: `${targetTube.bottomPct}%`,
+                            height: `${targetTube.heightPct}%`,
+                          }}
+                        >
+                          {targetTube.heightPct > 0 && (
+                            <div
+                              className={`absolute inset-x-0 ${targetTube.isNeg ? 'bottom-0' : 'top-0'} h-[3px] bg-white/90 shadow-[0_0_8px_#FFFFFF]`}
+                            />
+                          )}
+                        </div>
+                      )}
+
+                      {targetTube.isOverload && (
+                        <span
+                          className={`absolute inset-x-0 ${targetTube.isNeg ? 'bottom-1' : 'top-1'} text-center font-tech text-[8px] text-white bg-[#0284C7]/90 z-20`}
+                        >
+                          MAX
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Pembacaan Numerik Output vs Target di Bawah Tabung */}
+              <div className="grid grid-cols-2 gap-2 pt-1 border-t border-[#48DFFF]/20 text-center">
+                <div className="bg-[#0B1426] border border-[#48DFFF]/30 px-1.5 py-1 rounded">
+                  <div className="font-tech text-[9px] text-[#BAE6FD]">OUTPUT</div>
+                  <div
+                    className={`font-heading font-bold text-sm sm:text-base leading-tight ${
+                      !selectedChip
+                        ? 'text-[#E2E8F0]'
+                        : isCorrectChip
+                          ? 'text-emerald-300'
+                          : 'text-amber-200'
+                    }`}
+                  >
+                    {outputVal !== null ? outputVal.toFixed(2) : selectedChip ? '±∞' : '—'}
+                  </div>
+                </div>
+                <div className="bg-[#0B1426] border border-emerald-400/35 px-1.5 py-1 rounded">
+                  <div className="font-tech text-[9px] text-emerald-200">TARGET</div>
+                  <div className="font-heading font-bold text-sm sm:text-base leading-tight text-[#7DD3FC]">
+                    {targetVal !== null ? targetVal.toFixed(2) : '±∞'}
+                  </div>
                 </div>
               </div>
             </div>
           </div>
 
           {/* Status 3 Selot & Progress Pembukaan Pintu */}
-          <div className="p-3 bg-[#060C18] border border-slate-700 flex flex-col gap-2">
+          <div className="relative z-10 p-3 bg-[#060C18]/95 border border-[#48DFFF]/35 holo-card flex flex-col gap-2">
             <div className="flex items-center justify-between text-xs font-tech">
-              <span className="text-amber-300">STATUS LAPISAN KEAMANAN {doorIdx + 1}/3</span>
+              <span className="text-amber-200 font-bold">STATUS LAPISAN KEAMANAN {doorIdx + 1}/3</span>
               <span
                 className={
-                  doorDone[doorIdx] ? 'text-emerald-300 font-bold' : 'text-rose-400 font-bold'
+                  doorDone[doorIdx] ? 'text-emerald-300 font-bold' : 'text-rose-300 font-bold'
                 }
               >
                 {doorDone[doorIdx] ? 'TERBUKA 🔓' : `TERKUNCI (${progressPct}%)`}
               </span>
             </div>
 
-            <div className="w-full h-2.5 bg-slate-800 overflow-hidden">
+            <div className="w-full h-2.5 bg-[#0B172D] border border-[#48DFFF]/25 overflow-hidden">
               <div
                 className="h-full bg-gradient-to-r from-[#48DFFF] to-emerald-400 transition-all duration-150"
                 style={{ width: `${progressPct}%` }}
@@ -2573,8 +2862,8 @@ const SimulatorSinyalSirkuitModule: React.FC<{ onComplete: () => void }> = ({ on
               <div
                 className={`py-1 border ${
                   progressPct >= 33
-                    ? 'border-emerald-400 bg-emerald-500/20 text-emerald-300'
-                    : 'border-slate-700 text-slate-400'
+                    ? 'border-emerald-400 bg-emerald-500/20 text-emerald-200 font-bold'
+                    : 'border-[#48DFFF]/35 bg-[#0B1426] text-[#E2E8F0]'
                 }`}
               >
                 SELOT 1 {progressPct >= 33 ? '✓' : '🔒'}
@@ -2582,8 +2871,8 @@ const SimulatorSinyalSirkuitModule: React.FC<{ onComplete: () => void }> = ({ on
               <div
                 className={`py-1 border ${
                   progressPct >= 66
-                    ? 'border-emerald-400 bg-emerald-500/20 text-emerald-300'
-                    : 'border-slate-700 text-slate-400'
+                    ? 'border-emerald-400 bg-emerald-500/20 text-emerald-200 font-bold'
+                    : 'border-[#48DFFF]/35 bg-[#0B1426] text-[#E2E8F0]'
                 }`}
               >
                 SELOT 2 {progressPct >= 66 ? '✓' : '🔒'}
@@ -2591,8 +2880,8 @@ const SimulatorSinyalSirkuitModule: React.FC<{ onComplete: () => void }> = ({ on
               <div
                 className={`py-1 border ${
                   doorDone[doorIdx]
-                    ? 'border-emerald-400 bg-emerald-500/20 text-emerald-300'
-                    : 'border-slate-700 text-slate-400'
+                    ? 'border-emerald-400 bg-emerald-500/20 text-emerald-200 font-bold'
+                    : 'border-[#48DFFF]/35 bg-[#0B1426] text-[#E2E8F0]'
                 }`}
               >
                 SELOT 3 {doorDone[doorIdx] ? '✓' : '🔒'}
@@ -2610,7 +2899,7 @@ const SimulatorSinyalSirkuitModule: React.FC<{ onComplete: () => void }> = ({ on
             )}
 
             {doorDone.every(Boolean) && (
-              <p className="text-xs font-body text-emerald-300 text-center pt-1">
+              <p className="text-xs font-body text-emerald-200 text-center pt-1">
                 🔓 Ketiga lapisan gerbang baja terbuka! Klik <strong>LANJUTKAN CERITA</strong> di kanan atas.
               </p>
             )}
@@ -2761,12 +3050,12 @@ const SectorTwoStory: React.FC = () => {
 
         {/* HINT STRIP RINGKAS */}
         {scene.moduleHint && (
-          <div className="relative z-20 shrink-0 px-3 py-1 bg-[#09152B]/90 border-b border-[#48DFFF]/20 flex items-center justify-between gap-2 text-[11px] font-body text-[#CBD5E1]">
+          <div className="relative z-20 shrink-0 px-3 py-1 bg-[#09152B]/90 border-b border-[#48DFFF]/25 flex items-center justify-between gap-2 text-[11px] font-body text-[#F1F5F9]">
             <span className="truncate">
               <strong className="text-[#48DFFF] font-tech mr-1.5">[INSTRUKSI]:</strong>
               {scene.moduleHint}
             </span>
-            <span className="shrink-0 font-tech text-[10px] text-[#94A3B8]">
+            <span className="shrink-0 font-tech text-[10px] text-[#BAE6FD]">
               {currentStep + 1}/{sektor2Sequence.length}
             </span>
           </div>
@@ -2774,7 +3063,9 @@ const SectorTwoStory: React.FC = () => {
 
         {/* AREA MODUL INTERAKTIF NATIVE REACT */}
         <main className="relative z-10 flex-1 w-full h-full p-1.5 sm:p-2.5 overflow-hidden">
-          <div className="w-full h-full holo-shell border border-[#48DFFF]/50 bg-[#070E1C]/80 overflow-hidden relative shadow-[0_0_30px_rgba(7,14,28,0.9)]">
+          <div className="w-full h-full holo-shell border border-[#48DFFF]/55 bg-[#070E1C]/85 overflow-hidden relative shadow-[0_0_34px_rgba(72,223,255,0.14)]">
+            <HoloPanelFX accent={isCurrentModuleDone ? 'emerald' : 'cyan'} />
+            <HudCorners color={isCurrentModuleDone ? 'emerald' : 'cyan'} size="md" />
             {scene.moduleId === 'ar-book-tan' && (
               <ArBookTanModule onComplete={() => markModuleCompleted('ar-book-tan')} />
             )}
@@ -3617,12 +3908,12 @@ export const StoryLevel: React.FC = () => {
 
         <div
           key={activeShakeKey}
-          className={`relative z-10 w-full max-w-6xl h-auto lg:h-full lg:max-h-[690px] my-auto lg:my-0 bg-[#0B1426]/92 backdrop-blur-xl border border-[#48DFFF]/45 p-3 sm:p-4 shadow-[0_0_50px_rgba(7,14,28,0.92)] flex flex-col justify-between overflow-visible lg:overflow-hidden holo-shell ${
+          className={`relative z-10 w-full max-w-6xl h-auto lg:h-full lg:max-h-[690px] my-auto lg:my-0 bg-[#0B1426]/92 backdrop-blur-xl border border-[#48DFFF]/50 p-3 sm:p-4 shadow-[0_0_50px_rgba(72,223,255,0.16)] flex flex-col justify-between overflow-visible lg:overflow-hidden holo-shell ${
             activeShakeKey > 0 && hasActiveHint ? 'trigoverse-shake' : ''
           }`}
         >
+          <HoloPanelFX accent={hasActiveHint ? 'red' : 'cyan'} withGrid={false} />
           <HudCorners color="cyan" size="md" />
-          <div className="pointer-events-none absolute top-0 left-12 right-12 h-[1.5px] bg-gradient-to-r from-[#3978F6] via-[#48DFFF] to-[#D946EF]"></div>
 
           {/* HEADER TELEMETRI KOMPAK */}
           <header className="relative z-10 w-full flex items-center justify-between gap-2 border-b border-[#48DFFF]/25 pb-2 mb-2 shrink-0">
@@ -3754,7 +4045,7 @@ export const StoryLevel: React.FC = () => {
                           <span className="px-2 py-0.5 bg-[#48DFFF]/15 border border-[#48DFFF]/50 text-[#48DFFF] font-heading font-bold text-xs sm:text-sm tracking-wider">
                             sin(45°)
                           </span>
-                          <span className="font-tech text-[10px] text-[#94A3B8] tracking-widest">
+                          <span className="font-tech text-[10px] text-[#BAE6FD] tracking-widest">
                             REG-01 // SINUS
                           </span>
                         </div>
@@ -3851,7 +4142,7 @@ export const StoryLevel: React.FC = () => {
                           <span className="px-2 py-0.5 bg-[#D946EF]/15 border border-[#D946EF]/50 text-[#F5D0FE] font-heading font-bold text-xs sm:text-sm tracking-wider">
                             cos(45°)
                           </span>
-                          <span className="font-tech text-[10px] text-[#94A3B8] tracking-widest">
+                          <span className="font-tech text-[10px] text-[#F5D0FE] tracking-widest">
                             REG-02 // KOSINUS
                           </span>
                         </div>
@@ -4009,7 +4300,7 @@ export const StoryLevel: React.FC = () => {
                   {/* Tahap Sebelum Dibagi */}
                   <div className="relative z-10 lg:col-span-4 flex flex-col items-center justify-between bg-[#070F1F]/90 border border-[#48DFFF]/30 holo-card p-2.5">
                     <HudCorners color="cyan" />
-                    <div className="w-full flex items-center justify-between font-tech text-[10px] text-[#94A3B8] border-b border-[#48DFFF]/20 pb-1">
+                    <div className="w-full flex items-center justify-between font-tech text-[10px] text-[#BAE6FD] border-b border-[#48DFFF]/20 pb-1">
                       <span>STAGE-01 // SAMA SISI</span>
                       <span className="text-[#48DFFF]">SISI = 2</span>
                     </div>
@@ -4038,7 +4329,7 @@ export const StoryLevel: React.FC = () => {
                   {/* Tahap Sesudah Dibagi */}
                   <div className="relative z-10 lg:col-span-4 flex flex-col items-center justify-between bg-[#070F1F]/90 border border-[#D946EF]/35 holo-card p-2.5">
                     <HudCorners color="magenta" />
-                    <div className="w-full flex items-center justify-between font-tech text-[10px] text-[#94A3B8] border-b border-[#D946EF]/20 pb-1">
+                    <div className="w-full flex items-center justify-between font-tech text-[10px] text-[#F5D0FE] border-b border-[#D946EF]/20 pb-1">
                       <span>STAGE-02 // SIKU-SIKU</span>
                       <span className="text-[#F5D0FE]">ALAS = 1</span>
                     </div>
@@ -4192,16 +4483,16 @@ export const StoryLevel: React.FC = () => {
                     </div>
 
                     {/* REF-00: sin(30°) */}
-                    <div className="relative z-10 bg-[#070F1F]/95 border border-[#64748B]/45 holo-card px-2.5 sm:px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 font-body text-xs lg:text-sm text-[#FFFFFF]">
+                    <div className="relative z-10 bg-[#070F1F]/95 border border-[#7DD3FC]/40 holo-card px-2.5 sm:px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 font-body text-xs lg:text-sm text-[#FFFFFF]">
                       <div className="flex items-center gap-2">
-                        <span className="px-2 py-0.5 bg-[#64748B]/20 border border-[#94A3B8]/50 text-[#E2E8F0] font-heading font-bold text-xs tracking-wider">
+                        <span className="px-2 py-0.5 bg-[#48DFFF]/15 border border-[#7DD3FC]/55 text-[#F1F5F9] font-heading font-bold text-xs tracking-wider">
                           sin(30°)
                         </span>
                         <MathFraction top="Depan" bottom="Miring" lineClassName="border-[#E2E8F0]/80" />
                         <span>=</span>
                         <MathFraction top="1" bottom="2" lineClassName="border-[#E2E8F0]/80" />
                       </div>
-                      <span className="font-tech text-[10px] text-[#94A3B8] tracking-widest">REF-00 // CONTOH</span>
+                      <span className="font-tech text-[10px] text-[#BAE6FD] tracking-widest">REF-00 // CONTOH</span>
                     </div>
 
                     {/* EQ-01: sin(60°) */}
@@ -4418,10 +4709,10 @@ export const StoryLevel: React.FC = () => {
                   <div className="pointer-events-none absolute inset-0 space-grid-overlay opacity-20" />
                   <HudCorners color="cyan" size="md" />
 
-                  <div className="relative z-10 flex items-center justify-between gap-2 border-b border-[#48DFFF]/20 pb-2 mb-3 font-tech text-[10px] sm:text-[11px] text-[#94A3B8]">
+                  <div className="relative z-10 flex items-center justify-between gap-2 border-b border-[#48DFFF]/20 pb-2 mb-3 font-tech text-[10px] sm:text-[11px] text-[#E2E8F0]">
                     <div className="flex items-center gap-2">
                       <span className="w-2 h-2 rounded-full bg-[#48DFFF] animate-pulse" />
-                      <span className="text-[#CBD5E1] tracking-widest">LOOKUP-TABLE // NILAI EKSAK</span>
+                      <span className="text-[#F1F5F9] tracking-widest">LOOKUP-TABLE // NILAI EKSAK</span>
                     </div>
                     <span className="text-[#48DFFF]">KUADRAN I (0°–90°)</span>
                   </div>
@@ -4492,10 +4783,10 @@ export const StoryLevel: React.FC = () => {
                   <HudCorners color="cyan" size="md" />
 
                   {/* Telemetry Header Bar */}
-                  <div className="relative z-10 flex items-center justify-between gap-2 border-b border-[#48DFFF]/20 pb-2 mb-3.5 font-tech text-[10px] sm:text-[11px] text-[#94A3B8]">
+                  <div className="relative z-10 flex items-center justify-between gap-2 border-b border-[#48DFFF]/20 pb-2 mb-3.5 font-tech text-[10px] sm:text-[11px] text-[#E2E8F0]">
                     <div className="flex items-center gap-2">
                       <span className="w-2 h-2 rounded-full bg-[#48DFFF] animate-pulse" />
-                      <span className="text-[#CBD5E1] tracking-widest">INDEX-REGISTER // MATRIX</span>
+                      <span className="text-[#F1F5F9] tracking-widest">INDEX-REGISTER // MATRIX</span>
                     </div>
                     <span className="tracking-wider text-[#48DFFF]">θ ∈ &#123;0°, 30°, 45°, 60°, 90°&#125;</span>
                   </div>
@@ -4504,7 +4795,7 @@ export const StoryLevel: React.FC = () => {
                   <div className="relative z-10 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-5 mb-3.5">
                     <div className="relative inline-flex items-center gap-3.5 px-5 py-2 bg-[#060C18] border border-[#48DFFF]/45 holo-card shadow-[inset_0_0_18px_rgba(72,223,255,0.08)]">
                       <HudCorners color="cyan" />
-                      <span className="font-tech text-[11px] sm:text-xs tracking-[0.18em] text-[#94A3B8] uppercase">
+                      <span className="font-tech text-[11px] sm:text-xs tracking-[0.18em] text-[#BAE6FD] uppercase">
                         RUMUS POLA
                       </span>
                       <span className="h-6 w-[1px] bg-[#48DFFF]/25" />
@@ -4513,7 +4804,7 @@ export const StoryLevel: React.FC = () => {
                       </div>
                     </div>
 
-                    <p className="font-body text-xs sm:text-sm text-[#CBD5E1] text-center sm:text-left max-w-sm leading-relaxed">
+                    <p className="font-body text-xs sm:text-sm text-[#E2E8F0] text-center sm:text-left max-w-sm leading-relaxed">
                       Substitusikan indeks <strong className="text-[#48DFFF] font-semibold">n</strong> secara berurutan ke dalam rumus untuk memperoleh nilai eksak setiap sudut:
                     </p>
                   </div>
@@ -4529,7 +4820,7 @@ export const StoryLevel: React.FC = () => {
                           <span className="px-2 py-0.5 bg-[#48DFFF]/15 border border-[#48DFFF]/50 text-[#48DFFF] font-heading font-bold text-xs sm:text-sm tracking-wider">
                             sin θ
                           </span>
-                          <span className="font-tech text-[10px] sm:text-[11px] text-[#94A3B8] tracking-widest">
+                          <span className="font-tech text-[10px] sm:text-[11px] text-[#BAE6FD] tracking-widest">
                             REG-01 // NAIK
                           </span>
                         </div>
@@ -4553,11 +4844,11 @@ export const StoryLevel: React.FC = () => {
                                   : 'border-[#48DFFF]/25 bg-[#0B172D] hover:border-[#48DFFF]/70'
                               }`}
                             >
-                              <span className="w-full py-1 text-center font-tech text-[10px] sm:text-[11px] text-[#CBD5E1] bg-[#060C18] border-b border-[#48DFFF]/20">
+                              <span className="w-full py-1 text-center font-tech text-[10px] sm:text-[11px] text-[#F1F5F9] bg-[#060C18] border-b border-[#48DFFF]/20">
                                 {item.deg}
                               </span>
                               <div className="py-1.5 flex flex-col items-center justify-center">
-                                <span className="font-tech text-[9px] text-[#48DFFF]/80 leading-none mb-0.5">n</span>
+                                <span className="font-tech text-[9px] text-[#7DD3FC] leading-none mb-0.5">n</span>
                                 <span className="font-heading font-bold text-sm sm:text-base text-[#FFFFFF] leading-none">
                                   {item.sinN}
                                 </span>
@@ -4577,7 +4868,7 @@ export const StoryLevel: React.FC = () => {
                           <span className="px-2 py-0.5 bg-[#D946EF]/15 border border-[#D946EF]/50 text-[#F5D0FE] font-heading font-bold text-xs sm:text-sm tracking-wider">
                             cos θ
                           </span>
-                          <span className="font-tech text-[10px] sm:text-[11px] text-[#94A3B8] tracking-widest">
+                          <span className="font-tech text-[10px] sm:text-[11px] text-[#F5D0FE] tracking-widest">
                             REG-02 // TURUN
                           </span>
                         </div>
@@ -4601,11 +4892,11 @@ export const StoryLevel: React.FC = () => {
                                   : 'border-[#D946EF]/25 bg-[#120D26] hover:border-[#D946EF]/70'
                               }`}
                             >
-                              <span className="w-full py-1 text-center font-tech text-[10px] sm:text-[11px] text-[#CBD5E1] bg-[#060C18] border-b border-[#D946EF]/20">
+                              <span className="w-full py-1 text-center font-tech text-[10px] sm:text-[11px] text-[#F1F5F9] bg-[#060C18] border-b border-[#D946EF]/20">
                                 {item.deg}
                               </span>
                               <div className="py-1.5 flex flex-col items-center justify-center">
-                                <span className="font-tech text-[9px] text-[#F5D0FE]/80 leading-none mb-0.5">n</span>
+                                <span className="font-tech text-[9px] text-[#F5D0FE] leading-none mb-0.5">n</span>
                                 <span className="font-heading font-bold text-sm sm:text-base text-[#FFFFFF] leading-none">
                                   {item.cosN}
                                 </span>
@@ -4633,7 +4924,7 @@ export const StoryLevel: React.FC = () => {
                           />{' '}
                           = <strong className="text-[#48DFFF]">{renderExactFromN(CHEATCODE_ANGLES[selectedCheatIdx].sinN)}</strong>
                         </span>
-                        <span className="text-[#64748B] hidden sm:inline">|</span>
+                        <span className="text-[#BAE6FD] hidden sm:inline">|</span>
                         <span className="inline-flex items-center gap-1.5 text-[#FFFFFF]">
                           <strong className="text-[#F5D0FE]">cos {CHEATCODE_ANGLES[selectedCheatIdx].deg}</strong> ={' '}
                           <MathFraction
@@ -4645,7 +4936,7 @@ export const StoryLevel: React.FC = () => {
                         </span>
                       </>
                     ) : (
-                      <span className="font-tech text-[11px] sm:text-xs text-[#94A3B8] tracking-wider text-center">
+                      <span className="font-tech text-[11px] sm:text-xs text-[#BAE6FD] tracking-wider text-center">
                         KETUK SALAH SATU SLOT SUDUT (0°–90°) UNTUK UJI SUBSTITUSI RUMUS
                       </span>
                     )}
@@ -4930,12 +5221,12 @@ export const StoryLevel: React.FC = () => {
         <SpaceCyberStyles />
         <SpaceBackground imageSrc={currentScene.bg || '/assets/bg-kabin-hologram1.jpg'} />
         
-        <header className="relative z-10 shrink-0 px-3.5 py-2.5 lg:px-6 border-b border-[#48DFFF]/30 bg-[#0B1426]/92 backdrop-blur-xl flex justify-between items-center gap-2 pt-[max(0.65rem,env(safe-area-inset-top))]">
+        <header className="relative z-10 shrink-0 px-3.5 py-2.5 lg:px-6 border-b border-[#48DFFF]/35 bg-[#0B1426]/92 backdrop-blur-xl flex justify-between items-center gap-2 pt-[max(0.65rem,env(safe-area-inset-top))]">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className={`w-8 h-8 sm:w-9 sm:h-9 shrink-0 holo-card border flex items-center justify-center transition-colors ${
               scanStatusAlert
-                ? 'border-[#FF2D55] bg-[#3B0A18] text-[#FF859D]'
-                : 'border-[#48DFFF]/60 bg-[#111D32] text-[#48DFFF]'
+                ? 'border-[#FF2D55] bg-[#3B0A18] text-[#FF9EB5]'
+                : 'border-[#48DFFF]/70 bg-[#111D32] text-[#48DFFF]'
             }`}>
               <Activity className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
@@ -4943,13 +5234,13 @@ export const StoryLevel: React.FC = () => {
               <h1 className="font-heading font-bold text-xs sm:text-sm lg:text-base text-[#FFFFFF] tracking-wider uppercase truncate">
                 PEMANTAU SINYAL RADAR TRIGOVERSE
               </h1>
-              <p className="text-[10px] sm:text-xs text-[#48DFFF] font-tech uppercase truncate">
+              <p className="text-[10px] sm:text-xs text-[#7DD3FC] font-tech uppercase truncate">
                 STATUS MISI: {isSimulationComplete ? 'SELESAI' : 'PEMINDAIAN AKTIF'}
               </p>
             </div>
           </div>
           <div className="flex items-center gap-2 shrink-0" aria-label="Kemajuan sasaran radar">
-            <span className="font-tech text-xs text-[#CBD5E1] hidden sm:inline">SASARAN TERKUNCI:</span>
+            <span className="font-tech text-xs text-[#F1F5F9] hidden sm:inline">SASARAN TERKUNCI:</span>
             {radarTargets.map((t, i) => (
               <div
                 key={i}
@@ -4957,7 +5248,7 @@ export const StoryLevel: React.FC = () => {
                 className={`w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full border transition-all ${
                   t.found
                     ? 'border-[#48DFFF] bg-[#48DFFF] shadow-[0_0_10px_rgba(72,223,255,0.65)]'
-                    : 'border-[#64748B] bg-[#111D32]'
+                    : 'border-[#7DD3FC]/65 bg-[#111D32]'
                 }`}
               ></div>
             ))}
@@ -4972,37 +5263,82 @@ export const StoryLevel: React.FC = () => {
           }`}
         >
           {/* PANEL RADAR SUDUT */}
-          <section className={`bg-[#091326]/95 p-3 lg:p-4 flex flex-col justify-between items-center border transition-colors relative overflow-visible lg:overflow-hidden holo-card gap-2.5 lg:gap-3 ${
+          <section className={`bg-[#091326]/95 p-3 lg:p-4 flex flex-col justify-between items-center border transition-colors relative overflow-hidden holo-card gap-2 lg:gap-2.5 shadow-[0_0_28px_rgba(72,223,255,0.14)] ${
             scanStatusAlert
               ? 'border-[#FF2D55]'
-              : 'border-[#48DFFF]/40'
+              : 'border-[#48DFFF]/50'
           }`}>
+            <HoloPanelFX accent={scanStatusAlert ? 'red' : 'cyan'} />
             <HudCorners color={scanStatusAlert ? 'red' : 'cyan'} size="md" />
-            <div className="w-full flex items-center justify-between gap-2 border-b border-[#48DFFF]/20 pb-2">
+
+            <div className="relative z-10 w-full flex items-center justify-between gap-2 border-b border-[#48DFFF]/25 pb-2">
               <div className="flex items-center gap-2">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#48DFFF] animate-pulse" />
-                <h2 className="font-ui font-bold text-xs lg:text-sm text-[#48DFFF] tracking-wider uppercase">PENGATUR SUDUT θ</h2>
+                <span className="w-2 h-2 rounded-full bg-[#48DFFF] animate-pulse" />
+                <h2 className="font-ui font-bold text-xs lg:text-sm text-[#7DD3FC] tracking-wider uppercase">PENGATUR SUDUT θ</h2>
               </div>
-              <span className="font-body text-xs lg:text-sm font-semibold text-[#FFFFFF] bg-[#060C18] px-2.5 py-0.5 border border-[#48DFFF]/40">
+              <span className="font-body text-xs lg:text-sm font-semibold text-[#FFFFFF] bg-[#060C18] px-2.5 py-0.5 border border-[#48DFFF]/50">
                 {mode.toLowerCase()}({angle}°) = <MathText text={formatTrigValue(mode, angle)} />
               </span>
             </div>
 
+            {/* KOTAK PERINTAH TARGET (DIPINDAH KE PENGATUR SUDUT + TANDA PERINTAH) */}
+            <div
+              className={`relative z-10 w-full px-3 py-2 holo-card border flex flex-wrap sm:flex-nowrap items-center gap-2 ${
+                isSimulationComplete
+                  ? 'bg-emerald-950/55 border-emerald-400/75'
+                  : 'bg-[#060E1F]/95 border-amber-300/75 shadow-[0_0_16px_rgba(251,191,36,0.14)]'
+              }`}
+            >
+              <span
+                className={`shrink-0 inline-flex items-center gap-1 px-2 py-0.5 border font-tech text-[10px] tracking-wider font-bold ${
+                  isSimulationComplete
+                    ? 'bg-emerald-400/20 border-emerald-300 text-emerald-200'
+                    : 'bg-amber-400/20 border-amber-300 text-amber-200'
+                }`}
+              >
+                <Terminal className="w-3 h-3" />
+                {isSimulationComplete ? 'SELESAI' : 'PERINTAH'}
+              </span>
+              <p className="text-xs lg:text-sm font-body text-[#FFFFFF] leading-snug">
+                <strong className="text-[#7DD3FC]">
+                  Target ({currentTarget ? currentTarget.name : 'SELESAI'}):
+                </strong>{' '}
+                {isSimulationComplete ? (
+                  <span className="text-emerald-200 font-semibold">Semua sasaran telah ditemukan.</span>
+                ) : (
+                  <>
+                    Pilih fungsi dan sudut agar{' '}
+                    <span className="inline-block text-[#FFD0DC] font-bold bg-[#3B0A18]/80 px-1.5 py-0.5 border border-[#FF2D55]/60 rounded">
+                      <MathText text={currentTarget?.mathText ?? ''} />
+                    </span>
+                  </>
+                )}
+              </p>
+            </div>
+
             {scanStatusAlert && (
-              <div className="w-full px-3 py-1 holo-card bg-[#3B0A18] border border-[#FF2D55] text-[#FFD0D9] font-ui font-semibold text-xs text-center">
+              <div className="relative z-10 w-full px-3 py-1 holo-card bg-[#3B0A18] border border-[#FF2D55] text-[#FFD0D9] font-ui font-semibold text-xs text-center">
                 Sinyal belum tepat — periksa bantuan di bawah
               </div>
             )}
             
-            <div className="w-full flex lg:flex-col items-center justify-around lg:justify-center gap-3 my-auto">
-              <div className={`relative w-32 h-32 sm:w-36 sm:h-36 lg:w-52 lg:h-52 aspect-square shrink-0 rounded-full border-2 flex items-center justify-center transition-colors bg-[#070E1C] ${
+            <div className="relative z-10 w-full flex lg:flex-col items-center justify-around lg:justify-center gap-3 my-auto">
+              <div className={`relative w-32 h-32 sm:w-36 sm:h-36 lg:w-44 lg:h-44 xl:w-48 xl:h-48 aspect-square shrink-0 rounded-full border-2 flex items-center justify-center transition-colors bg-[#070E1C] overflow-hidden ${
                 scanStatusAlert
-                  ? 'border-[#FF2D55] shadow-[0_0_24px_rgba(255,45,85,0.3)]'
-                  : 'border-[#48DFFF]/60 shadow-[0_0_24px_rgba(72,223,255,0.18)]'
+                  ? 'border-[#FF2D55] shadow-[0_0_26px_rgba(255,45,85,0.35)]'
+                  : 'border-[#48DFFF]/70 shadow-[0_0_26px_rgba(72,223,255,0.22)]'
               }`}>
-                <div className={`absolute inset-0 rounded-full border border-dashed opacity-50 animate-[spin_14s_linear_infinite] ${scanStatusAlert ? 'border-[#FF2D55]' : 'border-[#48DFFF]'}`}></div>
-                <div className="w-24 h-24 sm:w-28 sm:h-28 lg:w-40 lg:h-40 aspect-square rounded-full border border-[#48DFFF]/25 flex items-center justify-center">
-                  <div className="w-14 h-14 sm:w-16 sm:h-16 lg:w-24 lg:h-24 aspect-square rounded-full border border-[#48DFFF]/25" />
+                <div
+                  className="pointer-events-none absolute inset-0 rounded-full animate-[spin_6s_linear_infinite]"
+                  style={{
+                    background: scanStatusAlert
+                      ? 'conic-gradient(from 0deg, rgba(255,45,85,0.22) 0deg, rgba(255,45,85,0.04) 45deg, transparent 70deg)'
+                      : 'conic-gradient(from 0deg, rgba(72,223,255,0.22) 0deg, rgba(72,223,255,0.04) 45deg, transparent 70deg)',
+                  }}
+                />
+                <div className={`absolute inset-1 rounded-full border border-dashed opacity-55 animate-[spin_14s_linear_infinite] ${scanStatusAlert ? 'border-[#FF2D55]' : 'border-[#48DFFF]'}`}></div>
+                <div className="w-24 h-24 sm:w-28 sm:h-28 lg:w-32 lg:h-32 xl:w-36 xl:h-36 aspect-square rounded-full border border-[#48DFFF]/30 flex items-center justify-center">
+                  <div className="w-14 h-14 sm:w-16 sm:h-16 lg:w-20 lg:h-20 aspect-square rounded-full border border-[#48DFFF]/30" />
                 </div>
                 
                 <span className="absolute right-1.5 lg:right-2 top-1/2 -translate-y-1/2 font-tech text-[9px] lg:text-[10px] text-[#FFFFFF]">0°</span>
@@ -5011,14 +5347,33 @@ export const StoryLevel: React.FC = () => {
                 <span className="absolute bottom-1 lg:bottom-1.5 left-1/2 -translate-x-1/2 font-tech text-[9px] lg:text-[10px] text-[#FFFFFF]">270°</span>
 
                 <svg viewBox="0 0 100 100" className="absolute inset-0 w-full h-full pointer-events-none">
-                  <line x1="6" y1="50" x2="94" y2="50" stroke="rgba(72,223,255,0.25)" strokeWidth="0.6" />
-                  <line x1="50" y1="6" x2="50" y2="94" stroke="rgba(72,223,255,0.25)" strokeWidth="0.6" />
+                  {[0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330].map((deg) => {
+                    const rTick = (deg * Math.PI) / 180;
+                    const x1 = 50 + 43 * Math.cos(rTick);
+                    const y1 = 50 - 43 * Math.sin(rTick);
+                    const x2 = 50 + 48 * Math.cos(rTick);
+                    const y2 = 50 - 48 * Math.sin(rTick);
+                    return (
+                      <line
+                        key={deg}
+                        x1={x1}
+                        y1={y1}
+                        x2={x2}
+                        y2={y2}
+                        stroke="#48DFFF"
+                        strokeOpacity={deg % 90 === 0 ? '0.75' : '0.3'}
+                        strokeWidth={deg % 90 === 0 ? '1.1' : '0.7'}
+                      />
+                    );
+                  })}
+                  <line x1="6" y1="50" x2="94" y2="50" stroke="rgba(72,223,255,0.28)" strokeWidth="0.6" />
+                  <line x1="50" y1="6" x2="50" y2="94" stroke="rgba(72,223,255,0.28)" strokeWidth="0.6" />
                   <line
                     x1={tipX}
                     y1="50"
                     x2={tipX}
                     y2={tipY}
-                    stroke={mode === 'SIN' ? '#48DFFF' : 'rgba(72,223,255,0.25)'}
+                    stroke={mode === 'SIN' ? '#48DFFF' : 'rgba(72,223,255,0.35)'}
                     strokeWidth={mode === 'SIN' ? '2.2' : '0.8'}
                     strokeDasharray={mode === 'SIN' ? undefined : '2,2'}
                   />
@@ -5027,7 +5382,7 @@ export const StoryLevel: React.FC = () => {
                     y1={tipY}
                     x2={tipX}
                     y2={tipY}
-                    stroke={mode === 'COS' ? '#D946EF' : 'rgba(217,70,239,0.25)'}
+                    stroke={mode === 'COS' ? '#D946EF' : 'rgba(217,70,239,0.35)'}
                     strokeWidth={mode === 'COS' ? '2.2' : '0.8'}
                     strokeDasharray={mode === 'COS' ? undefined : '2,2'}
                   />
@@ -5037,23 +5392,25 @@ export const StoryLevel: React.FC = () => {
                     x2={tipX}
                     y2={tipY}
                     stroke={mode === 'SIN' ? '#48DFFF' : '#D946EF'}
-                    strokeWidth="1.8"
+                    strokeWidth="1.9"
                   />
                   <circle
                     cx={tipX}
                     cy={tipY}
-                    r="3.2"
+                    r="3.4"
                     fill={mode === 'SIN' ? '#48DFFF' : '#D946EF'}
+                    stroke="#FFFFFF"
+                    strokeWidth="0.8"
                   />
                 </svg>
                 
-                <div className="absolute z-20 w-11 h-11 sm:w-12 sm:h-12 lg:w-14 lg:h-14 aspect-square flex items-center justify-center bg-[#0B1426] rounded-full border border-[#48DFFF]/55">
+                <div className="absolute z-20 w-11 h-11 sm:w-12 sm:h-12 lg:w-14 lg:h-14 aspect-square flex items-center justify-center bg-[#0B1426] rounded-full border border-[#48DFFF]/70 shadow-[0_0_14px_rgba(72,223,255,0.28)]">
                   <div className="text-xs sm:text-sm lg:text-base font-bold font-heading text-[#FFFFFF]">{angle}°</div>
                 </div>
               </div>
 
               <div className="flex lg:hidden flex-col gap-2 flex-1 max-w-[175px]">
-                <span className="font-tech text-[10px] text-[#CBD5E1] tracking-wider text-center">FUNGSI RADAR</span>
+                <span className="font-tech text-[10px] text-[#BAE6FD] tracking-wider text-center">FUNGSI RADAR</span>
                 <button
                   type="button"
                   onClick={() => {
@@ -5066,7 +5423,7 @@ export const StoryLevel: React.FC = () => {
                   className={`space-btn w-full py-2.5 font-ui text-xs font-bold border cursor-pointer ${
                     mode === 'SIN'
                       ? 'bg-[#48DFFF]/25 border-[#48DFFF] text-[#FFFFFF] shadow-[0_0_15px_rgba(72,223,255,0.28)]'
-                      : 'bg-[#070E1C] border-[#64748B]/50 text-[#CBD5E1]'
+                      : 'bg-[#070E1C] border-[#48DFFF]/45 text-[#E2E8F0]'
                   }`}
                 >
                   sin(θ)
@@ -5083,7 +5440,7 @@ export const StoryLevel: React.FC = () => {
                   className={`space-btn w-full py-2.5 font-ui text-xs font-bold border cursor-pointer ${
                     mode === 'COS'
                       ? 'bg-[#D946EF]/25 border-[#D946EF] text-[#FFFFFF] shadow-[0_0_15px_rgba(217,70,239,0.28)]'
-                      : 'bg-[#070E1C] border-[#64748B]/50 text-[#CBD5E1]'
+                      : 'bg-[#070E1C] border-[#D946EF]/45 text-[#E2E8F0]'
                   }`}
                 >
                   cos(θ)
@@ -5091,9 +5448,9 @@ export const StoryLevel: React.FC = () => {
               </div>
             </div>
 
-            <div className="w-full space-y-2 lg:space-y-2.5">
-              <div className="flex items-center justify-between font-tech text-[11px] sm:text-xs text-[#CBD5E1]">
-                <span>0°</span><span className="text-[#48DFFF]">GESER BESAR SUDUT θ</span><span>360°</span>
+            <div className="relative z-10 w-full space-y-2">
+              <div className="flex items-center justify-between font-tech text-[11px] sm:text-xs text-[#E2E8F0]">
+                <span>0°</span><span className="text-[#7DD3FC] font-bold">GESER BESAR SUDUT θ</span><span>360°</span>
               </div>
               <input 
                 type="range" min="0" max="360" step="1" 
@@ -5112,7 +5469,7 @@ export const StoryLevel: React.FC = () => {
                   type="button"
                   disabled={isSimulationComplete}
                   onClick={() => adjustAngle(-5)}
-                  className="space-btn py-1.5 bg-[#111D32] border border-[#48DFFF]/40 text-[#E2E8F0] hover:border-[#48DFFF] hover:text-white font-tech text-xs cursor-pointer"
+                  className="space-btn py-1.5 bg-[#111D32] border border-[#48DFFF]/45 text-[#F1F5F9] hover:border-[#48DFFF] hover:text-white font-tech text-xs cursor-pointer"
                 >
                   −5°
                 </button>
@@ -5120,7 +5477,7 @@ export const StoryLevel: React.FC = () => {
                   type="button"
                   disabled={isSimulationComplete}
                   onClick={() => adjustAngle(-1)}
-                  className="space-btn py-1.5 bg-[#111D32] border border-[#48DFFF]/40 text-[#E2E8F0] hover:border-[#48DFFF] hover:text-white font-tech text-xs cursor-pointer"
+                  className="space-btn py-1.5 bg-[#111D32] border border-[#48DFFF]/45 text-[#F1F5F9] hover:border-[#48DFFF] hover:text-white font-tech text-xs cursor-pointer"
                 >
                   −1°
                 </button>
@@ -5128,7 +5485,7 @@ export const StoryLevel: React.FC = () => {
                   type="button"
                   disabled={isSimulationComplete}
                   onClick={() => adjustAngle(1)}
-                  className="space-btn py-1.5 bg-[#111D32] border border-[#48DFFF]/40 text-[#E2E8F0] hover:border-[#48DFFF] hover:text-white font-tech text-xs cursor-pointer"
+                  className="space-btn py-1.5 bg-[#111D32] border border-[#48DFFF]/45 text-[#F1F5F9] hover:border-[#48DFFF] hover:text-white font-tech text-xs cursor-pointer"
                 >
                   +1°
                 </button>
@@ -5136,7 +5493,7 @@ export const StoryLevel: React.FC = () => {
                   type="button"
                   disabled={isSimulationComplete}
                   onClick={() => adjustAngle(5)}
-                  className="space-btn py-1.5 bg-[#111D32] border border-[#48DFFF]/40 text-[#E2E8F0] hover:border-[#48DFFF] hover:text-white font-tech text-xs cursor-pointer"
+                  className="space-btn py-1.5 bg-[#111D32] border border-[#48DFFF]/45 text-[#F1F5F9] hover:border-[#48DFFF] hover:text-white font-tech text-xs cursor-pointer"
                 >
                   +5°
                 </button>
@@ -5155,7 +5512,7 @@ export const StoryLevel: React.FC = () => {
                   className={`space-btn flex-1 py-2 font-ui text-xs lg:text-sm font-bold border cursor-pointer ${
                     mode === 'SIN'
                       ? 'bg-[#48DFFF]/25 border-[#48DFFF] text-[#FFFFFF] shadow-[0_0_15px_rgba(72,223,255,0.28)]'
-                      : 'bg-[#070E1C] border-[#64748B]/50 text-[#CBD5E1] hover:border-[#48DFFF]/60 hover:text-[#FFFFFF]'
+                      : 'bg-[#070E1C] border-[#48DFFF]/45 text-[#E2E8F0] hover:border-[#48DFFF] hover:text-[#FFFFFF]'
                   }`}
                 >
                   sin(θ)
@@ -5172,7 +5529,7 @@ export const StoryLevel: React.FC = () => {
                   className={`space-btn flex-1 py-2 font-ui text-xs lg:text-sm font-bold border cursor-pointer ${
                     mode === 'COS'
                       ? 'bg-[#D946EF]/25 border-[#D946EF] text-[#FFFFFF] shadow-[0_0_15px_rgba(217,70,239,0.28)]'
-                      : 'bg-[#070E1C] border-[#64748B]/50 text-[#CBD5E1] hover:border-[#D946EF]/60 hover:text-[#FFFFFF]'
+                      : 'bg-[#070E1C] border-[#D946EF]/45 text-[#E2E8F0] hover:border-[#D946EF] hover:text-[#FFFFFF]'
                   }`}
                 >
                   cos(θ)
@@ -5182,54 +5539,48 @@ export const StoryLevel: React.FC = () => {
           </section>
 
           {/* PANEL GRAFIK SINYAL */}
-          <section className={`bg-[#091326]/95 border flex flex-col p-3 lg:p-4 transition-colors relative overflow-visible lg:overflow-hidden lg:min-h-0 holo-card ${
+          <section className={`bg-[#091326]/95 border flex flex-col p-3 lg:p-4 transition-colors relative overflow-hidden lg:min-h-0 holo-card shadow-[0_0_28px_rgba(72,223,255,0.14)] ${
             scanStatusAlert
               ? 'border-[#FF2D55]'
-              : 'border-[#48DFFF]/40'
+              : 'border-[#48DFFF]/50'
           }`}>
+            <HoloPanelFX accent={scanStatusAlert ? 'red' : 'cyan'} />
             <HudCorners color={scanStatusAlert ? 'red' : 'cyan'} size="md" />
-            <div className="flex items-center justify-between gap-2 border-b border-[#48DFFF]/20 pb-1.5 mb-1.5">
+
+            <div className="relative z-10 flex items-center justify-between gap-2 border-b border-[#48DFFF]/25 pb-2 mb-2">
               <div className="flex items-center gap-2">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#48DFFF] animate-pulse" />
+                <span className="w-2 h-2 rounded-full bg-[#48DFFF] animate-pulse" />
                 <h2 className="font-ui font-bold text-[#FFFFFF] text-xs sm:text-sm lg:text-base tracking-wide uppercase">GRAFIK SINYAL RADAR</h2>
+                <span className="hidden sm:inline font-tech text-[10px] text-[#BAE6FD] tracking-widest">// WAVE-OSCILLOSCOPE</span>
               </div>
-              <span className={`font-tech text-[11px] sm:text-xs px-2 py-0.5 border ${
+              <span className={`font-tech text-[11px] sm:text-xs px-2 py-0.5 border font-bold ${
                 mode === 'SIN'
-                  ? 'border-[#48DFFF]/60 text-[#48DFFF] bg-[#48DFFF]/15'
-                  : 'border-[#D946EF]/60 text-[#F5D0FE] bg-[#D946EF]/15'
+                  ? 'border-[#48DFFF]/70 text-[#7DD3FC] bg-[#48DFFF]/15'
+                  : 'border-[#D946EF]/70 text-[#F5D0FE] bg-[#D946EF]/15'
               }`}>
                 y = {mode.toLowerCase()}(θ)
               </span>
             </div>
-            <p className="text-xs lg:text-sm font-body text-[#FFFFFF] mb-2">
-              Target ({currentTarget ? currentTarget.name : 'SELESAI'}):{' '}
-              {isSimulationComplete ? (
-                'Semua sasaran telah ditemukan.'
-              ) : (
-                <>
-                  Pilih fungsi dan sudut agar{' '}
-                  <span className="text-[#FF859D] font-bold">
-                    <MathText text={currentTarget?.mathText ?? ''} />
-                  </span>
-                </>
-              )}
-            </p>
             
-            <div className="h-[255px] sm:h-[280px] lg:h-auto lg:flex-1 shrink-0 lg:shrink w-full bg-[#060C18] border border-[#48DFFF]/35 holo-card relative overflow-hidden">
-               <canvas ref={canvasRef} width={600} height={300} className="w-full h-full block"></canvas>
+            <div className="relative z-10 h-[255px] sm:h-[280px] lg:h-auto lg:flex-1 shrink-0 lg:shrink w-full bg-[#060C18] border border-[#48DFFF]/45 holo-card overflow-hidden shadow-[inset_0_0_24px_rgba(72,223,255,0.08)]">
+              <canvas ref={canvasRef} width={600} height={300} className="w-full h-full block"></canvas>
+              <div className="pointer-events-none absolute inset-0 holo-scanlines opacity-40" />
+              <div className="pointer-events-none absolute top-1.5 right-2 font-tech text-[9px] text-[#BAE6FD] bg-[#070E1C]/85 px-1.5 py-0.5 border border-[#48DFFF]/30">
+                GRID: 0°–360° // LIVE
+              </div>
             </div>
             
-            <div className={`relative mt-2.5 p-2.5 lg:p-3 holo-card flex flex-col gap-1.5 transition-colors border ${
+            <div className={`relative z-10 mt-2.5 p-2.5 lg:p-3 holo-card flex flex-col gap-1.5 transition-colors border ${
               isSimulationComplete
                 ? 'bg-[#48DFFF]/15 border-[#48DFFF]/70'
                 : scanStatusAlert
                   ? 'bg-[#2D0D1A] border-[#FF2D55]'
-                  : 'bg-[#070F1F]/95 border-[#48DFFF]/35'
+                  : 'bg-[#070F1F]/95 border-[#48DFFF]/40'
             }`}>
               <HudCorners color={scanStatusAlert ? 'red' : 'cyan'} />
               <div className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5">
                 <div className="min-w-0 flex-1">
-                  <p className={`text-[10px] sm:text-[11px] font-tech tracking-wider ${scanStatusAlert ? 'text-[#FF859D]' : 'text-[#CBD5E1]'}`}>
+                  <p className={`text-[10px] sm:text-[11px] font-tech tracking-wider font-bold ${scanStatusAlert ? 'text-[#FFA6B8]' : 'text-[#BAE6FD]'}`}>
                     {scanStatusAlert ? 'PERINGATAN PEMINDAIAN' : 'STATUS PEMINDAIAN'}
                   </p>
                   <p className="text-xs lg:text-sm font-body font-medium text-[#FFFFFF] mt-0.5">
@@ -5256,7 +5607,7 @@ export const StoryLevel: React.FC = () => {
 
               {scanHintMsg && !isSimulationComplete && (
                 <div className="flex items-start gap-2 font-body text-xs text-[#FFFFFF] border-t border-[#FF2D55]/40 pt-1.5 leading-snug">
-                  <HelpCircle className="w-4 h-4 text-[#FF6B8B] shrink-0 mt-0.5" />
+                  <HelpCircle className="w-4 h-4 text-[#FF859D] shrink-0 mt-0.5" />
                   <span>{scanHintMsg}</span>
                 </div>
               )}
