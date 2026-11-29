@@ -397,7 +397,10 @@ export const SectorThreeStory: React.FC = () => {
   const badge = step.kind === 'story' ? getSpeakerBadge(step.speaker) : null;
 
   return (
-    <div className="w-full h-[100dvh] relative overflow-y-auto overflow-x-hidden bg-[#040914] text-[#FFFFFF] flex flex-col justify-between p-3 sm:p-5 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] select-none">
+    <div
+      onClick={step.kind === 'story' ? handleAdvanceStory : undefined}
+      className={`w-full h-[100dvh] relative overflow-y-auto overflow-x-hidden bg-[#040914] text-[#FFFFFF] flex flex-col justify-between p-3 sm:p-5 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] select-none ${step.kind === 'story' ? 'cursor-pointer' : ''}`}
+    >
       <SpaceCyberStyles />
       {step.kind === 'module' ? (
         <SpaceBackground imageSrc={step.bg} />
@@ -412,7 +415,7 @@ export const SectorThreeStory: React.FC = () => {
         </>
       ) : null}
 
-      <header className="relative z-20 shrink-0 flex flex-wrap items-center justify-between gap-2 border-b border-[#22D3EE]/35 pb-2.5 bg-[#040914]/80 backdrop-blur-md px-3 py-2 rounded-sm">
+      <header onClick={(event) => event.stopPropagation()} className="relative z-20 shrink-0 flex flex-wrap items-center justify-between gap-2 border-b border-[#22D3EE]/35 pb-2.5 bg-[#040914]/80 backdrop-blur-md px-3 py-2 rounded-sm">
         <div className="flex items-center gap-2 min-w-0">
           <button
             type="button"
@@ -508,7 +511,6 @@ export const SectorThreeStory: React.FC = () => {
           </div>
         ) : step.pureImage ? (
           <div
-            onClick={handleAdvanceStory}
             className="cursor-pointer flex flex-col items-center justify-between h-[78vh] gap-3"
           >
             <div className="flex-1 w-full min-h-0 flex items-center justify-center">
@@ -529,6 +531,9 @@ export const SectorThreeStory: React.FC = () => {
               <span>LANJUTKAN</span>
               <ChevronRight className="w-4 h-4" />
             </button>
+            <span className="shrink-0 text-white/95 bg-[#040914]/90 border border-[#22D3EE]/45 px-4 py-1 font-tech text-[10px] sm:text-xs tracking-widest animate-pulse">
+              KLIK LAYAR UNTUK MELANJUTKAN
+            </span>
           </div>
         ) : (
           <div className="min-h-[64vh] flex flex-col justify-end">
@@ -542,7 +547,6 @@ export const SectorThreeStory: React.FC = () => {
               )}
 
               <div
-                onClick={handleAdvanceStory}
                 className={`relative flex-1 cursor-pointer bg-[#050B17]/95 border ${badge?.border ?? 'border-[#22D3EE]/65'} holo-shell p-4 sm:p-6 backdrop-blur-md shadow-[0_12px_40px_rgba(4,9,20,0.95)]`}
               >
                 <HoloPanelFX accent={badge?.fx ?? 'cyan'} />
@@ -552,7 +556,7 @@ export const SectorThreeStory: React.FC = () => {
                     {step.speaker ?? 'NARASI'}
                   </span>
                   <span className="font-tech text-[11px] text-[#E0F2FE]">
-                    {isTyping ? 'KLIK UNTUK PERCEPAT' : 'KLIK UNTUK LANJUT'}
+                    {isTyping ? 'KLIK LAYAR UNTUK PERCEPAT TEKS' : 'KLIK LAYAR UNTUK MELANJUTKAN'}
                   </span>
                 </div>
                 <div className="relative z-10 font-body text-sm sm:text-base lg:text-lg text-[#FFFFFF] leading-relaxed min-h-[3.4rem]">
@@ -1412,7 +1416,10 @@ export const BossStage: React.FC = () => {
   const badge = current.kind === 'scene' ? getSpeakerBadge(current.speaker) : null;
 
   return (
-    <div className="w-full h-[100dvh] relative overflow-y-auto overflow-x-hidden bg-[#040914] text-[#FFFFFF] flex flex-col justify-between p-3 sm:p-5 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] select-none">
+    <div
+      onClick={current.kind === 'scene' ? goNext : undefined}
+      className={`w-full h-[100dvh] relative overflow-y-auto overflow-x-hidden bg-[#040914] text-[#FFFFFF] flex flex-col justify-between p-3 sm:p-5 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] select-none ${current.kind === 'scene' ? 'cursor-pointer' : ''}`}
+    >
       <SpaceCyberStyles />
       {!(current.kind === 'scene' && current.pureImage) && (
         <>
@@ -1425,7 +1432,7 @@ export const BossStage: React.FC = () => {
         </>
       )}
 
-      <header className="relative z-20 shrink-0 flex flex-wrap items-center justify-between gap-2 border-b border-[#E879F9]/45 pb-2.5 bg-[#040914]/80 backdrop-blur-md px-3 py-2 rounded-sm">
+      <header onClick={(event) => event.stopPropagation()} className="relative z-20 shrink-0 flex flex-wrap items-center justify-between gap-2 border-b border-[#E879F9]/45 pb-2.5 bg-[#040914]/80 backdrop-blur-md px-3 py-2 rounded-sm">
         <div className="flex items-center gap-2 min-w-0">
           <button
             type="button"
@@ -1516,7 +1523,6 @@ export const BossStage: React.FC = () => {
           </div>
         ) : current.pureImage ? (
           <div
-            onClick={goNext}
             className="cursor-pointer h-[78vh] flex flex-col items-center justify-between gap-3"
           >
             <div className="flex-1 w-full min-h-0 flex items-center justify-center">
@@ -1537,6 +1543,9 @@ export const BossStage: React.FC = () => {
               <span>{stepIdx + 1 >= BOSS_STEPS.length ? 'LIHAT KESIMPULAN' : 'LANJUTKAN'}</span>
               <ChevronRight className="w-4 h-4" />
             </button>
+            <span className="shrink-0 text-white/95 bg-[#040914]/90 border border-[#E879F9]/45 px-4 py-1 font-tech text-[10px] sm:text-xs tracking-widest animate-pulse">
+              KLIK LAYAR UNTUK MELANJUTKAN
+            </span>
           </div>
         ) : (
           <div className="min-h-[64vh] flex flex-col justify-end">
@@ -1550,7 +1559,6 @@ export const BossStage: React.FC = () => {
               )}
 
               <div
-                onClick={goNext}
                 className={`relative flex-1 cursor-pointer bg-[#050B17]/95 border ${badge?.border ?? 'border-[#E879F9]/65'} holo-shell p-4 sm:p-6 backdrop-blur-md shadow-[0_12px_40px_rgba(4,9,20,0.95)]`}
               >
                 <HoloPanelFX accent={badge?.fx ?? 'magenta'} />
@@ -1560,7 +1568,7 @@ export const BossStage: React.FC = () => {
                     {current.speaker ?? 'NARASI'}
                   </span>
                   <span className="font-tech text-[11px] text-[#E0F2FE]">
-                    {isTyping ? 'KLIK UNTUK PERCEPAT' : 'KLIK UNTUK LANJUT'}
+                    {isTyping ? 'KLIK LAYAR UNTUK PERCEPAT TEKS' : 'KLIK LAYAR UNTUK MELANJUTKAN'}
                   </span>
                 </div>
                 <div className="relative z-10 font-body text-sm sm:text-base lg:text-lg text-[#FFFFFF] leading-relaxed min-h-[3.4rem]">
