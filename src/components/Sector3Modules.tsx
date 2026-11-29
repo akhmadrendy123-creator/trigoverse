@@ -25,7 +25,7 @@ export interface SectorModuleProps {
 
 // ============================================================================
 // RENDERER PERSAMAAN MATEMATIKA STANDAR (PECAHAN TEGAK & AKAR VINCULUM)
-// Mendukung \frac{a}{b}, \sqrt{x}, ^{sup}, _{sub} — tanpa notasi garis miring /
+// Menghilangkan seluruh sintaks LaTeX mentah (\frac, \sqrt, \theta, \pi, dll.)
 // ============================================================================
 
 function findMatchingBrace(str: string, openIdx: number): number {
@@ -38,6 +38,47 @@ function findMatchingBrace(str: string, openIdx: number): number {
     }
   }
   return -1;
+}
+
+export function normalizeMathText(raw: string): string {
+  let s = raw;
+  // Normalisasi double-backslash jika berasal dari atribut JSX
+  s = s.replace(/\\\\(?=[a-zA-Z;])/g, '\\');
+  // Ubah ^{\circ} dan \circ menjadi derajat °
+  s = s.replace(/\^\{\s*\\circ\s*\}/g, '°');
+  s = s.replace(/\\circ\b/g, '°');
+  // Ekstrak \text{...} (termasuk jika bersarang sederhana)
+  for (let pass = 0; pass < 2; pass++) {
+    s = s.replace(/\\text\{([^{}]*)\}/g, '$1');
+  }
+  // Simbol dan operator matematika
+  s = s
+    .replace(/\\theta\b/g, 'θ')
+    .replace(/\\Delta\b/g, 'Δ')
+    .replace(/\\pi\b/g, 'π')
+    .replace(/\\sin\b/g, 'sin ')
+    .replace(/\\cos\b/g, 'cos ')
+    .replace(/\\tan\b/g, 'tan ')
+    .replace(/\\csc\b/g, 'csc ')
+    .replace(/\\sec\b/g, 'sec ')
+    .replace(/\\cot\b/g, 'cot ')
+    .replace(/\\times\b/g, ' × ')
+    .replace(/\\cdot\b/g, ' · ')
+    .replace(/\\Rightarrow\b/g, ' ⇒ ')
+    .replace(/\\rightarrow\b|\\to\b/g, ' → ')
+    .replace(/\\leq?\b/g, ' ≤ ')
+    .replace(/\\geq?\b/g, ' ≥ ')
+    .replace(/\\neq\b/g, ' ≠ ')
+    .replace(/\\approx\b/g, ' ≈ ')
+    .replace(/\\pm\b/g, '±')
+    .replace(/\\quad\b/g, '   ')
+    .replace(/\\;/g, ' ');
+  // Rapikan spasi berlebih sebelum/sesudah tanda kurung
+  s = s
+    .replace(/\s+\(/g, '(')
+    .replace(/(sin|cos|tan|csc|sec|cot)\s{2,}/g, '$1 ')
+    .replace(/\s{2,}/g, ' ');
+  return s;
 }
 
 function renderEquationNodes(expr: string, keyPrefix = 'eq'): React.ReactNode[] {
@@ -90,7 +131,7 @@ function renderEquationNodes(expr: string, keyPrefix = 'eq'): React.ReactNode[] 
       if (close !== -1) {
         const inner = expr.slice(open + 1, close);
         nodes.push(
-          <sup key={`${keyPrefix}-sup-${k++}`} className="text-[0.72em] leading-none ml-[0.5px]">
+          <sup key={`${keyPrefix}-sup-${k++}`} className="text-[0.74em] leading-none ml-[0.5px]">
             {renderEquationNodes(inner, `${keyPrefix}-supn-${k}`)}
           </sup>
         );
@@ -105,7 +146,7 @@ function renderEquationNodes(expr: string, keyPrefix = 'eq'): React.ReactNode[] 
       if (close !== -1) {
         const inner = expr.slice(open + 1, close);
         nodes.push(
-          <sub key={`${keyPrefix}-sub-${k++}`} className="text-[0.72em] leading-none ml-[0.5px]">
+          <sub key={`${keyPrefix}-sub-${k++}`} className="text-[0.74em] leading-none ml-[0.5px]">
             {renderEquationNodes(inner, `${keyPrefix}-subn-${k}`)}
           </sub>
         );
@@ -131,10 +172,13 @@ function renderEquationNodes(expr: string, keyPrefix = 'eq'): React.ReactNode[] 
 export const EquationText: React.FC<{ text: string; className?: string }> = ({
   text,
   className = '',
-}) => <span className={`inline leading-relaxed ${className}`}>{renderEquationNodes(text)}</span>;
+}) => {
+  const clean = normalizeMathText(text);
+  return <span className={`inline leading-relaxed ${className}`}>{renderEquationNodes(clean)}</span>;
+};
 
 // ============================================================================
-// KOMPONEN PECAHAN VERTIKAL SVG (UNTUK BRANKAS & DIAGRAM TANPA MIRING /)
+// KOMPONEN PECAHAN VERTIKAL SVG (UNTUK RODA BRANKAS RADIAN)
 // ============================================================================
 
 const SvgStackedFraction: React.FC<{
@@ -179,14 +223,7 @@ const SvgStackedFraction: React.FC<{
       >
         {num}
       </text>
-      <line
-        x1={fracX - barHalfW}
-        y1={cy}
-        x2={fracX + barHalfW}
-        y2={cy}
-        stroke={lineColor}
-        strokeWidth="1.4"
-      />
+      <line x1={fracX - barHalfW} y1={cy} x2={fracX + barHalfW} y2={cy} stroke={lineColor} strokeWidth="1.4" />
       <text
         x={fracX}
         y={cy + fontSize + 0.5}
@@ -216,16 +253,16 @@ const SvgStackedFraction: React.FC<{
 };
 
 // ============================================================================
-// 1. SIMULASI 1 (HALAMAN 4-9): ASAL-USUL NILAI RADIAN (6 LANGKAH INTERAKTIF)
+// 1. SIMULASI 1 (HALAMAN 4-9): ASAL-USUL NILAI RADIAN (6 LANGKAH + KALKULATOR)
 // ============================================================================
 
 const ROPE_SEGMENTS = [
-  { idx: 1, start: 0, end: 1, color: '#22D3EE', label: '1 tali' },
-  { idx: 2, start: 1, end: 2, color: '#38BDF8', label: '2 tali' },
-  { idx: 3, start: 2, end: 3, color: '#E879F9', label: '3 tali' },
-  { idx: 4, start: 3, end: 4, color: '#A855F7', label: '4 tali' },
-  { idx: 5, start: 4, end: 5, color: '#60A5FA', label: '5 tali' },
-  { idx: 6, start: 5, end: 6, color: '#34D399', label: '6 tali' },
+  { idx: 1, start: 0, end: 1, color: '#22D3EE', label: 'Tali 1' },
+  { idx: 2, start: 1, end: 2, color: '#38BDF8', label: 'Tali 2' },
+  { idx: 3, start: 2, end: 3, color: '#E879F9', label: 'Tali 3' },
+  { idx: 4, start: 3, end: 4, color: '#A855F7', label: 'Tali 4' },
+  { idx: 5, start: 4, end: 5, color: '#60A5FA', label: 'Tali 5' },
+  { idx: 6, start: 5, end: 6, color: '#34D399', label: 'Tali 6' },
 ];
 
 interface RadianSceneMeta {
@@ -241,58 +278,67 @@ interface RadianSceneMeta {
 const RADIAN_SCENES: RadianSceneMeta[] = [
   {
     step: 1,
-    title: 'Jari-Jari Lingkaran (r)',
-    badge: 'LANGKAH 1 dari 6 // DASAR GEOMETRI',
+    title: 'Mengenal Jari-Jari Lingkaran (r)',
+    badge: 'LANGKAH 1 dari 6 // JARI-JARI',
     caption: 'Jari-jari = r',
-    subtext: 'Jarak dari titik pusat lingkaran ke tepi lingkaran.',
-    body: 'Bayangkan sebuah lingkaran energi dengan titik pusat di tengah. Garis lurus dari pusat menuju tepi lingkaran disebut jari-jari (r).',
-    formula: 'Jari-jari = r',
+    subtext: 'Jarak dari titik pusat ke sisi lingkaran.',
+    body: 'Sudut biasanya kita ukur dengan derajat. Namun pada brankas kuno ini, sudut diukur dengan satuan alami bernama Radian, yang dimulai dari panjang jari-jari r.',
+    formula: 'Panjang jari-jari = r',
   },
   {
     step: 2,
-    title: 'Menyiapkan Tali Sepanjang r',
-    badge: 'LANGKAH 2 dari 6 // TALI PEMBANDING',
-    caption: 'Panjang tali = r',
-    subtext: 'Tali lurus ini memiliki panjang tepat sama dengan jari-jari r.',
-    body: 'Sekarang kita ambil seutas tali lurus dengan panjang tepat sama dengan jari-jari (r). Tali ini menjadi satuan pengukur sudut alami.',
-    formula: 'Panjang busur target = r',
+    title: 'Menyiapkan Tali Lurus Sepanjang r',
+    badge: 'LANGKAH 2 dari 6 // UKURAN TALI',
+    caption: 'Panjang tali = Jari-jari r',
+    subtext: 'Garis kuning berdiri di sisi kanan memiliki panjang persis sama dengan r.',
+    body: 'Ambil seutas tali lurus dengan panjang tepat sama dengan jari-jari lingkaran (r). Tali inilah yang akan ditempelkan ke keliling lingkaran.',
+    formula: 'Panjang tali = r',
   },
   {
     step: 3,
-    title: 'Melengkungkan Tali Menjadi 1 Radian',
+    title: 'Membentuk Sudut 1 Radian',
     badge: 'LANGKAH 3 dari 6 // DEFINISI 1 RADIAN',
-    caption: 'Sudut pusat = 1 radian (≈ 57,3°)',
-    subtext: 'Saat busur sepanjang r terbentuk, sudut pusat yang mengapitnya adalah 1 rad.',
-    body: 'Jika tali sepanjang r dilengkungkan menempel pada keliling lingkaran, sudut pusat yang mengapit ujung-ujung tali itulah yang disebut 1 radian.',
-    formula: '1 radian ≈ 57,2958°',
+    caption: '1 radian ≈ 57,3°',
+    subtext: 'Busur sepanjang r selalu mengapit sudut sebesar 1 radian.',
+    body: 'Saat tali sepanjang r dilengkungkan menempel pada tepi lingkaran, sudut yang terbentuk di pusat lingkaran didefinisikan sebagai tepat 1 radian.',
+    formula: 'Panjang busur = r  ⇒  Sudut = 1 radian ≈ 57,3°',
   },
   {
     step: 4,
-    title: 'Mengukur Setengah Keliling Lingkaran',
-    badge: 'LANGKAH 4 dari 6 // SETENGAH PUTARAN (180°)',
-    caption: 'Setengah lingkaran ≈ 3,14 tali = π rad',
-    subtext: 'Butuh 3 tali penuh ditambah sisa 0,14159... tali!',
-    body: 'Berapa banyak tali sepanjang r yang diperlukan untuk menutupi setengah keliling lingkaran (180°)? Ternyata 3 tali masih kurang sedikit—sisanya tepat 0,14159... kali r, yaitu bilangan π!',
-    formula: '180° = π radian ≈ 3,14159 rad',
+    title: 'Setengah Keliling Lingkaran = π Radian',
+    badge: 'LANGKAH 4 dari 6 // SETENGAH LINGKARAN (180°)',
+    caption: '180° = π rad ≈ 3,14 tali',
+    subtext: 'Butuh 3 tali penuh ditambah sedikit celah 0,14159... tali!',
+    body: 'Untuk menutup setengah lingkaran (180°), 3 utas tali masih menyisakan celah kecil sebesar 0,14159... kali r. Totalnya tepat 3,14159... atau bilangan π! Karena itu, 180° = π radian.',
+    formula: '3 tali + 0,14159... tali = π radian = 180°',
   },
   {
     step: 5,
-    title: 'Mengukur Satu Keliling Penuh (360°)',
-    badge: 'LANGKAH 5 dari 6 // SATU PUTARAN PENUH',
-    caption: 'Satu putaran penuh = 2π rad ≈ 6,28 rad',
-    subtext: '6 tali penuh + 0,28318... sisa tali mengelilingi lingkaran.',
-    body: 'Untuk satu lingkaran penuh (360°), dibutuhkan dua kali setengah keliling: 6 tali penuh ditambah sisa 0,28318... tali. Artinya satu putaran penuh tepat bernilai 2π radian!',
-    formula: '360° = 2π radian ≈ 6,28318 rad',
+    title: 'Satu Putaran Penuh = 2π Radian',
+    badge: 'LANGKAH 5 dari 6 // SATU LINGKARAN (360°)',
+    caption: '360° = 2π rad ≈ 6,28 tali',
+    subtext: 'Dua kali setengah lingkaran: 6 tali penuh + 0,28318... sisa tali.',
+    body: 'Untuk melingkari satu putaran penuh (360°), dibutuhkan dua kali setengah lingkaran, yaitu 2 × π radian = 2π radian (sekitar 6,28 utas tali r).',
+    formula: '1 putaran penuh = 360° = 2π radian',
   },
   {
     step: 6,
-    title: 'Rumus Konversi Derajat dan Radian',
+    title: 'Cara Mengubah Derajat ↔ Radian',
     badge: 'LANGKAH 6 dari 6 // KUNCI KONVERSI',
-    caption: 'π rad = 180°   |   2π rad = 360°',
-    subtext: 'Gunakan rumus konversi ini untuk membuka pintu brankas Sektor 03!',
-    body: 'Dari percobaan tali r tadi, diperoleh kesetaraan utama: setengah putaran (180°) sama dengan π radian. Untuk mengubah derajat ke radian, kalikan sudut dengan \\frac{\\pi}{180^{\\circ}}.',
-    formula: '\\theta\\text{ (rad)} = \\theta^{\\circ} \\times \\frac{\\pi}{180^{\\circ}} \\quad | \\quad 30^{\\circ} \\times \\frac{\\pi}{180^{\\circ}} = \\frac{1}{6}\\pi\\text{ rad}',
+    caption: 'θ° × \\frac{\\pi}{180^{\\circ}} = Radian',
+    subtext: 'Coba pilih sudut di panel kanan untuk melihat contoh konversinya!',
+    body: 'Karena 180° = π radian, mengubah sudut derajat menjadi radian cukup dengan mengalikannya dengan \\frac{\\pi}{180^{\\circ}}. Sebaliknya, cukup ganti π menjadi 180° untuk kembali ke derajat.',
+    formula: 'Contoh: 30° × \\frac{\\pi}{180^{\\circ}} = \\frac{1}{6}π rad   |   60° × \\frac{\\pi}{180^{\\circ}} = \\frac{1}{3}π rad',
   },
+];
+
+const CONVERSION_DEMOS = [
+  { deg: 30, rad: '\\frac{1}{6}π rad' },
+  { deg: 45, rad: '\\frac{1}{4}π rad' },
+  { deg: 60, rad: '\\frac{1}{3}π rad' },
+  { deg: 90, rad: '\\frac{1}{2}π rad' },
+  { deg: 120, rad: '\\frac{2}{3}π rad' },
+  { deg: 180, rad: 'π rad' },
 ];
 
 export const AsalUsulRadianModule: React.FC<SectorModuleProps> = ({
@@ -303,18 +349,18 @@ export const AsalUsulRadianModule: React.FC<SectorModuleProps> = ({
   const [scene, setScene] = useState<number>(1);
   const [progress, setProgress] = useState<number>(0);
   const [replayNonce, setReplayNonce] = useState<number>(0);
+  const [demoIdx, setDemoIdx] = useState<number>(0);
   const [completed, setCompleted] = useState<boolean>(initialCompleted);
 
   useEffect(() => {
     setProgress(0);
     let rafId = 0;
     const start = performance.now();
-    const duration = scene >= 4 ? 1400 : 950;
+    const duration = scene >= 4 ? 1350 : 900;
 
     const tick = (now: number) => {
       const t = Math.min(1, (now - start) / duration);
-      const eased = 1 - Math.pow(1 - t, 3);
-      setProgress(eased);
+      setProgress(1 - Math.pow(1 - t, 3));
       if (t < 1) rafId = requestAnimationFrame(tick);
     };
     rafId = requestAnimationFrame(tick);
@@ -330,7 +376,7 @@ export const AsalUsulRadianModule: React.FC<SectorModuleProps> = ({
 
   const CX = 160;
   const CY = 160;
-  const R = 98;
+  const R = 96;
 
   const arcPath = (startRad: number, endRad: number, radius = R) => {
     const x1 = CX + radius * Math.cos(-startRad);
@@ -351,9 +397,10 @@ export const AsalUsulRadianModule: React.FC<SectorModuleProps> = ({
   };
 
   const meta = RADIAN_SCENES[scene - 1];
+  const activeDemo = CONVERSION_DEMOS[demoIdx];
 
   return (
-    <div className="relative bg-[#050B17]/95 border border-[#22D3EE]/55 holo-shell p-4 sm:p-5 lg:p-6 shadow-[0_0_45px_rgba(6,182,212,0.2)] overflow-hidden">
+    <div className="relative bg-[#050B17]/95 border border-[#22D3EE]/60 holo-shell p-4 sm:p-5 lg:p-6 shadow-[0_0_45px_rgba(6,182,212,0.2)] overflow-hidden">
       <HoloPanelFX accent="cyan" />
       <HudCorners color="cyan" size="md" />
 
@@ -392,35 +439,19 @@ export const AsalUsulRadianModule: React.FC<SectorModuleProps> = ({
 
       <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
         {/* Visualisasi SVG */}
-        <div className="lg:col-span-6 bg-[#040914] border border-[#22D3EE]/40 holo-card p-3 sm:p-4 flex flex-col items-center shadow-inner">
-          <svg viewBox="0 0 320 320" className="w-full max-w-[300px] h-auto">
-            <defs>
-              <radialGradient id="radGlowV2" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stopColor="rgba(34,211,238,0.22)" />
-                <stop offset="100%" stopColor="rgba(4,9,20,0)" />
-              </radialGradient>
-            </defs>
-            <circle cx={CX} cy={CY} r={R + 28} fill="url(#radGlowV2)" />
-            <circle cx={CX} cy={CY} r={R + 18} fill="none" stroke="rgba(34,211,238,0.18)" strokeDasharray="3 5" />
+        <div className="lg:col-span-6 bg-[#040914] border border-[#22D3EE]/40 holo-card p-3 sm:p-4 flex flex-col items-center">
+          <svg viewBox="0 0 320 320" className="w-full max-w-[295px] h-auto">
             <line x1={CX - R - 26} y1={CY} x2={CX + R + 26} y2={CY} stroke="rgba(103,232,249,0.28)" strokeDasharray="4 4" />
             <line x1={CX} y1={CY - R - 26} x2={CX} y2={CY + R + 26} stroke="rgba(103,232,249,0.28)" strokeDasharray="4 4" />
-
             <circle cx={CX} cy={CY} r={R} fill="none" stroke="rgba(226,232,240,0.45)" strokeWidth="2.5" />
 
             {scene === 3 && (
               <>
                 <path d={sectorPath(0, progress)} fill="rgba(34,211,238,0.24)" />
                 <path d={arcPath(0, progress)} fill="none" stroke="#22D3EE" strokeWidth="6.5" strokeLinecap="round" />
-                <line
-                  x1={CX}
-                  y1={CY}
-                  x2={CX + R * Math.cos(-progress)}
-                  y2={CY + R * Math.sin(-progress)}
-                  stroke="#E879F9"
-                  strokeWidth="2.8"
-                />
-                <rect x={CX + 22} y={CY - 32} width="54" height="22" rx="4" fill="#040914" stroke="#22D3EE" />
-                <text x={CX + 49} y={CY - 17} textAnchor="middle" fill="#FFFFFF" fontSize="12" fontWeight="bold" fontFamily="monospace">
+                <line x1={CX} y1={CY} x2={CX + R * Math.cos(-progress)} y2={CY + R * Math.sin(-progress)} stroke="#E879F9" strokeWidth="2.8" />
+                <rect x={CX + 22} y={CY - 34} width="58" height="22" rx="4" fill="#040914" stroke="#22D3EE" />
+                <text x={CX + 51} y={CY - 19} textAnchor="middle" fill="#FFFFFF" fontSize="12" fontWeight="bold" fontFamily="monospace">
                   1 rad
                 </text>
               </>
@@ -432,28 +463,25 @@ export const AsalUsulRadianModule: React.FC<SectorModuleProps> = ({
                 {ROPE_SEGMENTS.slice(0, 3).map((seg) => {
                   const activeEnd = Math.min(seg.end, progress * Math.PI);
                   if (activeEnd <= seg.start) return null;
+                  const mid = (seg.start + activeEnd) / 2;
+                  const lx = CX + (R + 18) * Math.cos(-mid);
+                  const ly = CY + (R + 18) * Math.sin(-mid);
                   return (
-                    <path
-                      key={seg.idx}
-                      d={arcPath(seg.start, activeEnd)}
-                      fill="none"
-                      stroke={seg.color}
-                      strokeWidth="6.5"
-                      strokeLinecap="round"
-                    />
+                    <g key={seg.idx}>
+                      <path d={arcPath(seg.start, activeEnd)} fill="none" stroke={seg.color} strokeWidth="6.5" strokeLinecap="round" />
+                      {activeEnd - seg.start > 0.35 && (
+                        <text x={lx} y={ly + 4} textAnchor="middle" fill={seg.color} fontSize="11" fontWeight="bold">
+                          {seg.idx}
+                        </text>
+                      )}
+                    </g>
                   );
                 })}
                 {progress * Math.PI > 3 && (
-                  <path
-                    d={arcPath(3, Math.min(Math.PI, progress * Math.PI))}
-                    fill="none"
-                    stroke="#FBBF24"
-                    strokeWidth="7.5"
-                    strokeLinecap="round"
-                  />
+                  <path d={arcPath(3, Math.min(Math.PI, progress * Math.PI))} fill="none" stroke="#FBBF24" strokeWidth="7.5" strokeLinecap="round" />
                 )}
-                <rect x={CX - 66} y={CY - 54} width="132" height="22" rx="4" fill="#040914" stroke="#FBBF24" />
-                <text x={CX} y={CY - 39} textAnchor="middle" fill="#FDE68A" fontSize="11.5" fontWeight="bold" fontFamily="monospace">
+                <rect x={CX - 66} y={CY - 52} width="132" height="22" rx="4" fill="#040914" stroke="#FBBF24" />
+                <text x={CX} y={CY - 37} textAnchor="middle" fill="#FDE68A" fontSize="11.5" fontWeight="bold" fontFamily="monospace">
                   3 + 0,14159... = π
                 </text>
               </>
@@ -461,66 +489,45 @@ export const AsalUsulRadianModule: React.FC<SectorModuleProps> = ({
 
             {scene >= 5 && (
               <>
-                <path
-                  d={sectorPath(0, Math.min(Math.PI * 1.999, 2 * Math.PI * (scene === 6 ? 1 : progress)))}
-                  fill="rgba(232,121,249,0.14)"
-                />
+                <path d={sectorPath(0, Math.min(Math.PI * 1.999, 2 * Math.PI * (scene === 6 ? 1 : progress)))} fill="rgba(232,121,249,0.14)" />
                 {ROPE_SEGMENTS.map((seg) => {
                   const limit = scene === 6 ? 2 * Math.PI : progress * 2 * Math.PI;
                   const activeEnd = Math.min(seg.end, limit);
                   if (activeEnd <= seg.start) return null;
+                  const mid = (seg.start + activeEnd) / 2;
+                  const lx = CX + (R + 18) * Math.cos(-mid);
+                  const ly = CY + (R + 18) * Math.sin(-mid);
                   return (
-                    <path
-                      key={seg.idx}
-                      d={arcPath(seg.start, activeEnd)}
-                      fill="none"
-                      stroke={seg.color}
-                      strokeWidth="6.5"
-                      strokeLinecap="round"
-                    />
+                    <g key={seg.idx}>
+                      <path d={arcPath(seg.start, activeEnd)} fill="none" stroke={seg.color} strokeWidth="6.5" strokeLinecap="round" />
+                      {activeEnd - seg.start > 0.35 && (
+                        <text x={lx} y={ly + 4} textAnchor="middle" fill={seg.color} fontSize="11" fontWeight="bold">
+                          {seg.idx}
+                        </text>
+                      )}
+                    </g>
                   );
                 })}
                 {(scene === 6 || progress * 2 * Math.PI > 6) && (
-                  <path
-                    d={arcPath(6, scene === 6 ? 2 * Math.PI - 0.01 : Math.min(2 * Math.PI - 0.01, progress * 2 * Math.PI))}
-                    fill="none"
-                    stroke="#FBBF24"
-                    strokeWidth="7.5"
-                    strokeLinecap="round"
-                  />
+                  <path d={arcPath(6, scene === 6 ? 2 * Math.PI - 0.01 : Math.min(2 * Math.PI - 0.01, progress * 2 * Math.PI))} fill="none" stroke="#FBBF24" strokeWidth="7.5" strokeLinecap="round" />
                 )}
-                <rect x={CX - 62} y={CY - 28} width="124" height="24" rx="4" fill="#040914" stroke="#22D3EE" />
+                <rect x={CX - 64} y={CY - 28} width="128" height="24" rx="4" fill="#040914" stroke="#22D3EE" />
                 <text x={CX} y={CY - 12} textAnchor="middle" fill="#FFFFFF" fontSize="12" fontWeight="bold" fontFamily="monospace">
                   2π rad ≈ 6,28 r
                 </text>
               </>
             )}
 
-            <line
-              x1={CX}
-              y1={CY}
-              x2={CX + (scene === 1 ? R * progress : R)}
-              y2={CY}
-              stroke="#22D3EE"
-              strokeWidth="3.2"
-            />
-            <rect x={CX + R * 0.42} y={CY + 6} width="18" height="16" rx="3" fill="#040914" />
-            <text x={CX + R * 0.42 + 9} y={CY + 18} textAnchor="middle" fill="#67E8F9" fontSize="12" fontWeight="bold">
+            <line x1={CX} y1={CY} x2={CX + (scene === 1 ? R * progress : R)} y2={CY} stroke="#22D3EE" strokeWidth="3.2" />
+            <rect x={CX + R * 0.4} y={CY + 6} width="18" height="16" rx="3" fill="#040914" />
+            <text x={CX + R * 0.4 + 9} y={CY + 18} textAnchor="middle" fill="#67E8F9" fontSize="12" fontWeight="bold">
               r
             </text>
 
             {scene === 2 && (
               <>
-                <line
-                  x1={CX + R}
-                  y1={CY}
-                  x2={CX + R}
-                  y2={CY - R * progress}
-                  stroke="#FBBF24"
-                  strokeWidth="6.5"
-                  strokeLinecap="round"
-                />
-                <rect x={CX + R - 52} y={CY - R * 0.56} width="46" height="18" rx="4" fill="#040914" stroke="#FBBF24" />
+                <line x1={CX + R} y1={CY} x2={CX + R} y2={CY - R * progress} stroke="#FBBF24" strokeWidth="6.5" strokeLinecap="round" />
+                <rect x={CX + R - 54} y={CY - R * 0.56} width="50" height="19" rx="4" fill="#040914" stroke="#FBBF24" />
                 <text x={CX + R - 29} y={CY - R * 0.56 + 13} textAnchor="middle" fill="#FDE68A" fontSize="10.5" fontWeight="bold">
                   Tali = r
                 </text>
@@ -532,7 +539,7 @@ export const AsalUsulRadianModule: React.FC<SectorModuleProps> = ({
 
           <div className="mt-2 text-center">
             <div className="inline-block px-3 py-1 bg-[#082F49] border border-[#22D3EE] font-tech text-xs text-[#FFFFFF] font-bold">
-              {meta.caption}
+              <EquationText text={meta.caption} />
             </div>
             <p className="text-xs font-body text-[#E0F2FE] mt-1.5">{meta.subtext}</p>
           </div>
@@ -551,22 +558,40 @@ export const AsalUsulRadianModule: React.FC<SectorModuleProps> = ({
             </div>
 
             {meta.formula && (
-              <div className="bg-[#040914] border border-[#E879F9]/70 px-3.5 py-3 font-body text-sm sm:text-base text-[#FFFFFF] text-center shadow-[0_0_16px_rgba(232,121,249,0.2)]">
-                <EquationText text={meta.formula.replace(/\\text\{([^}]*)\}/g, '$1').replace(/\\quad/g, '   ')} />
+              <div className="bg-[#040914] border border-[#E879F9]/70 px-3.5 py-3 font-body text-sm text-[#FFFFFF] text-center">
+                <EquationText text={meta.formula} />
               </div>
             )}
 
-            {scene >= 4 && (
-              <div className="grid grid-cols-3 gap-1.5 pt-1">
-                {ROPE_SEGMENTS.slice(0, scene === 4 ? 3 : 6).map((seg) => (
-                  <div
-                    key={seg.idx}
-                    className="flex items-center gap-1.5 px-2 py-1.5 bg-[#040914] border border-[#22D3EE]/35 text-xs font-tech text-[#FFFFFF]"
-                  >
-                    <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: seg.color }} />
-                    <span>{seg.label}</span>
-                  </div>
-                ))}
+            {scene === 6 && (
+              <div className="bg-[#040914] border border-[#22D3EE]/45 p-3 space-y-2">
+                <div className="font-tech text-[11px] text-[#67E8F9] font-bold">
+                  UJI COBA KONVERSI CEPAT:
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {CONVERSION_DEMOS.map((item, idx) => (
+                    <button
+                      key={item.deg}
+                      type="button"
+                      onClick={() => {
+                        playSfx('ui-click');
+                        setDemoIdx(idx);
+                      }}
+                      className={`cursor-pointer px-2.5 py-1 text-xs font-tech border ${
+                        demoIdx === idx
+                          ? 'bg-[#22D3EE] text-[#040914] border-[#FFFFFF] font-bold'
+                          : 'bg-[#0B1730] text-[#FFFFFF] border-[#22D3EE]/35'
+                      }`}
+                    >
+                      {item.deg}°
+                    </button>
+                  ))}
+                </div>
+                <div className="pt-1 text-center font-body text-sm text-[#A7F3D0]">
+                  <EquationText
+                    text={`${activeDemo.deg}° × \\frac{\\pi}{180^{\\circ}} = ${activeDemo.rad}`}
+                  />
+                </div>
               </div>
             )}
           </div>
@@ -632,7 +657,7 @@ export const AsalUsulRadianModule: React.FC<SectorModuleProps> = ({
 };
 
 // ============================================================================
-// 2. SIMULASI 2 (HALAMAN 19): BRANKAS RADIAN (PECAHAN VERTIKAL TANPA /)
+// 2. SIMULASI 2 (HALAMAN 19): BRANKAS RADIAN FUTURISTIK (KALKULATOR & DIAL)
 // ============================================================================
 
 interface VaultMarker {
@@ -688,7 +713,7 @@ export const BrankasRadianModule: React.FC<SectorModuleProps> = ({
   const [statusMsg, setStatusMsg] = useState<string>(
     initialCompleted
       ? 'Brankas berhasil dibuka! Semua 6 kode kombinasi terverifikasi.'
-      : 'Putar panah brankas ke nilai radian yang sesuai dengan 180°, lalu tekan tombol CEK.'
+      : 'Klik label radian di roda (atau putar panah) hingga menunjuk nilai radian dari 180°, lalu tekan CEK KOMBINASI.'
   );
   const [statusTone, setStatusTone] = useState<'info' | 'ok' | 'err'>(initialCompleted ? 'ok' : 'info');
   const [showHint, setShowHint] = useState<boolean>(false);
@@ -708,12 +733,13 @@ export const BrankasRadianModule: React.FC<SectorModuleProps> = ({
     return bestDist <= 5 ? best : null;
   }, [angle]);
 
+  // Koordinat lingkaran standar matematika (0° kanan, 90° atas, 180° kiri, 270° bawah)
   const updateAngleFromPointer = (clientX: number, clientY: number) => {
     if (!svgRef.current) return;
     const rect = svgRef.current.getBoundingClientRect();
     const cx = rect.left + rect.width / 2;
     const cy = rect.top + rect.height / 2;
-    const rad = Math.atan2(clientY - cy, clientX - cx);
+    const rad = Math.atan2(-(clientY - cy), clientX - cx);
     setAngle(normDeg(Math.round((rad * 180) / Math.PI)));
   };
 
@@ -753,7 +779,7 @@ export const BrankasRadianModule: React.FC<SectorModuleProps> = ({
         }
       } else {
         setStatusMsg(
-          `Benar! ${currentTarget.label} = ${alignedMarker.eqText}. Sekarang cari posisi ${VAULT_CODES[nextStep].label}!`
+          `Benar! ${currentTarget.label} = ${alignedMarker.eqText}. Sekarang pilih posisi radian dari ${VAULT_CODES[nextStep].label}!`
         );
       }
     } else {
@@ -782,14 +808,15 @@ export const BrankasRadianModule: React.FC<SectorModuleProps> = ({
     setLives(4);
     setUnlocked(false);
     setStatusTone('info');
-    setStatusMsg('Putar panah brankas ke nilai radian yang sesuai dengan 180°, lalu tekan tombol CEK.');
+    setStatusMsg('Klik label radian di roda (atau putar panah) hingga menunjuk nilai radian dari 180°, lalu tekan CEK KOMBINASI.');
   };
 
-  const CX = 185;
-  const CY = 185;
+  const CX = 190;
+  const CY = 190;
+  const activeCode = VAULT_CODES[stepIdx];
 
   return (
-    <div className="relative bg-[#050B17]/95 border border-[#22D3EE]/55 holo-shell p-4 sm:p-5 lg:p-6 shadow-[0_0_45px_rgba(6,182,212,0.2)] overflow-hidden">
+    <div className="relative bg-[#050B17]/95 border border-[#22D3EE]/60 holo-shell p-4 sm:p-5 lg:p-6 shadow-[0_0_45px_rgba(6,182,212,0.2)] overflow-hidden">
       <HoloPanelFX accent="cyan" />
       <HudCorners color="cyan" size="md" />
 
@@ -821,18 +848,19 @@ export const BrankasRadianModule: React.FC<SectorModuleProps> = ({
             className="space-btn cursor-pointer px-3 py-1 bg-[#082F49] border border-[#22D3EE] text-[#FFFFFF] text-xs font-ui font-bold flex items-center gap-1"
           >
             <HelpCircle className="w-3.5 h-3.5 text-[#67E8F9]" />
-            <span>PETUNJUK</span>
+            <span>RUMUS BANTUAN</span>
           </button>
         </div>
       </div>
 
       {showHint && (
         <div className="relative z-10 mb-4 p-3.5 bg-[#040914] border border-[#22D3EE] holo-card text-xs sm:text-sm font-body text-[#FFFFFF]">
-          <strong className="text-[#67E8F9]">Rumus Konversi: </strong>
-          <EquationText text="\\text{Radian} = \\theta^{\\circ} \\times \\frac{\\pi}{180^{\\circ}}" />
-          <span className="ml-2">
-            (Contoh: <EquationText text="180^{\\circ} = \\pi,\\; 200^{\\circ} = \\frac{10}{9}\\pi,\\; 20^{\\circ} = \\frac{1}{9}\\pi" />). Putar dial atau klik label langsung!
-          </span>
+          <strong className="text-[#67E8F9]">Cara Menghitung: </strong>
+          <EquationText
+            text={
+              '\\text{Nilai Radian} = \\theta^{\\circ} \\times \\frac{\\pi}{180^{\\circ}}. \\text{ Contoh: } 180^{\\circ} \\times \\frac{\\pi}{180^{\\circ}} = \\pi,\\; 200^{\\circ} \\times \\frac{\\pi}{180^{\\circ}} = \\frac{10}{9}\\pi,\\; 20^{\\circ} \\times \\frac{\\pi}{180^{\\circ}} = \\frac{1}{9}\\pi.'
+            }
+          />
         </div>
       )}
 
@@ -841,8 +869,8 @@ export const BrankasRadianModule: React.FC<SectorModuleProps> = ({
         <div className="lg:col-span-7 flex flex-col items-center bg-[#040914] border border-[#22D3EE]/40 holo-card p-3">
           <svg
             ref={svgRef}
-            viewBox="0 0 370 370"
-            className="w-full max-w-[340px] h-auto touch-none select-none cursor-grab active:cursor-grabbing"
+            viewBox="0 0 380 380"
+            className="w-full max-w-[345px] h-auto touch-none select-none cursor-grab active:cursor-grabbing"
             onPointerDown={(e) => {
               if (unlocked || lives <= 0) return;
               draggingRef.current = true;
@@ -857,17 +885,17 @@ export const BrankasRadianModule: React.FC<SectorModuleProps> = ({
               draggingRef.current = false;
             }}
           >
-            <circle cx={CX} cy={CY} r="158" fill="#071124" stroke="rgba(34,211,238,0.45)" strokeWidth="2.5" />
+            <circle cx={CX} cy={CY} r="166" fill="#071124" stroke="rgba(34,211,238,0.45)" strokeWidth="2.5" />
             <circle cx={CX} cy={CY} r="96" fill="#0B1932" stroke="rgba(232,121,249,0.55)" strokeWidth="2" />
 
             {VAULT_MARKERS.map((m) => {
               const rad = (m.deg * Math.PI) / 180;
               const x1 = CX + 96 * Math.cos(rad);
-              const y1 = CY + 96 * Math.sin(rad);
-              const x2 = CX + 114 * Math.cos(rad);
-              const y2 = CY + 114 * Math.sin(rad);
-              const lx = CX + 140 * Math.cos(rad);
-              const ly = CY + 140 * Math.sin(rad);
+              const y1 = CY - 96 * Math.sin(rad);
+              const x2 = CX + 116 * Math.cos(rad);
+              const y2 = CY - 116 * Math.sin(rad);
+              const lx = CX + 144 * Math.cos(rad);
+              const ly = CY - 144 * Math.sin(rad);
               const isSelected = alignedMarker?.id === m.id;
               return (
                 <g
@@ -889,9 +917,9 @@ export const BrankasRadianModule: React.FC<SectorModuleProps> = ({
                     strokeWidth={isSelected ? 3 : 1.5}
                   />
                   <rect
-                    x={lx - 21}
+                    x={lx - 22}
                     y={ly - 15}
-                    width="42"
+                    width="44"
                     height="30"
                     rx="5"
                     fill={isSelected ? '#22D3EE' : '#0D1B36'}
@@ -912,9 +940,9 @@ export const BrankasRadianModule: React.FC<SectorModuleProps> = ({
               );
             })}
 
-            <g transform={`rotate(${angle} ${CX} ${CY})`}>
+            <g transform={`rotate(${-angle} ${CX} ${CY})`}>
               <line x1={CX} y1={CY} x2={CX + 92} y2={CY} stroke="#E879F9" strokeWidth="4.5" strokeLinecap="round" />
-              <polygon points={`${CX + 100},${CY} ${CX + 82},${CY - 8} ${CX + 82},${CY + 8}`} fill="#22D3EE" />
+              <polygon points={`${CX + 101},${CY} ${CX + 82},${CY - 8} ${CX + 82},${CY + 8}`} fill="#22D3EE" />
             </g>
 
             <circle cx={CX} cy={CY} r="44" fill="#040914" stroke="#22D3EE" strokeWidth="2.8" />
@@ -934,8 +962,8 @@ export const BrankasRadianModule: React.FC<SectorModuleProps> = ({
                 {angle}°
               </text>
             )}
-            <text x={CX} y={CY + 24} textAnchor="middle" fill="#67E8F9" fontSize="8.5" fontFamily="monospace" fontWeight="bold">
-              {alignedMarker ? 'TERKUNCI' : 'PUTAR DIAL'}
+            <text x={CX} y={CY + 25} textAnchor="middle" fill="#67E8F9" fontSize="8.5" fontFamily="monospace" fontWeight="bold">
+              {alignedMarker ? 'SIAP CEK' : 'PILIH LABEL'}
             </text>
           </svg>
 
@@ -947,7 +975,7 @@ export const BrankasRadianModule: React.FC<SectorModuleProps> = ({
               className="space-btn cursor-pointer disabled:opacity-40 px-3 py-1.5 bg-[#0B1730] border border-[#22D3EE]/50 text-[#FFFFFF] text-xs font-ui font-bold flex items-center gap-1"
             >
               <RotateCcw className="w-3.5 h-3.5 text-[#67E8F9]" />
-              <span>Label Sebelumnya</span>
+              <span>Geser Sebelumnya</span>
             </button>
             <button
               type="button"
@@ -955,7 +983,7 @@ export const BrankasRadianModule: React.FC<SectorModuleProps> = ({
               onClick={() => snapStep(1)}
               className="space-btn cursor-pointer disabled:opacity-40 px-3 py-1.5 bg-[#0B1730] border border-[#22D3EE]/50 text-[#FFFFFF] text-xs font-ui font-bold flex items-center gap-1"
             >
-              <span>Label Berikutnya</span>
+              <span>Geser Berikutnya</span>
               <RotateCw className="w-3.5 h-3.5 text-[#67E8F9]" />
             </button>
           </div>
@@ -963,9 +991,23 @@ export const BrankasRadianModule: React.FC<SectorModuleProps> = ({
 
         {/* Panel Kode */}
         <div className="lg:col-span-5 flex flex-col gap-3">
-          <div className="bg-[#081224] border border-[#22D3EE]/40 holo-card p-4">
-            <div className="font-tech text-xs text-[#67E8F9] font-bold uppercase tracking-wider mb-2.5">
-              URUTAN KODE KOMBINASI ({Math.min(stepIdx, VAULT_CODES.length)}/6)
+          {!unlocked && activeCode && (
+            <div className="bg-[#3B0764] border-2 border-[#E879F9] p-3.5 text-center shadow-[0_0_20px_rgba(232,121,249,0.3)]">
+              <div className="font-tech text-[11px] text-[#F5D0FE] uppercase tracking-wider">
+                TARGET KODE KE-{stepIdx + 1} DARI 6
+              </div>
+              <div className="font-heading font-extrabold text-xl sm:text-2xl text-[#FFFFFF] mt-0.5">
+                {activeCode.label} = ? rad
+              </div>
+              <div className="font-body text-xs text-[#F5D0FE] mt-1">
+                <EquationText text={`Hitung: ${activeCode.label} × \\frac{\\pi}{180^{\\circ}}, lalu klik tombol pada roda`} />
+              </div>
+            </div>
+          )}
+
+          <div className="bg-[#081224] border border-[#22D3EE]/40 holo-card p-3.5">
+            <div className="font-tech text-xs text-[#67E8F9] font-bold uppercase tracking-wider mb-2">
+              DAFTAR 6 KOMBINASI ({Math.min(stepIdx, VAULT_CODES.length)}/6)
             </div>
             <div className="grid grid-cols-3 gap-2">
               {VAULT_CODES.map((c, idx) => {
@@ -974,15 +1016,15 @@ export const BrankasRadianModule: React.FC<SectorModuleProps> = ({
                 return (
                   <div
                     key={c.targetId}
-                    className={`px-2.5 py-2 border text-center font-tech text-xs font-bold transition-all ${
+                    className={`px-2 py-1.5 border text-center font-tech text-xs font-bold transition-all ${
                       done
                         ? 'bg-[#065F46] border-[#34D399] text-[#FFFFFF]'
                         : active
-                          ? 'bg-[#701A75] border-[#E879F9] text-[#FFFFFF] shadow-[0_0_14px_rgba(232,121,249,0.55)]'
+                          ? 'bg-[#701A75] border-[#E879F9] text-[#FFFFFF]'
                           : 'bg-[#040914] border-[#22D3EE]/35 text-[#CBD5E1]'
                     }`}
                   >
-                    {c.label}
+                    {done ? `${c.label} ✓` : c.label}
                   </div>
                 );
               })}
@@ -1017,7 +1059,7 @@ export const BrankasRadianModule: React.FC<SectorModuleProps> = ({
               className="space-btn cursor-pointer w-full py-3 bg-[#22D3EE] hover:bg-[#FFFFFF] text-[#040914] font-ui font-bold text-xs sm:text-sm tracking-wider flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(34,211,238,0.45)]"
             >
               <Lock className="w-4 h-4" />
-              <span>CEK KOMBINASI ({VAULT_CODES[stepIdx]?.label})</span>
+              <span>CEK KOMBINASI ({activeCode?.label})</span>
             </button>
           ) : (
             <button
@@ -1044,10 +1086,30 @@ export const BrankasRadianModule: React.FC<SectorModuleProps> = ({
 
 type MirrorMode = 'normal' | 'mirror_y' | 'mirror_x' | 'mirror_origin';
 
+const COORD_TABLE: Record<number, { x: string; y: string }> = {
+  0: { x: '1', y: '0' },
+  30: { x: '\\frac{1}{2}\\sqrt{3}', y: '\\frac{1}{2}' },
+  45: { x: '\\frac{1}{2}\\sqrt{2}', y: '\\frac{1}{2}\\sqrt{2}' },
+  60: { x: '\\frac{1}{2}', y: '\\frac{1}{2}\\sqrt{3}' },
+  90: { x: '0', y: '1' },
+  120: { x: '-\\frac{1}{2}', y: '\\frac{1}{2}\\sqrt{3}' },
+  135: { x: '-\\frac{1}{2}\\sqrt{2}', y: '\\frac{1}{2}\\sqrt{2}' },
+  150: { x: '-\\frac{1}{2}\\sqrt{3}', y: '\\frac{1}{2}' },
+  180: { x: '-1', y: '0' },
+  210: { x: '-\\frac{1}{2}\\sqrt{3}', y: '-\\frac{1}{2}' },
+  225: { x: '-\\frac{1}{2}\\sqrt{2}', y: '-\\frac{1}{2}\\sqrt{2}' },
+  240: { x: '-\\frac{1}{2}', y: '-\\frac{1}{2}\\sqrt{3}' },
+  270: { x: '0', y: '-1' },
+  300: { x: '\\frac{1}{2}', y: '-\\frac{1}{2}\\sqrt{3}' },
+  315: { x: '\\frac{1}{2}\\sqrt{2}', y: '-\\frac{1}{2}\\sqrt{2}' },
+  330: { x: '\\frac{1}{2}\\sqrt{3}', y: '-\\frac{1}{2}' },
+};
+
 interface ShieldStage {
   id: number;
   waveName: string;
   mode: MirrorMode;
+  ruleText: string;
   targetAngle: number;
   correctAim: number;
   defaultAim: number;
@@ -1064,131 +1126,141 @@ const SHIELD_STAGES: ShieldStage[] = [
     id: 1,
     waveName: 'Gelombang 1 // Mode Normal',
     mode: 'normal',
+    ruleText: 'Mode Normal: sudut bidikan θ langsung memasang perisai di sudut θ.',
     targetAngle: 60,
     correctAim: 60,
     defaultAim: 30,
     hideTargetAngle: false,
     isGlitchTutorial: false,
     targetHintLabel: '60° (Kuadran I)',
-    introNote: 'Jari-jari platform tepat 1 dam! Bidik langsung 60° pada mode normal.',
+    introNote: 'Tembakan pertama datang dari sudut 60°. Pilih sudut bidikan 60° lalu pasang perisai!',
     successMsg: 'Tepat sasaran! Di mode normal, bidikan 60° langsung memasang perisai di koordinat (\\frac{1}{2}, \\frac{1}{2}\\sqrt{3}).',
   },
   {
     id: 2,
     waveName: 'Gelombang 2 // Inversi Sumbu-Y',
     mode: 'mirror_y',
+    ruleText: 'Cermin Sumbu-Y: membidik θ memantulkan perisai ke 180° − θ (tinggi y tetap, kiri-kanan x terbalik).',
     targetAngle: 150,
     correctAim: 30,
     defaultAim: 150,
     hideTargetAngle: false,
     isGlitchTutorial: true,
-    glitchAlert: 'INVERSI SUMBU-Y AKTIF (180° − θ)',
+    glitchAlert: 'RETASAN INVERSI SUMBU-Y AKTIF',
     targetHintLabel: '150° (Kuadran II)',
-    introNote: 'Uji dulu bidikan 150° untuk mengamati pantulan cermin sumbu-y, lalu bidik sudut cerminannya!',
-    successMsg: 'Mantap! Bidikan 30° memantul melewati sumbu-y tepat ke 150° (180° − 30°).',
+    introNote: 'Awas! Teroris meretas cermin sumbu-Y. Coba pasang dulu di 150° untuk melihat pantulannya, lalu bidik sudut cerminannya!',
+    successMsg: 'Mantap! Bidikan 30° memantul melewati sumbu-Y tepat ke 150° (karena 180° − 30° = 150°).',
   },
   {
     id: 3,
     waveName: 'Gelombang 2 // Inversi Sumbu-Y',
     mode: 'mirror_y',
+    ruleText: 'Cermin Sumbu-Y: agar perisai muncul di T, bidik 180° − T.',
     targetAngle: 120,
     correctAim: 60,
     defaultAim: 90,
     hideTargetAngle: false,
     isGlitchTutorial: false,
-    glitchAlert: 'INVERSI SUMBU-Y AKTIF (180° − θ)',
+    glitchAlert: 'RETASAN INVERSI SUMBU-Y AKTIF',
     targetHintLabel: '120° (Kuadran II)',
-    introNote: 'Tembakan musuh datang dari 120°. Karena cermin sumbu-y, bidik 180° − 120°!',
-    successMsg: 'Sempurna! Membidik 60° memunculkan perisai di 120° pada koordinat (−\\frac{1}{2}, \\frac{1}{2}\\sqrt{3}).',
+    introNote: 'Tembakan musuh datang dari 120°. Bidik cerminannya terhadap sumbu-Y!',
+    successMsg: 'Sempurna! Membidik 60° memunculkan perisai di 120° pada (−\\frac{1}{2}, \\frac{1}{2}\\sqrt{3}).',
   },
   {
     id: 4,
     waveName: 'Gelombang 2 // Pengecoh Sumbu-Y',
     mode: 'mirror_y',
+    ruleText: 'Cermin Sumbu-Y berlaku bolak-balik (180° − θ).',
     targetAngle: 45,
     correctAim: 135,
     defaultAim: 45,
     hideTargetAngle: false,
     isGlitchTutorial: false,
-    glitchAlert: 'INVERSI SUMBU-Y AKTIF (180° − θ)',
-    targetHintLabel: '45° (Kuadran I — Pengecoh!)',
-    introNote: 'Serangan menuju 45° di Kuadran I! Cerminkan terhadap sumbu-y untuk mencegatnya.',
+    glitchAlert: 'RETASAN INVERSI SUMBU-Y AKTIF',
+    targetHintLabel: '45° (Kuadran I)',
+    introNote: 'Serangan mengarah ke 45°! Dengan Cermin Sumbu-Y, bidik dari Kuadran II (180° − 45°).',
     successMsg: 'Cerdas! Membidik 135° memantulkan perisai tepat ke 45° (\\frac{1}{2}\\sqrt{2}, \\frac{1}{2}\\sqrt{2}).',
   },
   {
     id: 5,
     waveName: 'Gelombang 3 // Inversi Sumbu-X',
     mode: 'mirror_x',
+    ruleText: 'Cermin Sumbu-X: membidik θ memantulkan perisai ke −θ atau 360° − θ (x tetap, atas-bawah y terbalik).',
     targetAngle: 330,
     correctAim: 30,
     defaultAim: 60,
     hideTargetAngle: false,
     isGlitchTutorial: false,
-    glitchAlert: 'INVERSI SUMBU-X AKTIF (−θ)',
+    glitchAlert: 'RETASAN INVERSI SUMBU-X AKTIF',
     targetHintLabel: '330° atau −30° (Kuadran IV)',
-    introNote: 'Teroris mengaktifkan Inversi Sumbu-X! Tembakan datang dari 330° (−30°): bidik sudut cerminan atasnya.',
-    successMsg: 'Tepat! Bidikan 30° memantul melintasi sumbu-x menuju 330° (−30°).',
+    introNote: 'Tembakan datang dari bawah kanan pada 330° (−30°). Dengan Cermin Sumbu-X, bidik cerminan atasnya!',
+    successMsg: 'Tepat! Bidikan 30° memantul ke bawah melintasi sumbu-X menuju 330° (−30°).',
   },
   {
     id: 6,
     waveName: 'Gelombang 3 // Inversi Sumbu-X',
     mode: 'mirror_x',
+    ruleText: 'Cermin Sumbu-X: membidik θ memantul ke 360° − θ.',
     targetAngle: 300,
     correctAim: 60,
     defaultAim: 30,
     hideTargetAngle: false,
     isGlitchTutorial: false,
-    glitchAlert: 'INVERSI SUMBU-X AKTIF (−θ)',
+    glitchAlert: 'RETASAN INVERSI SUMBU-X AKTIF',
     targetHintLabel: '300° atau −60° (Kuadran IV)',
-    introNote: 'Serangan datang dari 300° (−60°). Manfaatkan cermin sumbu-x!',
+    introNote: 'Serangan datang dari 300° (−60°). Pilih sudut cerminan atasnya!',
     successMsg: 'Tangkisan telak! Bidikan 60° memantul ke 300° (−60°) pada (\\frac{1}{2}, −\\frac{1}{2}\\sqrt{3}).',
   },
   {
     id: 7,
     waveName: 'Gelombang 3 // Pengecoh Sumbu-X',
     mode: 'mirror_x',
+    ruleText: 'Cermin Sumbu-X berlaku dua arah: agar perisai muncul di 45°, bidik dari bawah (360° − 45°).',
     targetAngle: 45,
     correctAim: 315,
     defaultAim: 45,
     hideTargetAngle: false,
     isGlitchTutorial: false,
-    glitchAlert: 'INVERSI SUMBU-X AKTIF (−θ)',
-    targetHintLabel: '45° (Kuadran I — Pengecoh!)',
-    introNote: 'Serangan mengarah ke 45°! Dengan Inversi Sumbu-X, bidik dari Kuadran IV (315°).',
+    glitchAlert: 'RETASAN INVERSI SUMBU-X AKTIF',
+    targetHintLabel: '45° (Kuadran I)',
+    introNote: 'Serangan mengarah ke 45°! Gunakan Cermin Sumbu-X dari Kuadran IV (315°).',
     successMsg: 'Brilian! Membidik 315° (−45°) memantulkan perisai naik ke 45°.',
   },
   {
     id: 8,
     waveName: 'Gelombang 4 // Cermin Pusat (0,0)',
     mode: 'mirror_origin',
+    ruleText: 'Cermin Pusat (0,0): membidik θ memantulkan perisai ke seberangnya (θ + 180°).',
     targetAngle: 210,
     correctAim: 30,
     defaultAim: 60,
     hideTargetAngle: false,
     isGlitchTutorial: false,
-    glitchAlert: 'CERMIN PUSAT (θ + 180°) AKTIF',
+    glitchAlert: 'CERMIN PUSAT (0,0) AKTIF',
     targetHintLabel: '210° (Kuadran III)',
-    introNote: 'Cermin Pusat (0,0) membalik sumbu-x dan sumbu-y sekaligus (θ + 180°). Hadang tembakan 210°!',
-    successMsg: 'Luar biasa! Bidikan 30° terpental melintasi pusat (0,0) ke 210°!',
+    introNote: 'Cermin Pusat membalik sisi x dan y sekaligus (+180°). Cegat tembakan dari 210°!',
+    successMsg: 'Luar biasa! Bidikan 30° terpental melintasi pusat (0,0) tepat ke 210°!',
   },
   {
     id: 9,
     waveName: 'Gelombang 4 // Radar Diacak (Sumbu-Y)',
     mode: 'mirror_y',
+    ruleText: 'Tentukan dulu sudut dari koordinat (cos θ, sin θ), lalu cerminkan terhadap Sumbu-Y (180° − θ).',
     targetAngle: 120,
     correctAim: 60,
     defaultAim: 45,
     hideTargetAngle: true,
     isGlitchTutorial: false,
-    glitchAlert: 'RADAR SUDUT DIACAK — CERMIN SUMBU-Y',
+    glitchAlert: 'SUDUT TARGET DIACAK — CERMIN SUMBU-Y',
     targetHintLabel: 'Koordinat (−\\frac{1}{2}, \\frac{1}{2}\\sqrt{3})',
-    introNote: 'Radar sudut diacak! Gunakan koordinat (−\\frac{1}{2}, \\frac{1}{2}\\sqrt{3}) untuk menentukan sudutnya lalu cerminkan ke sumbu-y!',
-    successMsg: 'Analisis tajam! Koordinat (−\\frac{1}{2}, \\frac{1}{2}\\sqrt{3}) adalah 120°, sehingga bidikan 60° langsung menangkisnya!',
+    introNote: 'Radar hanya menunjukkan koordinat musuh (−\\frac{1}{2}, \\frac{1}{2}\\sqrt{3}). Karena cos θ = −\\frac{1}{2} di Kuadran II adalah 120°, cerminkan ke Sumbu-Y!',
+    successMsg: 'Analisis tajam! Koordinat (−\\frac{1}{2}, \\frac{1}{2}\\sqrt{3}) adalah 120°, dan bidikan 60° langsung menangkisnya!',
   },
   {
     id: 10,
     waveName: 'Gelombang 4 // Serangan Pamungkas',
     mode: 'mirror_x',
+    ruleText: 'Tentukan dulu sudut dari koordinat (cos θ, sin θ), lalu cerminkan terhadap Sumbu-X (−θ).',
     targetAngle: 315,
     correctAim: 45,
     defaultAim: 30,
@@ -1196,8 +1268,8 @@ const SHIELD_STAGES: ShieldStage[] = [
     isGlitchTutorial: false,
     glitchAlert: 'SERANGAN TERAKHIR — CERMIN SUMBU-X',
     targetHintLabel: 'Koordinat (\\frac{1}{2}\\sqrt{2}, −\\frac{1}{2}\\sqrt{2})',
-    introNote: 'Serangan terakhir datang di koordinat (\\frac{1}{2}\\sqrt{2}, −\\frac{1}{2}\\sqrt{2}), yaitu 315° (−45°). Cerminkan terhadap sumbu-x!',
-    successMsg: 'SEMPURNA! Semua 10 gelombang serangan berhasil ditangkis!',
+    introNote: 'Serangan terakhir berada di koordinat (\\frac{1}{2}\\sqrt{2}, −\\frac{1}{2}\\sqrt{2}), yakni 315° (−45°). Gunakan Cermin Sumbu-X!',
+    successMsg: 'SEMPURNA! Seluruh 10 gelombang serangan berhasil ditangkis!',
   },
 ];
 
@@ -1230,7 +1302,7 @@ export const PerisaiHologramModule: React.FC<SectorModuleProps> = ({
 
   const CX = 155;
   const CY = 155;
-  const R = 102;
+  const R = 100;
 
   const pt = (deg: number, r = R) => {
     const rad = (deg * Math.PI) / 180;
@@ -1244,7 +1316,7 @@ export const PerisaiHologramModule: React.FC<SectorModuleProps> = ({
       setGlitchTested(true);
       setFeedback({
         ok: false,
-        msg: 'GLITCH TERDETEKSI! Bidikan 150° justru memunculkan perisai di 30° karena Inversi Sumbu-Y! Sekarang bidik 30° (180° − 150°) tanpa kehilangan energi.',
+        msg: 'GLITCH TERBUKTI! Lihat garis putus-putus kuning: bidikan 150° terpantul menyeberangi sumbu-Y ke 30°. Sekarang bidik 30° agar perisai muncul tepat di 150° (tanpa kehilangan energi)!',
       });
       return;
     }
@@ -1262,7 +1334,7 @@ export const PerisaiHologramModule: React.FC<SectorModuleProps> = ({
       setHp(nextHp);
       setFeedback({
         ok: false,
-        msg: `Meleset! Bidikan ${aim}° memunculkan perisai di ${shieldPosAngle}°, padahal target di ${stage.targetAngle}°.`,
+        msg: `Meleset! Bidikan ${aim}° memunculkan perisai di ${shieldPosAngle}°, sedangkan target ada di ${stage.targetAngle}°.`,
       });
     }
   };
@@ -1291,16 +1363,17 @@ export const PerisaiHologramModule: React.FC<SectorModuleProps> = ({
   const shieldPt = pt(shieldPosAngle);
   const targetPt = pt(stage.targetAngle);
   const QUICK_ANGLES = [0, 30, 45, 60, 90, 120, 135, 150, 180, 210, 225, 240, 270, 300, 315, 330];
+  const shieldCoord = COORD_TABLE[shieldPosAngle];
 
   return (
-    <div className="relative bg-[#050B17]/95 border border-[#22D3EE]/55 holo-shell p-4 sm:p-5 lg:p-6 shadow-[0_0_45px_rgba(6,182,212,0.2)] overflow-hidden">
+    <div className="relative bg-[#050B17]/95 border border-[#22D3EE]/60 holo-shell p-4 sm:p-5 lg:p-6 shadow-[0_0_45px_rgba(6,182,212,0.2)] overflow-hidden">
       <HoloPanelFX accent="cyan" />
       <HudCorners color="cyan" size="md" />
 
       <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 border-b border-[#22D3EE]/30 pb-3 mb-4">
         <div>
           <div className="font-tech text-[11px] text-[#67E8F9] tracking-[0.2em]">
-            [SHIELD-ARENA-27] // LINGKARAN SATUAN r = 1 dam
+            [SHIELD-ARENA-27] // PLATFORM LINGKARAN SATUAN r = 1 dam
           </div>
           <h2 className="font-heading font-bold text-base sm:text-xl text-[#FFFFFF]">
             PERMAINAN PERISAI HOLOGRAM
@@ -1344,16 +1417,51 @@ export const PerisaiHologramModule: React.FC<SectorModuleProps> = ({
         <div className="lg:col-span-6 bg-[#040914] border border-[#22D3EE]/40 holo-card p-3 flex flex-col items-center">
           <svg viewBox="0 0 310 310" className="w-full max-w-[300px] h-auto">
             <circle cx={CX} cy={CY} r={R} fill="rgba(34,211,238,0.06)" stroke="#22D3EE" strokeWidth="2" />
-            <line x1={CX - R - 20} y1={CY} x2={CX + R + 20} y2={CY} stroke={activeMode === 'mirror_x' ? '#FBBF24' : 'rgba(148,163,184,0.4)'} strokeWidth={activeMode === 'mirror_x' ? 2.5 : 1} strokeDasharray={activeMode === 'mirror_x' ? '6 3' : undefined} />
-            <line x1={CX} y1={CY - R - 20} x2={CX} y2={CY + R + 20} stroke={activeMode === 'mirror_y' ? '#FBBF24' : 'rgba(148,163,184,0.4)'} strokeWidth={activeMode === 'mirror_y' ? 2.5 : 1} strokeDasharray={activeMode === 'mirror_y' ? '6 3' : undefined} />
+            <line
+              x1={CX - R - 20}
+              y1={CY}
+              x2={CX + R + 20}
+              y2={CY}
+              stroke={activeMode === 'mirror_x' ? '#FBBF24' : 'rgba(148,163,184,0.4)'}
+              strokeWidth={activeMode === 'mirror_x' ? 2.5 : 1}
+              strokeDasharray={activeMode === 'mirror_x' ? '6 3' : undefined}
+            />
+            <line
+              x1={CX}
+              y1={CY - R - 20}
+              x2={CX}
+              y2={CY + R + 20}
+              stroke={activeMode === 'mirror_y' ? '#FBBF24' : 'rgba(148,163,184,0.4)'}
+              strokeWidth={activeMode === 'mirror_y' ? 2.5 : 1}
+              strokeDasharray={activeMode === 'mirror_y' ? '6 3' : undefined}
+            />
 
-            <line x1={CX} y1={CY} x2={aimPt.x} y2={aimPt.y} stroke="#94A3B8" strokeWidth="2" strokeDasharray="4 3" />
+            {/* Label sumbu utama 0, 90, 180, 270 */}
+            <text x={CX + R + 12} y={CY + 4} fill="#94A3B8" fontSize="9" fontFamily="monospace">0°</text>
+            <text x={CX} y={CY - R - 8} textAnchor="middle" fill="#94A3B8" fontSize="9" fontFamily="monospace">90°</text>
+            <text x={CX - R - 14} y={CY + 4} fill="#94A3B8" fontSize="9" fontFamily="monospace">180°</text>
+            <text x={CX} y={CY + R + 16} textAnchor="middle" fill="#94A3B8" fontSize="9" fontFamily="monospace">270°</text>
+
+            {/* Garis pantulan antara Bidikan dan Perisai jika ter-cermin */}
+            {activeMode !== 'normal' && activeAim !== shieldPosAngle && (
+              <line
+                x1={aimPt.x}
+                y1={aimPt.y}
+                x2={shieldPt.x}
+                y2={shieldPt.y}
+                stroke="#FBBF24"
+                strokeWidth="1.6"
+                strokeDasharray="4 4"
+              />
+            )}
+
+            <line x1={CX} y1={CY} x2={aimPt.x} y2={aimPt.y} stroke="#94A3B8" strokeWidth="1.8" strokeDasharray="4 3" />
             <circle cx={aimPt.x} cy={aimPt.y} r="5" fill="#CBD5E1" />
 
             {tab === 'story' && (
               <g>
-                <circle cx={targetPt.x} cy={targetPt.y} r="9.5" fill="rgba(244,63,94,0.3)" stroke="#FB7185" strokeWidth="2.2" />
-                <rect x={targetPt.x - 24} y={targetPt.y - 26} width="48" height="15" rx="3" fill="#040914" stroke="#FB7185" />
+                <circle cx={targetPt.x} cy={targetPt.y} r="10" fill="rgba(244,63,94,0.3)" stroke="#FB7185" strokeWidth="2.2" />
+                <rect x={targetPt.x - 25} y={targetPt.y - 26} width="50" height="15" rx="3" fill="#040914" stroke="#FB7185" />
                 <text x={targetPt.x} y={targetPt.y - 15} textAnchor="middle" fill="#FFFFFF" fontSize="9.5" fontWeight="bold">
                   {stage.hideTargetAngle ? 'TARGET' : `${stage.targetAngle}°`}
                 </text>
@@ -1363,7 +1471,7 @@ export const PerisaiHologramModule: React.FC<SectorModuleProps> = ({
             <g>
               <line x1={CX} y1={CY} x2={shieldPt.x} y2={shieldPt.y} stroke="#22D3EE" strokeWidth="2.8" />
               <circle cx={shieldPt.x} cy={shieldPt.y} r="8" fill="#22D3EE" stroke="#FFFFFF" strokeWidth="2" />
-              <rect x={shieldPt.x - 32} y={shieldPt.y + 10} width="64" height="16" rx="3" fill="#040914" stroke="#22D3EE" />
+              <rect x={shieldPt.x - 34} y={shieldPt.y + 10} width="68" height="16" rx="3" fill="#040914" stroke="#22D3EE" />
               <text x={shieldPt.x} y={shieldPt.y + 21} textAnchor="middle" fill="#FFFFFF" fontSize="9.5" fontWeight="bold">
                 Perisai {shieldPosAngle}°
               </text>
@@ -1380,13 +1488,20 @@ export const PerisaiHologramModule: React.FC<SectorModuleProps> = ({
               PERISAI: <span className="text-[#FFFFFF] font-bold">{shieldPosAngle}°</span>
             </div>
           </div>
+
+          {shieldCoord && (
+            <div className="w-full mt-2 bg-[#081224] border border-[#22D3EE]/35 py-1.5 px-3 text-center text-xs font-body text-[#FFFFFF]">
+              <span className="text-[#67E8F9] font-semibold">Koordinat Perisai (cos θ, sin θ): </span>
+              <EquationText text={`(${shieldCoord.x}, ${shieldCoord.y})`} />
+            </div>
+          )}
         </div>
 
         {/* Panel Kontrol */}
         <div className="lg:col-span-6 flex flex-col gap-3">
           {tab === 'story' ? (
             <>
-              <div className="bg-[#081224] border border-[#22D3EE]/40 holo-card p-4 space-y-2.5">
+              <div className="bg-[#081224] border border-[#22D3EE]/40 holo-card p-4 space-y-2">
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-tech text-xs text-[#67E8F9] font-bold">{stage.waveName}</span>
                   <div className="flex items-center gap-1">
@@ -1403,8 +1518,12 @@ export const PerisaiHologramModule: React.FC<SectorModuleProps> = ({
                   </div>
                 )}
 
-                <div className="text-sm font-body text-[#FFFFFF]">
-                  <span className="text-[#67E8F9] font-semibold">Target Serangan: </span>
+                <div className="px-2.5 py-1.5 bg-[#040914] border border-[#22D3EE]/40 text-xs font-body text-[#A5F3FC]">
+                  <strong>Aturan Aktif:</strong> {stage.ruleText}
+                </div>
+
+                <div className="text-sm font-body text-[#FFFFFF] pt-0.5">
+                  <span className="text-[#FB7185] font-bold">Target Musuh: </span>
                   <EquationText text={stage.targetHintLabel} />
                 </div>
                 <p className="text-xs sm:text-sm font-body text-[#E2E8F0] leading-relaxed">
@@ -1414,7 +1533,7 @@ export const PerisaiHologramModule: React.FC<SectorModuleProps> = ({
 
               <div className="bg-[#081224] border border-[#22D3EE]/40 holo-card p-3.5 space-y-2">
                 <div className="flex items-center justify-between text-xs font-tech text-[#E0F2FE]">
-                  <span>ATUR SUDUT BIDIKAN (θ)</span>
+                  <span>PILIH SUDUT BIDIKAN (θ)</span>
                   <span className="text-[#67E8F9] font-bold">{aim}°</span>
                 </div>
                 <input
@@ -1496,7 +1615,7 @@ export const PerisaiHologramModule: React.FC<SectorModuleProps> = ({
                   className="space-btn cursor-pointer w-full py-3 bg-[#2563EB] hover:bg-[#22D3EE] text-[#FFFFFF] hover:text-[#040914] font-ui font-bold text-xs sm:text-sm flex items-center justify-center gap-2"
                 >
                   <Shield className="w-4 h-4" />
-                  <span>PASANG PERISAI DI {aim}°</span>
+                  <span>PASANG PERISAI DENGAN BIDIKAN {aim}°</span>
                 </button>
               )}
             </>
@@ -1590,8 +1709,8 @@ const BEAST_SPECS: Record<30 | 45 | 60 | 120, BeastAngleSpec> = {
   30: {
     deg: 30,
     quadrant: 'Kuadran I',
-    radId: '\\frac{\\pi}{6}',
-    radOptions: ['\\frac{\\pi}{6}', '\\frac{\\pi}{4}', '\\frac{\\pi}{3}', '\\frac{2\\pi}{3}'],
+    radId: '\\frac{1}{6}\\pi',
+    radOptions: ['\\frac{1}{6}\\pi', '\\frac{1}{4}\\pi', '\\frac{1}{3}\\pi', '\\frac{2}{3}\\pi'],
     cosVal: '+\\frac{1}{2}\\sqrt{3}',
     sinVal: '+\\frac{1}{2}',
     mirrorXDeg: -30,
@@ -1605,8 +1724,8 @@ const BEAST_SPECS: Record<30 | 45 | 60 | 120, BeastAngleSpec> = {
   45: {
     deg: 45,
     quadrant: 'Kuadran I',
-    radId: '\\frac{\\pi}{4}',
-    radOptions: ['\\frac{\\pi}{6}', '\\frac{\\pi}{4}', '\\frac{\\pi}{3}', '\\frac{3\\pi}{4}'],
+    radId: '\\frac{1}{4}\\pi',
+    radOptions: ['\\frac{1}{6}\\pi', '\\frac{1}{4}\\pi', '\\frac{1}{3}\\pi', '\\frac{3}{4}\\pi'],
     cosVal: '+\\frac{1}{2}\\sqrt{2}',
     sinVal: '+\\frac{1}{2}\\sqrt{2}',
     mirrorXDeg: -45,
@@ -1620,8 +1739,8 @@ const BEAST_SPECS: Record<30 | 45 | 60 | 120, BeastAngleSpec> = {
   60: {
     deg: 60,
     quadrant: 'Kuadran I',
-    radId: '\\frac{\\pi}{3}',
-    radOptions: ['\\frac{\\pi}{6}', '\\frac{\\pi}{4}', '\\frac{\\pi}{3}', '\\frac{2\\pi}{3}'],
+    radId: '\\frac{1}{3}\\pi',
+    radOptions: ['\\frac{1}{6}\\pi', '\\frac{1}{4}\\pi', '\\frac{1}{3}\\pi', '\\frac{2}{3}\\pi'],
     cosVal: '+\\frac{1}{2}',
     sinVal: '+\\frac{1}{2}\\sqrt{3}',
     mirrorXDeg: -60,
@@ -1635,8 +1754,8 @@ const BEAST_SPECS: Record<30 | 45 | 60 | 120, BeastAngleSpec> = {
   120: {
     deg: 120,
     quadrant: 'Kuadran II (Wajib)',
-    radId: '\\frac{2\\pi}{3}',
-    radOptions: ['\\frac{\\pi}{3}', '\\frac{2\\pi}{3}', '\\frac{3\\pi}{4}', '\\frac{5\\pi}{6}'],
+    radId: '\\frac{2}{3}\\pi',
+    radOptions: ['\\frac{1}{3}\\pi', '\\frac{2}{3}\\pi', '\\frac{3}{4}\\pi', '\\frac{5}{6}\\pi'],
     cosVal: '-\\frac{1}{2}',
     sinVal: '+\\frac{1}{2}\\sqrt{3}',
     mirrorXDeg: -120,
@@ -1690,7 +1809,7 @@ export const BeastModeModule: React.FC<SectorModuleProps> = ({
       setPickedSin('');
       setFeedback({
         ok: true,
-        msg: `Benar! ${spec.deg}° = ${spec.radId} rad. Lanjutkan kalibrasi Cermin Sumbu-X (${spec.mirrorXDeg}°)!`,
+        msg: `Benar! ${spec.deg}° = ${spec.radId} rad. Sekarang kalibrasi Cermin Sumbu-X (${spec.mirrorXDeg}°)!`,
       });
     } else {
       playSfx('error');
@@ -1714,7 +1833,7 @@ export const BeastModeModule: React.FC<SectorModuleProps> = ({
         setPickedSin('');
         setFeedback({
           ok: true,
-          msg: `Cermin X (${spec.mirrorXDeg}°) terkalibrasi! Sekarang kalibrasi Cermin Sumbu-Y (${spec.mirrorYDeg}°).`,
+          msg: `Cermin X (${spec.mirrorXDeg}°) terkalibrasi! Terakhir, kalibrasi Cermin Sumbu-Y (${spec.mirrorYDeg}°).`,
         });
       } else {
         setPhase('done');
@@ -1722,10 +1841,12 @@ export const BeastModeModule: React.FC<SectorModuleProps> = ({
         else setCalibratedOptional(true);
         setFeedback({
           ok: true,
-          msg: `Sudut ${spec.deg}° terkalibrasi penuh! ${
+          msg: `Sudut ${spec.deg}° selesai dikalibrasi! ${
             selectedDeg !== 120 && !calibrated120
-              ? 'Klik sudut 120° (Kuadran II — Wajib) untuk menyalakan BEAST MODE!'
-              : ''
+              ? 'Klik tombol "120° (Kuadran II — Wajib)" di atas untuk menyelesaikan kalibrasi BEAST MODE!'
+              : !calibratedOptional
+                ? 'Sekarang kalibrasikan salah satu sudut Kuadran I (30°, 45°, atau 60°) untuk mengaktifkan BEAST MODE!'
+                : 'Semua kalibrasi tuntas — BEAST MODE AKTIF!'
           }`,
         });
       }
@@ -1734,7 +1855,7 @@ export const BeastModeModule: React.FC<SectorModuleProps> = ({
       setFeedback({
         ok: false,
         msg: isX
-          ? 'Belum tepat! Pada Cermin Sumbu-X (−θ), nilai cos tetap (fungsi genap) sedangkan nilai sin berbalik tanda (fungsi ganjil).'
+          ? 'Belum tepat! Pada Cermin Sumbu-X (−θ), nilai cos tetap sedangkan nilai sin berbalik tanda (+ menjadi − atau sebaliknya).'
           : 'Belum tepat! Pada Cermin Sumbu-Y (180° − θ), nilai sin tetap sedangkan nilai cos berbalik tanda.',
       });
     }
@@ -1747,13 +1868,16 @@ export const BeastModeModule: React.FC<SectorModuleProps> = ({
   const rad = (drawDeg * Math.PI) / 180;
   const px = CX + R * Math.cos(rad);
   const py = CY - R * Math.sin(rad);
+  const origRad = (spec.deg * Math.PI) / 180;
+  const ox = CX + R * Math.cos(origRad);
+  const oy = CY - R * Math.sin(origRad);
 
   return (
     <div className="relative bg-[#050B17]/95 border border-[#E879F9]/60 holo-shell p-4 sm:p-5 lg:p-6 shadow-[0_0_45px_rgba(232,121,249,0.22)] overflow-hidden">
       <HoloPanelFX accent="magenta" />
       <HudCorners color="magenta" size="md" />
 
-      <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 border-b border-[#E879F9]/35 pb-3 mb-4">
+      <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 border-b border-[#E879F9]/35 pb-3 mb-3">
         <div>
           <div className="font-tech text-[11px] text-[#F5D0FE] tracking-[0.2em]">
             [BEAST-CAL-29] // KALIBRASI KOSTUM MIKAEL
@@ -1772,6 +1896,10 @@ export const BeastModeModule: React.FC<SectorModuleProps> = ({
         >
           {beastUnlocked ? 'BEAST MODE AKTIF!' : `PROGRES: ${(calibratedOptional ? 1 : 0) + (calibrated120 ? 1 : 0)}/2`}
         </div>
+      </div>
+
+      <div className="relative z-10 mb-3 px-3 py-1.5 bg-[#081224] border border-[#22D3EE]/35 text-xs font-body text-[#E0F2FE]">
+        <strong>Langkah:</strong> Pilih <strong>1 sudut Kuadran I</strong> (30°, 45°, atau 60°) dan sudut wajib <strong>120°</strong>, lalu selesaikan 3 tahap kalibrasi tiap sudut.
       </div>
 
       {/* Pilihan Sudut Kalibrasi */}
@@ -1810,11 +1938,20 @@ export const BeastModeModule: React.FC<SectorModuleProps> = ({
             <circle cx={CX} cy={CY} r={R} fill="rgba(34,211,238,0.06)" stroke="rgba(226,232,240,0.5)" strokeWidth="2" />
             <line x1={CX - R - 18} y1={CY} x2={CX + R + 18} y2={CY} stroke="rgba(148,163,184,0.4)" />
             <line x1={CX} y1={CY - R - 18} x2={CX} y2={CY + R + 18} stroke="rgba(148,163,184,0.4)" />
+
+            {/* Garis sudut asal jika sedang mencerminkan */}
+            {(phase === 'mirrorX' || phase === 'mirrorY') && (
+              <>
+                <line x1={CX} y1={CY} x2={ox} y2={oy} stroke="#64748B" strokeWidth="1.5" strokeDasharray="4 3" />
+                <line x1={ox} y1={oy} x2={px} y2={py} stroke="#FBBF24" strokeWidth="1.4" strokeDasharray="3 3" />
+              </>
+            )}
+
             <line x1={CX} y1={CY} x2={px} y2={CY} stroke="#38BDF8" strokeWidth="4" />
             <line x1={px} y1={CY} x2={px} y2={py} stroke="#F59E0B" strokeWidth="4" />
             <line x1={CX} y1={CY} x2={px} y2={py} stroke="#FFFFFF" strokeWidth="2" />
             <circle cx={px} cy={py} r="6.5" fill="#E879F9" stroke="#FFFFFF" strokeWidth="1.8" />
-            <rect x={CX - 54} y={CY + R + 10} width="108" height="20" rx="4" fill="#081224" stroke="#22D3EE" />
+            <rect x={CX - 56} y={CY + R + 10} width="112" height="20" rx="4" fill="#081224" stroke="#22D3EE" />
             <text x={CX} y={CY + R + 24} textAnchor="middle" fill="#FFFFFF" fontSize="11" fontWeight="bold" fontFamily="monospace">
               θ aktif: {drawDeg}°
             </text>
@@ -1830,7 +1967,7 @@ export const BeastModeModule: React.FC<SectorModuleProps> = ({
           {phase === 'rad' && (
             <div className="bg-[#081224] border border-[#22D3EE]/45 holo-card p-4 space-y-3">
               <div className="font-tech text-xs text-[#67E8F9] font-bold">
-                TAHAP 1: KONVERSI {spec.deg}° KE RADIAN ({spec.quadrant})
+                TAHAP 1 dari 3: KONVERSI {spec.deg}° KE RADIAN ({spec.quadrant})
               </div>
               <p className="text-xs sm:text-sm font-body text-[#FFFFFF]">
                 Pilih bentuk radian yang tepat untuk sudut <strong>{spec.deg}°</strong>:
@@ -1854,12 +1991,12 @@ export const BeastModeModule: React.FC<SectorModuleProps> = ({
             <div className="bg-[#081224] border border-[#E879F9]/55 holo-card p-4 space-y-3">
               <div className="font-tech text-xs text-[#F5D0FE] font-bold">
                 {phase === 'mirrorX'
-                  ? `TAHAP 2: CERMIN SUMBU-X (${spec.mirrorXDeg}°)`
-                  : `TAHAP 3: CERMIN SUMBU-Y (${spec.mirrorYDeg}°)`}
+                  ? `TAHAP 2 dari 3: CERMIN SUMBU-X (${spec.mirrorXDeg}°)`
+                  : `TAHAP 3 dari 3: CERMIN SUMBU-Y (${spec.mirrorYDeg}°)`}
               </div>
               <div className="text-xs sm:text-sm font-body text-[#E2E8F0]">
-                Nilai dasar {spec.deg}°: cos = <EquationText text={spec.cosVal} />, sin ={' '}
-                <EquationText text={spec.sinVal} />. Tentukan nilai cos &amp; sin setelah pencerminan:
+                Nilai dasar {spec.deg}° adalah cos = <EquationText text={spec.cosVal} />, sin ={' '}
+                <EquationText text={spec.sinVal} />. Tentukan nilai cos &amp; sin setelah dicerminkan:
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
