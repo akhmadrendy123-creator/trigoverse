@@ -1,8 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
+  AlertTriangle,
   ArrowLeft,
-  CheckCircle2,
   ChevronRight,
   HelpCircle,
   Lock,
@@ -35,31 +35,30 @@ import {
 export const SECTOR3_STORAGE_KEYS = ['trigoverse_s3_step', 'trigoverse_s3_completed'] as const;
 export const BOSS_STORAGE_KEYS = ['trigoverse_boss_step'] as const;
 
-// Helper agar efek mesin tik melompati blok persamaan \frac{...}{...} atau \sqrt{...} secara utuh
-function findBraceEnd(str: string, openIdx: number): number {
-  let depth = 0;
-  for (let i = openIdx; i < str.length; i++) {
-    if (str[i] === '{') depth += 1;
-    else if (str[i] === '}') {
-      depth -= 1;
-      if (depth === 0) return i;
-    }
-  }
-  return str.length - 1;
-}
-
 function advanceTypingIndex(text: string, idx: number): number {
   if (text.startsWith('\\frac{', idx)) {
-    const firstClose = findBraceEnd(text, idx + 5);
-    if (text[firstClose + 1] === '{') {
-      return findBraceEnd(text, firstClose + 1) + 1;
+    let depth = 0;
+    let firstClose = -1;
+    for (let i = idx + 5; i < text.length; i++) {
+      if (text[i] === '{') depth++;
+      else if (text[i] === '}') {
+        depth--;
+        if (depth === 0) {
+          firstClose = i;
+          break;
+        }
+      }
     }
-  }
-  if (text.startsWith('\\sqrt{', idx)) {
-    return findBraceEnd(text, idx + 5) + 1;
-  }
-  if (text.startsWith('^{', idx) || text.startsWith('_{', idx)) {
-    return findBraceEnd(text, idx + 1) + 1;
+    if (firstClose !== -1 && text[firstClose + 1] === '{') {
+      depth = 0;
+      for (let i = firstClose + 1; i < text.length; i++) {
+        if (text[i] === '{') depth++;
+        else if (text[i] === '}') {
+          depth--;
+          if (depth === 0) return i + 1;
+        }
+      }
+    }
   }
   return Math.min(text.length, idx + 2);
 }
@@ -180,7 +179,7 @@ const SECTOR3_STEPS: S3Step[] = [
     kind: 'module',
     module: 'radian',
     bg: '/assets/bg-s3-bos-halaman3.jpg',
-    instruction: 'Selesaikan 6 langkah simulasi Asal-Usul Nilai Radian untuk memahami rumus konversi sudut.',
+    instruction: 'Selesaikan 6 langkah simulasi Asal-Usul Nilai Radian hingga memahami rumus konversi.',
   },
   {
     kind: 'story',
@@ -192,7 +191,7 @@ const SECTOR3_STEPS: S3Step[] = [
     kind: 'story',
     bg: '/assets/bg-s3-bos-halaman11.jpg',
     speaker: 'KAELA',
-    text: 'Sekarang bagaimana cara mengubah sudut derajat menjadi radian? Gunakan rumus: sudut × \\frac{\\pi}{180^{\\circ}}. Contohnya: 30^{\\circ} × \\frac{\\pi}{180^{\\circ}} = \\frac{1}{6}π radian!',
+    text: 'Sekarang bagaimana cara mengubah sudut derajat menjadi radian? Gunakan rumus: sudut × \\frac{\\pi}{180^{\\circ}}. Contohnya: 30° × \\frac{\\pi}{180^{\\circ}} = \\frac{1}{6}π radian!',
   },
   {
     kind: 'story',
@@ -302,13 +301,12 @@ const SECTOR3_STEPS: S3Step[] = [
     kind: 'story',
     bg: '/assets/bg-s3-bos-halaman28.jpg',
     speaker: 'MIKAEL',
-    text: 'BEAST MODE aktif penuh! Sektor 03 tuntas! Ayo kembali ke Peta Sektor untuk menyerbu Ruang Kontrol Utama di tahap Ambil Alih Kilang!',
+    text: 'BEAST MODE aktif penuh! Sektor 03 tuntas! Ayo kembali ke Peta Sektor untuk menyerbu Ruang Kontrol Utama pada tahap Ambil Alih Kilang!',
   },
 ];
 
 export const SectorThreeStory: React.FC = () => {
   const navigate = useNavigate();
-  // Mulai dari awal (step 0); jika ada progres sebelumnya, sediakan tombol LANJUTKAN
   const [currentStep, setCurrentStep] = useState<number>(0);
   const [resumeStep, setResumeStep] = useState<number>(() =>
     readStorageStep('trigoverse_s3_step', SECTOR3_STEPS.length)
@@ -414,7 +412,7 @@ export const SectorThreeStory: React.FC = () => {
         </>
       ) : null}
 
-      <header className="relative z-20 shrink-0 flex flex-wrap items-center justify-between gap-2 border-b border-[#22D3EE]/35 pb-2.5 bg-[#040914]/75 backdrop-blur-md px-3 py-2 rounded-sm">
+      <header className="relative z-20 shrink-0 flex flex-wrap items-center justify-between gap-2 border-b border-[#22D3EE]/35 pb-2.5 bg-[#040914]/80 backdrop-blur-md px-3 py-2 rounded-sm">
         <div className="flex items-center gap-2 min-w-0">
           <button
             type="button"
@@ -584,25 +582,617 @@ export const SectorThreeStory: React.FC = () => {
 };
 
 // ============================================================================
-// PERTARUNGAN PUNCAK (/boss): SLIDE 145-206 / PDF HALAMAN 30-69
+// LEMBAR KERJA INTERAKTIF PERTARUNGAN BOSS (SESUAI SLIDE WORD 149-194)
+// Bukan sekadar pilihan ganda: mengikuti Step 1 -> Step 2 -> Step 3 -> Tombol Aksi
 // ============================================================================
+
+interface WorksheetSlot {
+  key: string;
+  label: string;
+  options: string[];
+  correct: string;
+  specialAlerts?: Record<string, string>;
+}
+
+interface WorksheetStep {
+  title: string;
+  prompt: string;
+  slots: WorksheetSlot[];
+  hint: string;
+  successMsg: string;
+}
 
 interface BossBattleChallenge {
   id: number;
   title: string;
   bg: string;
-  prompt: string;
-  dataSummary: string[];
-  formulaHint: string;
+  narrative: string;
+  question: string;
   actionLabel: string;
-  options: {
-    id: string;
-    label: string;
-    correct: boolean;
-    feedback: string;
-  }[];
+  steps: WorksheetStep[];
   victoryText: string;
 }
+
+const BOSS_BATTLES: BossBattleChallenge[] = [
+  {
+    id: 1,
+    title: 'PERTARUNGAN 1 // LOMPATAN PLATFORM MIKAEL (SLIDE 149)',
+    bg: '/assets/bg-s3-bos-halaman32sd33.jpg',
+    narrative:
+      'Mikael bersiap melesat dari platform menuju dinding kaca Ruang Kontrol Utama menggunakan pendorong kakinya. Pemindai mencatat jarak mendatar 8 m dan beda ketinggian 8 m.',
+    question: 'Tentukan besar sudut elevasi (θ) luncuran Mikael agar menghantam tepat pusat dinding kaca!',
+    actionLabel: 'MELUNCUR',
+    victoryText: 'PYAR! Mikael melesat tepat 45° menuju pusat kaca Ruang Kontrol Utama!',
+    steps: [
+      {
+        title: 'Langkah 1 dari 3 // Identifikasi Data (Diketahui)',
+        prompt: 'Lengkapi nilai jarak mendatar dan beda ketinggian dari cerita di atas:',
+        slots: [
+          { key: 'h', label: 'Beda ketinggian (Depan) = [ ? ] m', options: ['4', '6', '8', '10'], correct: '8' },
+          { key: 'd', label: 'Jarak mendatar (Samping) = [ ? ] m', options: ['4', '6', '8', '12'], correct: '8' },
+        ],
+        hint: 'Baca ulang pengantar misi: jarak mendatar 8 m dan beda ketinggian 8 m.',
+        successMsg: 'Data tercatat! Tinggi (Depan) = 8 m dan Jarak Mendatar (Samping) = 8 m.',
+      },
+      {
+        title: 'Langkah 2 dari 3 // Pilih Perbandingan Trigonometri',
+        prompt: 'Karena sisi Depan (8 m) dan Samping (8 m) diketahui, pilih rumus perbandingan yang sesuai:',
+        slots: [
+          {
+            key: 'ratio',
+            label: 'Rumus Perbandingan = [ ? ]',
+            options: [
+              'sin θ = \\frac{\\text{Depan}}{\\text{Miring}}',
+              'cos θ = \\frac{\\text{Samping}}{\\text{Miring}}',
+              'tan θ = \\frac{\\text{Depan}}{\\text{Samping}}',
+            ],
+            correct: 'tan θ = \\frac{\\text{Depan}}{\\text{Samping}}',
+          },
+        ],
+        hint: 'Yang menghubungkan sisi Depan dan sisi Samping adalah Tangen (tan θ).',
+        successMsg: 'Benar! Rumus yang digunakan adalah tan θ = Depan per Samping.',
+      },
+      {
+        title: 'Langkah 3 dari 3 // Hitung Rasio & Tentukan Sudut θ',
+        prompt: 'Masukkan nilai 8 dan 8 ke rumus tan θ, lalu tentukan sudut luncur θ:',
+        slots: [
+          { key: 'val', label: 'tan θ = \\frac{8}{8} = [ ? ]', options: ['\\frac{1}{2}', '1', '\\sqrt{3}'], correct: '1' },
+          { key: 'deg', label: 'Maka sudut elevasi θ = [ ? ]', options: ['30°', '45°', '60°', '90°'], correct: '45°' },
+        ],
+        hint: '8 dibagi 8 = 1. Sudut istimewa di Kuadran I yang memiliki tan θ = 1 adalah 45°.',
+        successMsg: 'Perhitungan tepat! Sudut luncur 45° terkunci. Tekan tombol MELUNCUR!',
+      },
+    ],
+  },
+  {
+    id: 2,
+    title: 'PERTARUNGAN 2 // TEMBAKAN SUDUT NEGATIF MIKAEL (SLIDE 151)',
+    bg: '/assets/bg-s3-bos-halaman35sd36.jpg',
+    narrative:
+      'Sensor mendeteksi teroris bersenjata di kedalaman 5 m di bawah garis pandang mendatar (y = −5 m) pada jarak tembak lurus 10 m (r = 10 m) di sektor Kuadran IV (−90° < θ < 0°).',
+    question: 'Gunakan perbandingan sinus dan sifat sudut negatif sin(−θ) = −sin θ untuk mengunci sudut tembak Mikael!',
+    actionLabel: 'TEMBAK!',
+    victoryText: 'DUAR! Tembakan tepat −30° melumpuhkan teroris di sektor bawah!',
+    steps: [
+      {
+        title: 'Langkah 1 dari 3 // Identifikasi Data & Sektor Ancaman',
+        prompt: 'Tentukan jenis sisi segitiga tembakan dan sektor kuadran ancaman:',
+        slots: [
+          { key: 'y', label: 'Posisi vertikal y (sisi Depan) = [ ? ] m', options: ['5', '−5', '10'], correct: '−5' },
+          { key: 'r', label: 'Jarak tembak r (sisi Miring) = [ ? ] m', options: ['5', '10', '15'], correct: '10' },
+          { key: 'sec', label: 'Sektor ancaman berada pada: [ ? ]', options: ['0°–90°', '−90°–0°', '90°–180°'], correct: '−90°–0°' },
+        ],
+        hint: 'Karena posisi musuh 5 m di bawah garis pandang, y = −5 m pada Kuadran IV (−90°–0°).',
+        successMsg: 'Identifikasi benar! y = −5 m, r = 10 m, pada sektor −90°–0°.',
+      },
+      {
+        title: 'Langkah 2 dari 3 // Perbandingan & Nilai Sinus',
+        prompt: 'Pilih perbandingan sisi Depan (y) dan Miring (r), lalu tentukan nilainya:',
+        slots: [
+          { key: 'fn', label: 'Perbandingan = [ ? ]', options: ['sin θ', 'cos θ', 'tan θ'], correct: 'sin θ' },
+          { key: 'val', label: 'Nilai \\frac{-5}{10} = [ ? ]', options: ['\\frac{1}{2}', '-\\frac{1}{2}', '-\\frac{1}{2}\\sqrt{3}'], correct: '-\\frac{1}{2}' },
+        ],
+        hint: 'Depan per Miring adalah sin θ, dan −5 dibagi 10 sama dengan −\\frac{1}{2}.',
+        successMsg: 'Benar! Didapat sin θ = −\\frac{1}{2}.',
+      },
+      {
+        title: 'Langkah 3 dari 3 // Sifat Sudut Negatif sin(−θ) = −sin θ',
+        prompt: 'Tentukan sudut lancip patokannya lalu pilih sudut tembak final θ di Kuadran IV:',
+        slots: [
+          { key: 'base', label: 'Karena sin [ ? ] = \\frac{1}{2}', options: ['30°', '45°', '60°'], correct: '30°' },
+          {
+            key: 'ans',
+            label: 'Maka sin θ = −\\frac{1}{2} ⇒ θ = [ ? ]',
+            options: ['30°', '−30°', '−45°', '−60°'],
+            correct: '−30°',
+            specialAlerts: {
+              '30°': 'Oh tidak! Mikael menembak ke atas. Teroris itu tetap dapat menyerangnya. Awas!',
+            },
+          },
+        ],
+        hint: 'Hati-hati! Teroris berada di bawah (Kuadran IV), jadi gunakan sudut negatif (−30°), bukan +30°!',
+        successMsg: 'Sudut −30° terkunci tepat ke bawah! Tekan tombol TEMBAK!',
+      },
+    ],
+  },
+  {
+    id: 3,
+    title: 'PERTARUNGAN 3 // TINJU ROKET GANDA MIKAEL (SLIDE 154–161)',
+    bg: '/assets/bg-s3-bos-halaman39sd41.jpg',
+    narrative:
+      'Dua teroris bersenjata berat muncul serentak di balkon kanan dan kiri atas pada sektor 0° ≤ θ ≤ 180°. Alat pengacak sinyal menampilkan persamaan radar: 1 − cos^{2}θ = \\frac{3}{4}.',
+    question: 'Temukan θ₁ dan θ₂ dalam satuan radian untuk meluncurkan Tinju Roket Ganda!',
+    actionLabel: 'LUNCURKAN TINJU ROKET GANDA',
+    victoryText: 'BUMM! Tinju Roket Ganda pada \\frac{1}{3}π dan \\frac{2}{3}π menghantam kedua teroris!',
+    steps: [
+      {
+        title: 'Langkah 1 dari 4 // Identifikasi Masalah & Modul Pemecah',
+        prompt: 'Tentukan sektor, jumlah target, serta 2 modul rumus yang diperlukan:',
+        slots: [
+          { key: 'sec', label: 'Sektor & Target = [ ? ]', options: ['0°–90° (1 Target)', '0°–180° (2 Target)', '−90°–0° (1 Target)'], correct: '0°–180° (2 Target)' },
+          { key: 'id', label: 'Modul Identitas = [ ? ]', options: ['sin^{2}θ + cos^{2}θ = 1', 'tan θ = \\frac{sin θ}{cos θ}'], correct: 'sin^{2}θ + cos^{2}θ = 1' },
+          { key: 'mir', label: 'Modul Cermin = [ ? ]', options: ['Cermin Sumbu-X: cos(−θ) = cos θ', 'Cermin Sumbu-Y: sin(180° − θ) = sin θ'], correct: 'Cermin Sumbu-Y: sin(180° − θ) = sin θ' },
+        ],
+        hint: 'Sektor atas mencakup Kuadran I & II (0°–180°). Gunakan identitas sin²θ + cos²θ = 1 dan Cermin Sumbu-Y.',
+        successMsg: 'Modul pengurai pengacak terpasang!',
+      },
+      {
+        title: 'Langkah 2 dari 4 // Sederhanakan 1 − cos^{2}θ = \\frac{3}{4}',
+        prompt: 'Gunakan identitas Pythagoras untuk mengubah persamaan ke bentuk sin θ:',
+        slots: [
+          { key: 'sq', label: '1 − cos^{2}θ = [ ? ] = \\frac{3}{4}', options: ['sin^{2}θ', 'cos^{2}θ'], correct: 'sin^{2}θ' },
+          { key: 'sval', label: 'Di Kuadran I & II ⇒ sin θ = [ ? ]', options: ['\\frac{1}{2}', '\\frac{1}{2}\\sqrt{2}', '\\frac{1}{2}\\sqrt{3}'], correct: '\\frac{1}{2}\\sqrt{3}' },
+        ],
+        hint: 'Akar positif dari \\frac{3}{4} adalah \\frac{1}{2}\\sqrt{3}.',
+        successMsg: 'Benar! Didapat sin θ = \\frac{1}{2}\\sqrt{3}.',
+      },
+      {
+        title: 'Langkah 3 dari 4 // Tentukan Sudut Kanan (θ₁) dan Kiri (θ₂)',
+        prompt: 'Cari sudut di Kuadran I lalu cerminkan ke Kuadran II (180° − θ₁):',
+        slots: [
+          { key: 't1', label: 'Teroris kanan (Kuadran I): θ_{1} = [ ? ]', options: ['30°', '45°', '60°'], correct: '60°' },
+          { key: 't2', label: 'Teroris kiri (180° − θ_{1}): θ_{2} = [ ? ]', options: ['120°', '135°', '150°'], correct: '120°' },
+        ],
+        hint: 'sin 60° = \\frac{1}{2}\\sqrt{3}, sehingga cermin Sumbu-Y nya adalah 180° − 60° = 120°.',
+        successMsg: 'Tepat! θ₁ = 60° dan θ₂ = 120°.',
+      },
+      {
+        title: 'Langkah 4 dari 4 // Konversi ke Radian (× \\frac{π}{180°})',
+        prompt: 'Ubah 60° dan 120° menjadi radian untuk menembak:',
+        slots: [
+          { key: 'r1', label: 'Lengan Kanan (60°): θ_{1} = [ ? ]', options: ['\\frac{1}{6}π rad', '\\frac{1}{4}π rad', '\\frac{1}{3}π rad'], correct: '\\frac{1}{3}π rad' },
+          { key: 'r2', label: 'Lengan Kiri (120°): θ_{2} = [ ? ]', options: ['\\frac{2}{3}π rad', '\\frac{3}{4}π rad', '\\frac{5}{6}π rad'], correct: '\\frac{2}{3}π rad' },
+        ],
+        hint: '60° × \\frac{π}{180°} = \\frac{1}{3}π rad dan 120° × \\frac{π}{180°} = \\frac{2}{3}π rad.',
+        successMsg: 'Koordinat roket \\frac{1}{3}π dan \\frac{2}{3}π terkunci! Tekan LUNCURKAN TINJU ROKET GANDA!',
+      },
+    ],
+  },
+  {
+    id: 4,
+    title: 'PERTARUNGAN 4 // LUNCURAN KABEL BAJA KAELA (SLIDE 164–168)',
+    bg: '/assets/bg-s3-bos-halaman44sd46.jpg',
+    narrative:
+      'Kaela bersiap turun dari platform setinggi 12 m di atas lantai arena bawah dengan meluncur menggunakan tongkat menuruni kabel baja pengaman sepanjang 24 m.',
+    question: 'Tentukan besar sudut depresi (θ) lintasan luncur Kaela agar mendarat dengan selamat!',
+    actionLabel: 'MELUNCUR',
+    victoryText: 'Kaela meluncur mulus melewati kabel baja pada sudut 30°!',
+    steps: [
+      {
+        title: 'Langkah 1 dari 3 // Identifikasi Data & Acuan Sudut Depresi',
+        prompt: 'Lengkapi data tinggi, panjang kabel, dan acuan sudut depresi:',
+        slots: [
+          { key: 'depan', label: 'Tinggi platform (sisi Depan) = [ ? ] m', options: ['12', '18', '24'], correct: '12' },
+          { key: 'miring', label: 'Panjang kabel baja (sisi Miring) = [ ? ] m', options: ['12', '24', '36'], correct: '24' },
+          { key: 'ref', label: 'Acuan sudut depresi diukur dari: [ ? ]', options: ['Garis Mendatar', 'Dinding Vertikal'], correct: 'Garis Mendatar' },
+        ],
+        hint: 'Sudut depresi selalu diukur ke bawah dari garis pandang mendatar.',
+        successMsg: 'Data tercatat! Tinggi 12 m, kabel 24 m, acuan garis mendatar.',
+      },
+      {
+        title: 'Langkah 2 dari 3 // Pilih Perbandingan Trigonometri',
+        prompt: 'Karena sudut depresi sama dengan sudut elevasi dalam berseberangan, pilih rumus penghubung Depan dan Miring:',
+        slots: [
+          {
+            key: 'fn',
+            label: 'Rasio = [ ? ]',
+            options: [
+              'sin θ = \\frac{\\text{Depan}}{\\text{Miring}}',
+              'cos θ = \\frac{\\text{Samping}}{\\text{Miring}}',
+              'tan θ = \\frac{\\text{Depan}}{\\text{Samping}}',
+            ],
+            correct: 'sin θ = \\frac{\\text{Depan}}{\\text{Miring}}',
+          },
+        ],
+        hint: 'Sisi Depan (12 m) dan Miring (24 m) dihubungkan oleh sinus (sin θ).',
+        successMsg: 'Benar! Gunakan sin θ = Depan per Miring.',
+      },
+      {
+        title: 'Langkah 3 dari 3 // Substitusi & Cari Sudut Depresi θ',
+        prompt: 'Hitung nilai sin θ dan tentukan sudut luncur θ:',
+        slots: [
+          { key: 'val', label: 'sin θ = \\frac{12}{24} = [ ? ]', options: ['\\frac{1}{2}', '\\frac{1}{2}\\sqrt{2}', '\\frac{1}{2}\\sqrt{3}'], correct: '\\frac{1}{2}' },
+          { key: 'deg', label: 'Sudut depresi θ = [ ? ]', options: ['15°', '30°', '45°', '60°'], correct: '30°' },
+        ],
+        hint: '12 dibagi 24 sama dengan \\frac{1}{2}. Sudut lancip yang nilai sin-nya \\frac{1}{2} adalah 30°.',
+        successMsg: 'Kemiringan tongkat 30° siap! Tekan tombol MELUNCUR!',
+      },
+    ],
+  },
+  {
+    id: 5,
+    title: 'PERTARUNGAN 5 // PANAH ENERGI KEMBAR KAELA (SLIDE 171–178)',
+    bg: '/assets/bg-s3-bos-halaman49sd51.jpg',
+    narrative:
+      'Robot golem raksasa menembakkan dua roket sekaligus dari sektor depan (−90° < θ < 90°, θ ≠ 0°), satu dari atas dan satu dari bawah. Sensor menangkap persamaan: \\frac{sin θ}{tan θ} = \\frac{1}{2}\\sqrt{2}.',
+    question: 'Sederhanakan persamaan sensor lalu tentukan kedua sudut tembak panah energi dalam radian!',
+    actionLabel: 'LEPASKAN PANAH ENERGI',
+    victoryText: 'BLARR! Panah kembar +\\frac{1}{4}π dan −\\frac{1}{4}π meledakkan kedua roket!',
+    steps: [
+      {
+        title: 'Langkah 1 dari 3 // Pilih Sektor & 2 Modul Rumus',
+        prompt: 'Identifikasi sektor ancaman dan 2 modul pengurai persamaan roket kembar:',
+        slots: [
+          { key: 'sec', label: 'Sektor datang roket: [ ? ]', options: ['0°–180°', '−90° sampai 90°', '90°–270°'], correct: '−90° sampai 90°' },
+          { key: 'id', label: 'Modul Identitas: [ ? ]', options: ['sin^{2}θ + cos^{2}θ = 1', 'tan θ = \\frac{sin θ}{cos θ}'], correct: 'tan θ = \\frac{sin θ}{cos θ}' },
+          { key: 'mir', label: 'Modul Cermin Kembar: [ ? ]', options: ['Cermin Sumbu-X: cos(−θ) = cos θ', 'Cermin Sumbu-Y: sin(180° − θ) = sin θ'], correct: 'Cermin Sumbu-X: cos(−θ) = cos θ' },
+        ],
+        hint: 'Untuk menyederhanakan tan θ gunakan identitas perbandingan \\frac{sin θ}{cos θ}, dan sektor atas-bawah (−90° sampai 90°) menggunakan Cermin Sumbu-X.',
+        successMsg: 'Modul pengurai sensor roket terkunci!',
+      },
+      {
+        title: 'Langkah 2 dari 3 // Substitusi Identitas Perbandingan',
+        prompt: 'Sederhanakan \\frac{sin θ}{tan θ} = sin θ × [ kebalikan tan θ ]:',
+        slots: [
+          {
+            key: 'flip',
+            label: 'sin θ × [ ? ]',
+            options: ['\\frac{cos θ}{sin θ}', '\\frac{sin θ}{cos θ}', '\\frac{1}{sin θ}'],
+            correct: '\\frac{cos θ}{sin θ}',
+          },
+          { key: 'res', label: 'Hasil sederhana = [ ? ] = \\frac{1}{2}\\sqrt{2}', options: ['cos θ', 'sin θ', '\\frac{1}{cos θ}'], correct: 'cos θ' },
+        ],
+        hint: 'Membagi dengan \\frac{sin θ}{cos θ} sama dengan mengalikan dengan \\frac{cos θ}{sin θ}, sehingga sin θ saling meniadakan.',
+        successMsg: 'Sederhana! Didapat cos θ = \\frac{1}{2}\\sqrt{2}.',
+      },
+      {
+        title: 'Langkah 3 dari 3 // Sudut Atas (θ₁) & Bawah (θ₂) dalam Radian',
+        prompt: 'Cari nilai derajat serta bentuk radian untuk bidikan atas (+) dan bawah (−):',
+        slots: [
+          { key: 'd1', label: 'Roket Atas (Kuadran I) = [ ? ]', options: ['30°', '45°', '60°'], correct: '45°' },
+          { key: 'r1', label: 'Bidikan Atas (θ_{1}) = [ ? ]', options: ['+\\frac{1}{6}π rad', '+\\frac{1}{4}π rad', '+\\frac{1}{3}π rad'], correct: '+\\frac{1}{4}π rad' },
+          { key: 'r2', label: 'Bidikan Bawah (θ_{2}) = [ ? ]', options: ['−\\frac{1}{6}π rad', '−\\frac{1}{4}π rad', '−\\frac{1}{3}π rad'], correct: '−\\frac{1}{4}π rad' },
+        ],
+        hint: 'cos 45° = \\frac{1}{2}\\sqrt{2}. Karena fungsi cos bernilai sama pada sudut negatif, bidikan kedua adalah −45° = −\\frac{1}{4}π rad.',
+        successMsg: 'Kedua sudut roket terkunci! Tekan LEPASKAN PANAH ENERGI!',
+      },
+    ],
+  },
+  {
+    id: 6,
+    title: 'PERTARUNGAN 6 // BIDIKAN DEPRESI KE INTI GOLEM (SLIDE 180–185)',
+    bg: '/assets/bg-s3-bos-halaman54sd55.jpg',
+    narrative:
+      'Kaela melompat tinggi menghindari gelombang kejut lantai hingga berada tepat 3\\sqrt{3} m di atas kepala robot golem. Sambil melayang, panah energinya mengunci inti robot pada sudut depresi 60°.',
+    question: 'Hitung jarak lintasan lurus anak panah (r) dari posisi Kaela menuju inti kepala robot golem!',
+    actionLabel: 'LEPASKAN PANAH',
+    victoryText: 'BLARR! Panah menempuh jarak tepat 6 m dan menghancurkan inti robot golem!',
+    steps: [
+      {
+        title: 'Langkah 1 dari 3 // Data & Pemilihan Perbandingan',
+        prompt: 'Lengkapi data segitiga bidikan dan pilih rumus perbandingan untuk mencari jarak miring r:',
+        slots: [
+          { key: 'deg', label: 'Sudut depresi θ = [ ? ]', options: ['30°', '45°', '60°'], correct: '60°' },
+          { key: 'h', label: 'Beda ketinggian (Depan) = [ ? ] m', options: ['3', '3\\sqrt{3}', '6'], correct: '3\\sqrt{3}' },
+          {
+            key: 'fn',
+            label: 'Rumus mencari Miring (r) = [ ? ]',
+            options: [
+              'sin θ = \\frac{\\text{Depan}}{\\text{Miring}}',
+              'cos θ = \\frac{\\text{Samping}}{\\text{Miring}}',
+              'tan θ = \\frac{\\text{Depan}}{\\text{Samping}}',
+            ],
+            correct: 'sin θ = \\frac{\\text{Depan}}{\\text{Miring}}',
+          },
+        ],
+        hint: 'Diketahui sisi Depan (3\\sqrt{3} m) dan ditanya sisi Miring (r), maka gunakan sin θ.',
+        successMsg: 'Rumus sinus terpilih dengan data Depan = 3\\sqrt{3} m dan θ = 60°.',
+      },
+      {
+        title: 'Langkah 2 dari 3 // Substitusi Nilai sin 60°',
+        prompt: 'Ganti sin 60° dengan nilai sudut istimewanya dan lengkapi pembilangnya:',
+        slots: [
+          { key: 'sval', label: 'sin 60° = [ ? ]', options: ['\\frac{1}{2}', '\\frac{1}{2}\\sqrt{2}', '\\frac{1}{2}\\sqrt{3}'], correct: '\\frac{1}{2}\\sqrt{3}' },
+          { key: 'num', label: 'Sama dengan \\frac{[ ? ]}{r}', options: ['3', '3\\sqrt{3}', '6\\sqrt{3}'], correct: '3\\sqrt{3}' },
+        ],
+        hint: 'Nilai sin 60° adalah \\frac{1}{2}\\sqrt{3}, dan sisi depan bidikan adalah 3\\sqrt{3}.',
+        successMsg: 'Persamaan terbentuk: \\frac{1}{2}\\sqrt{3} = \\frac{3\\sqrt{3}}{r}.',
+      },
+      {
+        title: 'Langkah 3 dari 3 // Hitung Panjang Lintasan r',
+        prompt: 'Susun ulang persamaan r = \\frac{3\\sqrt{3}}{[ ? ]} untuk menemukan nilai r:',
+        slots: [
+          { key: 'den', label: 'Penyebut pembagi = [ ? ]', options: ['\\frac{1}{2}', '\\frac{1}{2}\\sqrt{3}', '\\sqrt{3}'], correct: '\\frac{1}{2}\\sqrt{3}' },
+          { key: 'ans', label: 'Jarak lintasan lurus panah r = [ ? ]', options: ['3 m', '6 m', '9 m', '12 m'], correct: '6 m' },
+        ],
+        hint: 'Pada \\frac{3\\sqrt{3}}{\\frac{1}{2}\\sqrt{3}}, nilai \\sqrt{3} saling mencoret sehingga tersisa 3 dibagi \\frac{1}{2} = 6 m.',
+        successMsg: 'Jarak 6 m terkunci di inti golem! Tekan LEPASKAN PANAH!',
+      },
+    ],
+  },
+  {
+    id: 7,
+    title: 'PERTARUNGAN 7 // TEBASAN PEDANG ENERGI KAELA (SLIDE 187–194)',
+    bg: '/assets/bg-s3-bos-halaman58sd59.jpg',
+    narrative:
+      'Dua robot pedang menyerbu Kaela bersamaan dari sektor depan 0° ≤ θ ≤ 180°. Radar tongkat mendeteksi posisi keduanya memenuhi persamaan: 2 sin θ − 1 = 0.',
+    question: 'Selesaikan persamaan dalam radian lalu hitung lebar busur sapuan (Δθ = θ₂ − θ₁) untuk menebas kedua robot sekaligus!',
+    actionLabel: 'TEBAS SEKARANG',
+    victoryText: 'Ayunan pedang energi selebar \\frac{2}{3}π rad menyapu bersih kedua robot!',
+    steps: [
+      {
+        title: 'Langkah 1 dari 4 // Identifikasi & Pilih 2 Modul Tebasan',
+        prompt: 'Tentukan sektor sergapan dan 2 modul untuk mengaktifkan Pedang Energi:',
+        slots: [
+          { key: 'sec', label: 'Sektor sergapan: [ ? ]', options: ['0°–90°', '0°–180°', '−90° sampai 90°'], correct: '0°–180°' },
+          { key: 'mir', label: 'Modul Cermin: [ ? ]', options: ['Cermin Sumbu-X: cos(−θ) = cos θ', 'Cermin Sumbu-Y: sin(180° − θ) = sin θ'], correct: 'Cermin Sumbu-Y: sin(180° − θ) = sin θ' },
+          { key: 'arc', label: 'Rumus Lebar Sapuan Busur: [ ? ]', options: ['Δθ = θ_{2} − θ_{1}', 'Δθ = θ_{2} + θ_{1}'], correct: 'Δθ = θ_{2} − θ_{1}' },
+        ],
+        hint: 'Karena robot datang di sektor 0°–180° dan persamaan memuat sin θ, pakai Cermin Sumbu-Y serta selisih Δθ = θ₂ − θ₁.',
+        successMsg: 'Modul sapuan pedang energi terpasang!',
+      },
+      {
+        title: 'Langkah 2 dari 4 // Pindah Ruas 2 sin θ − 1 = 0',
+        prompt: 'Tentukan nilai sin θ lalu temukan sudut kedua robot dalam derajat:',
+        slots: [
+          { key: 'sinv', label: '2 sin θ = 1 ⇒ sin θ = [ ? ]', options: ['\\frac{1}{2}', '\\frac{1}{2}\\sqrt{2}', '\\frac{1}{2}\\sqrt{3}'], correct: '\\frac{1}{2}' },
+          { key: 't1', label: 'Robot 1 (Kuadran I): θ_{1} = [ ? ]', options: ['30°', '45°', '60°'], correct: '30°' },
+          { key: 't2', label: 'Robot 2 (180° − 30°): θ_{2} = [ ? ]', options: ['120°', '135°', '150°'], correct: '150°' },
+        ],
+        hint: 'sin 30° = \\frac{1}{2}. Maka sudut keduanya di Kuadran II adalah 180° − 30° = 150°.',
+        successMsg: 'Posisi terdeteksi di 30° dan 150°.',
+      },
+      {
+        title: 'Langkah 3 dari 4 // Konversi Kedua Sudut ke Radian',
+        prompt: 'Ubah 30° dan 150° ke radian dengan mengalikan \\frac{π}{180°}:',
+        slots: [
+          { key: 'r1', label: 'Posisi Robot 1 (θ_{1}) = [ ? ]', options: ['\\frac{1}{6}π rad', '\\frac{1}{4}π rad', '\\frac{1}{3}π rad'], correct: '\\frac{1}{6}π rad' },
+          { key: 'r2', label: 'Posisi Robot 2 (θ_{2}) = [ ? ]', options: ['\\frac{2}{3}π rad', '\\frac{3}{4}π rad', '\\frac{5}{6}π rad'], correct: '\\frac{5}{6}π rad' },
+        ],
+        hint: '30° = \\frac{1}{6}π rad, sehingga 150° = 5 × 30° = \\frac{5}{6}π rad.',
+        successMsg: 'Kaela siap menebas dari \\frac{1}{6}π rad sampai \\frac{5}{6}π rad!',
+      },
+      {
+        title: 'Langkah 4 dari 4 // Hitung Lebar Busur Sapuan Δθ',
+        prompt: 'Kurangkan θ₂ − θ₁ lalu sederhanakan pecahannya:',
+        slots: [
+          { key: 'raw', label: 'Δθ = \\frac{5}{6}π − \\frac{1}{6}π = [ ? ]', options: ['\\frac{4}{6}π rad', '\\frac{6}{6}π rad', '\\frac{3}{6}π rad'], correct: '\\frac{4}{6}π rad' },
+          { key: 'simp', label: 'Sederhana: Δθ = [ ? ]', options: ['\\frac{1}{3}π rad', '\\frac{1}{2}π rad', '\\frac{2}{3}π rad'], correct: '\\frac{2}{3}π rad' },
+        ],
+        hint: '\\frac{4}{6} disederhanakan dengan membagi pembilang dan penyebut oleh 2 menjadi \\frac{2}{3}.',
+        successMsg: 'Lebar sapuan \\frac{2}{3}π rad siap! Tekan tombol TEBAS SEKARANG!',
+      },
+    ],
+  },
+];
+
+// ============================================================================
+// KOMPONEN PANEL PERTARUNGAN INTERAKTIF (MULTI-STEP WORKSHEET)
+// ============================================================================
+
+const BossBattlePanel: React.FC<{
+  battle: BossBattleChallenge;
+  totalBattles: number;
+  onBattleVictory: () => void;
+}> = ({ battle, totalBattles, onBattleVictory }) => {
+  const [subStep, setSubStep] = useState<number>(0);
+  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [feedback, setFeedback] = useState<{ ok: boolean; msg: string; warningPopup?: boolean } | null>(null);
+  const [allStepsDone, setAllStepsDone] = useState<boolean>(false);
+  const [fired, setFired] = useState<boolean>(false);
+
+  useEffect(() => {
+    setSubStep(0);
+    setAnswers({});
+    setFeedback(null);
+    setAllStepsDone(false);
+    setFired(false);
+  }, [battle.id]);
+
+  const activeStep = battle.steps[subStep];
+  const allFilled = activeStep.slots.every((sl) => Boolean(answers[sl.key]));
+
+  const handleCheckStep = () => {
+    // Cek terlebih dahulu apakah ada nilai pemicu peringatan khusus (seperti memilih 30° di Pertarungan 2)
+    for (const sl of activeStep.slots) {
+      const chosen = answers[sl.key];
+      if (chosen && sl.specialAlerts?.[chosen]) {
+        playSfx('error');
+        setFeedback({
+          ok: false,
+          msg: sl.specialAlerts[chosen],
+          warningPopup: true,
+        });
+        return;
+      }
+    }
+
+    const wrong = activeStep.slots.find((sl) => answers[sl.key] !== sl.correct);
+    if (wrong) {
+      playSfx('error');
+      setFeedback({ ok: false, msg: activeStep.hint });
+      return;
+    }
+
+    playSfx('quiz-success');
+    setFeedback({ ok: true, msg: activeStep.successMsg });
+
+    if (subStep + 1 < battle.steps.length) {
+      setTimeout(() => {
+        setSubStep((s) => s + 1);
+        setAnswers({});
+        setFeedback(null);
+      }, 650);
+    } else {
+      setAllStepsDone(true);
+    }
+  };
+
+  return (
+    <div className="relative bg-[#050B17]/95 border border-[#E879F9]/65 holo-shell p-4 sm:p-6 backdrop-blur-md shadow-[0_0_45px_rgba(4,9,20,0.95)] overflow-hidden">
+      <HoloPanelFX accent="magenta" />
+      <HudCorners color="magenta" size="md" />
+
+      <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 border-b border-[#E879F9]/35 pb-2.5 mb-3">
+        <div className="flex items-center gap-2">
+          <Swords className="w-5 h-5 text-[#E879F9] shrink-0" />
+          <h2 className="font-heading font-bold text-sm sm:text-base lg:text-lg text-[#FFFFFF]">
+            {battle.title}
+          </h2>
+        </div>
+        <span className="px-2.5 py-0.5 bg-[#3B0764] border border-[#E879F9] font-tech text-xs text-[#F5D0FE] font-bold">
+          PERTARUNGAN {battle.id} / {totalBattles}
+        </span>
+      </div>
+
+      {/* Ringkasan Cerita & Pertanyaan */}
+      <div className="relative z-10 bg-[#081224] border border-[#22D3EE]/35 p-3 sm:p-3.5 mb-3.5 space-y-1.5">
+        <div className="font-body text-xs sm:text-sm text-[#E0F2FE] leading-relaxed">
+          <EquationText text={battle.narrative} />
+        </div>
+        <div className="font-body text-xs sm:text-sm text-[#FFFFFF] font-semibold">
+          <span className="text-[#F5D0FE]">Misi: </span>
+          <EquationText text={battle.question} />
+        </div>
+      </div>
+
+      {/* Indikator Langkah */}
+      <div className="relative z-10 flex items-center gap-1.5 mb-3">
+        {battle.steps.map((st, idx) => (
+          <div
+            key={st.title}
+            className={`flex-1 h-2 rounded-full transition-all ${
+              idx < subStep || allStepsDone
+                ? 'bg-[#34D399]'
+                : idx === subStep
+                  ? 'bg-[#22D3EE]'
+                  : 'bg-[#1E293B]'
+            }`}
+          />
+        ))}
+      </div>
+
+      {!fired ? (
+        <div className="relative z-10 space-y-3">
+          <div className="bg-[#081224] border border-[#E879F9]/45 p-3.5 sm:p-4 space-y-3">
+            <div className="font-tech text-xs text-[#67E8F9] font-bold uppercase tracking-wider">
+              {activeStep.title}
+            </div>
+            <div className="font-body text-xs sm:text-sm text-[#FFFFFF]">
+              <EquationText text={activeStep.prompt} />
+            </div>
+
+            <div className="space-y-3">
+              {activeStep.slots.map((slot) => (
+                <div key={slot.key} className="bg-[#040914] border border-[#22D3EE]/35 p-3 space-y-2">
+                  <div className="font-body text-xs sm:text-sm text-[#FFFFFF] font-semibold">
+                    <EquationText
+                      text={slot.label.replace('[ ? ]', answers[slot.key] ? `[ ${answers[slot.key]} ]` : '[ ... ]')}
+                    />
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {slot.options.map((opt) => {
+                      const active = answers[slot.key] === opt;
+                      return (
+                        <button
+                          key={opt}
+                          type="button"
+                          disabled={allStepsDone}
+                          onClick={() => {
+                            playSfx('symbol-tap');
+                            setAnswers((prev) => ({ ...prev, [slot.key]: opt }));
+                            setFeedback(null);
+                          }}
+                          className={`cursor-pointer px-3 py-1.5 text-xs sm:text-sm font-body font-bold border flex items-center justify-center transition-all ${
+                            active
+                              ? 'bg-[#22D3EE] text-[#040914] border-[#FFFFFF] shadow-[0_0_12px_rgba(34,211,238,0.5)]'
+                              : 'bg-[#0B1730] text-[#FFFFFF] border-[#22D3EE]/40 hover:border-[#22D3EE]'
+                          }`}
+                        >
+                          <EquationText text={opt} />
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {feedback && (
+            <div
+              className={`p-3.5 border holo-card text-xs sm:text-sm font-body flex items-start gap-2.5 ${
+                feedback.ok
+                  ? 'bg-[#064E3B] border-[#34D399] text-[#FFFFFF]'
+                  : feedback.warningPopup
+                    ? 'bg-[#7F1D1D] border-[#FBBF24] text-[#FEF3C7] shadow-[0_0_24px_rgba(251,191,36,0.35)]'
+                    : 'bg-[#4C0519] border-[#FB7185] text-[#FFFFFF]'
+              }`}
+            >
+              {feedback.warningPopup ? (
+                <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5 text-[#FBBF24]" />
+              ) : (
+                <HelpCircle className="w-4 h-4 shrink-0 mt-0.5 text-[#FDE68A]" />
+              )}
+              <EquationText text={feedback.msg} />
+            </div>
+          )}
+
+          {!allStepsDone ? (
+            <button
+              type="button"
+              disabled={!allFilled}
+              onClick={handleCheckStep}
+              className="space-btn cursor-pointer disabled:opacity-40 w-full py-3 bg-[#3978F6] hover:bg-[#22D3EE] text-[#FFFFFF] hover:text-[#040914] font-ui font-bold text-xs sm:text-sm tracking-wider"
+            >
+              {subStep + 1 < battle.steps.length ? 'VERIFIKASI LANGKAH BERIKUTNYA' : 'KUNCI PERHITUNGAN'}
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => {
+                playSfx('boss-hit');
+                setFired(true);
+              }}
+              className="space-btn cursor-pointer w-full py-3.5 bg-[#D946EF] hover:bg-[#22D3EE] text-[#FFFFFF] hover:text-[#040914] font-heading font-extrabold text-sm sm:text-base tracking-widest flex items-center justify-center gap-2 shadow-[0_0_25px_rgba(217,70,239,0.65)] animate-pulse"
+            >
+              <Zap className="w-5 h-5" />
+              <span>{battle.actionLabel}</span>
+            </button>
+          )}
+        </div>
+      ) : (
+        <div className="relative z-10 bg-[#064E3B] border border-[#34D399] p-4 sm:p-5 text-center space-y-3">
+          <div className="font-heading font-bold text-sm sm:text-lg text-[#FFFFFF]">
+            <EquationText text={battle.victoryText} />
+          </div>
+          <button
+            type="button"
+            onClick={onBattleVictory}
+            className="space-btn cursor-pointer px-6 py-2.5 bg-[#10B981] hover:bg-[#FFFFFF] text-[#040914] font-ui font-bold text-xs sm:text-sm tracking-wider inline-flex items-center gap-1.5"
+          >
+            <span>LANJUTKAN CERITA</span>
+            <ChevronRight className="w-4 h-4" />
+          </button>
+        </div>
+      )}
+    </div>
+  );
+};
+
+// ============================================================================
+// ALUR UTAMA BOSS STAGE (/boss): SLIDE 145-206 / PDF HALAMAN 30-69
+// ============================================================================
 
 type BossStep =
   | {
@@ -614,7 +1204,7 @@ type BossStep =
     }
   | {
       kind: 'battle';
-      challenge: BossBattleChallenge;
+      battle: BossBattleChallenge;
     }
   | {
       kind: 'prison_button';
@@ -626,322 +1216,81 @@ const BOSS_STEPS: BossStep[] = [
     kind: 'scene',
     bg: '/assets/bg-s3-bos-halaman30.jpg',
     speaker: 'MIKAEL',
-    text: 'Kaela, kamu turun ke bawah. Halangi robot-robot yang mendekati Ruang Kontrol Utama—aku akan mendobrak masuk dari depan!',
+    text: 'Kaela, kamu turun ke bawah. Halangi robot-robot yang mendekati Ruang Kontrol Utama—aku akan membuka paksa dari dalam!',
   },
   {
     kind: 'scene',
     bg: '/assets/bg-s3-bos-halaman30.jpg',
     speaker: 'KAELA',
-    text: 'Baik, Kel. Hati-hati—para teroris di dalam pasti tidak akan meremehkan kita!',
+    text: 'Baik, Kel. Hati-hati—para teroris itu tidak akan meremehkan kita!',
   },
   { kind: 'scene', bg: '/assets/bg-s3-bos-halaman31.jpg', pureImage: true },
-  {
-    kind: 'battle',
-    challenge: {
-      id: 1,
-      title: 'PERTARUNGAN 1 // LOMPATAN PLATFORM MIKAEL',
-      bg: '/assets/bg-s3-bos-halaman32sd33.jpg',
-      prompt:
-        'Mikael bersiap melesat menuju dinding kaca Ruang Kontrol Utama pada jarak mendatar 8 m dan beda ketinggian 8 m. Tentukan rasio yang tepat serta sudut elevasi (θ) peluncuran Mikael!',
-      dataSummary: [
-        'Beda ketinggian (Depan) = 8 m',
-        'Jarak mendatar (Samping) = 8 m',
-        '\\tan\\theta = \\frac{\\text{Depan}}{\\text{Samping}} = \\frac{8}{8} = 1',
-      ],
-      formulaHint: 'Gunakan \\tan\\theta = \\frac{8}{8} = 1 di Kuadran I.',
-      actionLabel: 'MELUNCUR',
-      options: [
-        { id: '30', label: '\\tan\\theta = 1 \\Rightarrow \\theta = 30^{\\circ}', correct: false, feedback: 'Belum tepat! Nilai \\tan 30^{\\circ} = \\frac{1}{3}\\sqrt{3} ≠ 1.' },
-        { id: '45', label: '\\tan\\theta = \\frac{8}{8} = 1 \\Rightarrow \\theta = 45^{\\circ}', correct: true, feedback: 'TEPAT! \\tan 45^{\\circ} = 1 sehingga Mikael melesat tepat mengenai pusat kaca!' },
-        { id: '60', label: '\\tan\\theta = 1 \\Rightarrow \\theta = 60^{\\circ}', correct: false, feedback: 'Belum tepat! Nilai \\tan 60^{\\circ} = \\sqrt{3} ≠ 1.' },
-        { id: '90', label: '\\tan\\theta = 1 \\Rightarrow \\theta = 90^{\\circ}', correct: false, feedback: '\\tan 90^{\\circ} tidak terdefinisi!' },
-      ],
-      victoryText: 'PYAR! Mikael menembus kaca tepat sasaran pada 45°!',
-    },
-  },
+  { kind: 'battle', battle: BOSS_BATTLES[0] },
   {
     kind: 'scene',
     bg: '/assets/bg-s3-bos-halaman34.jpg',
     speaker: 'NARASI',
-    text: 'PYAR! Mikael berhasil menghancurkan kaca Ruang Kontrol Utama! Di hadapannya, para teroris bersenjata langsung menghadang!',
+    text: 'PYAR! Mikael berhasil menghancurkan kaca Ruang Kontrol Utama! Di hadapannya sekarang, banyak teroris menghadang.',
   },
-  {
-    kind: 'battle',
-    challenge: {
-      id: 2,
-      title: 'PERTARUNGAN 2 // TEMBAKAN SUDUT NEGATIF',
-      bg: '/assets/bg-s3-bos-halaman35sd36.jpg',
-      prompt:
-        'Awas! Seorang teroris membidik dari kedalaman y = −5 m pada jarak miring r = 10 m di Kuadran IV (−90° < θ < 0°). Gunakan \\sin\\theta = \\frac{y}{r} dan sifat sudut negatif \\sin(−θ) = −\\sin\\theta untuk menentukan sudut tembak θ!',
-      dataSummary: [
-        'Posisi vertikal (y) = −5 m',
-        'Jarak tembak (r) = 10 m',
-        '\\sin\\theta = \\frac{-5}{10} = -\\frac{1}{2}',
-      ],
-      formulaHint: 'Karena \\sin 30^{\\circ} = \\frac{1}{2} dan teroris ada di bawah (−90° < θ < 0°), gunakan sudut negatif!',
-      actionLabel: 'TEMBAK!',
-      options: [
-        {
-          id: '30',
-          label: '\\sin\\theta = -\\frac{1}{2} \\Rightarrow \\theta = 30^{\\circ}',
-          correct: false,
-          feedback: 'Oh tidak! Mikael menembak ke atas. Teroris itu tetap dapat menyerangnya. Awas!',
-        },
-        {
-          id: '-30',
-          label: '\\sin\\theta = -\\frac{1}{2} \\Rightarrow \\theta = -30^{\\circ}',
-          correct: true,
-          feedback: 'TEPAT SASARAN! \\sin(−30°) = −\\frac{1}{2} langsung melumpuhkan teroris di bawah!',
-        },
-        {
-          id: '-45',
-          label: '\\sin\\theta = -\\frac{1}{2} \\Rightarrow \\theta = -45^{\\circ}',
-          correct: false,
-          feedback: 'Belum tepat! \\sin(−45°) = −\\frac{1}{2}\\sqrt{2}, bukan −\\frac{1}{2}.',
-        },
-        {
-          id: '-60',
-          label: '\\sin\\theta = -\\frac{1}{2} \\Rightarrow \\theta = -60^{\\circ}',
-          correct: false,
-          feedback: 'Belum tepat! \\sin(−60°) = −\\frac{1}{2}\\sqrt{3}, tembakan terlalu ke bawah.',
-        },
-      ],
-      victoryText: 'Tembakan sudut −30° melumpuhkan teroris di bawah!',
-    },
-  },
+  { kind: 'battle', battle: BOSS_BATTLES[1] },
   { kind: 'scene', bg: '/assets/bg-s3-bos-halaman37.jpg', pureImage: true },
   {
     kind: 'scene',
     bg: '/assets/bg-s3-bos-halaman38.jpg',
     speaker: 'NARASI',
-    text: 'Mikael meluncur menghindari berondongan peluru! Dua teroris bersenjata berat mendadak muncul serentak di balkon kanan dan kiri atas!',
+    text: 'Mikael meluncur menghindari tembakan beruntun dari atas! Dua teroris bersenjata berat muncul serentak di balkon kiri dan kanan atas.',
   },
-  {
-    kind: 'battle',
-    challenge: {
-      id: 3,
-      title: 'PERTARUNGAN 3 // TINJU ROKET GANDA',
-      bg: '/assets/bg-s3-bos-halaman39sd41.jpg',
-      prompt:
-        'Pengacak sinyal hanya menampilkan 1 − \\cos^{2}θ = \\frac{3}{4} pada sektor 0° ≤ θ ≤ 180°. Dengan identitas Pythagoras (\\sin^{2}θ = \\frac{3}{4} ⇒ \\sin θ = \\frac{1}{2}\\sqrt{3}) dan cermin sumbu-Y, tentukan θ₁ dan θ₂ dalam radian!',
-      dataSummary: [
-        '1 - \\cos^{2}\\theta = \\frac{3}{4} \\Rightarrow \\sin^{2}\\theta = \\frac{3}{4}',
-        '\\sin\\theta = +\\frac{1}{2}\\sqrt{3} \\text{ (Kuadran I dan II)}',
-        '\\theta_{2} = 180^{\\circ} - \\theta_{1}',
-      ],
-      formulaHint: 'Sudut di Kuadran I & II dengan sin θ = \\frac{1}{2}\\sqrt{3} lalu ubah ke radian (× \\frac{\\pi}{180^{\\circ}}).',
-      actionLabel: 'LUNCURKAN TINJU ROKET GANDA',
-      options: [
-        {
-          id: '30-150',
-          label: 'θ_{1} = \\frac{1}{6}π rad (30°)  &  θ_{2} = \\frac{5}{6}π rad (150°)',
-          correct: false,
-          feedback: 'Pada 30° dan 150°, nilai \\sin\\theta = \\frac{1}{2}, bukan \\frac{1}{2}\\sqrt{3}.',
-        },
-        {
-          id: '60-120',
-          label: 'θ_{1} = \\frac{1}{3}π rad (60°)  &  θ_{2} = \\frac{2}{3}π rad (120°)',
-          correct: true,
-          feedback: 'TELAK! \\sin 60° = \\sin 120° = \\frac{1}{2}\\sqrt{3}. Tinju Roket Ganda menghantam kedua teroris!',
-        },
-        {
-          id: '45-135',
-          label: 'θ_{1} = \\frac{1}{4}π rad (45°)  &  θ_{2} = \\frac{3}{4}π rad (135°)',
-          correct: false,
-          feedback: 'Pada 45° dan 135°, nilai \\sin\\theta = \\frac{1}{2}\\sqrt{2}.',
-        },
-        {
-          id: '60-300',
-          label: 'θ_{1} = \\frac{1}{3}π rad (60°)  &  θ_{2} = \\frac{5}{3}π rad (300°)',
-          correct: false,
-          feedback: '300° di luar sektor 0° ≤ θ ≤ 180° dan nilai \\sin 300° bernilai negatif!',
-        },
-      ],
-      victoryText: 'BUMM! Tinju Roket Ganda pada \\frac{1}{3}π dan \\frac{2}{3}π merontokkan balkon!',
-    },
-  },
+  { kind: 'battle', battle: BOSS_BATTLES[2] },
   { kind: 'scene', bg: '/assets/bg-s3-bos-halaman42.jpg', pureImage: true },
   {
     kind: 'scene',
     bg: '/assets/bg-s3-bos-halaman43.jpg',
     speaker: 'NARASI',
-    text: 'Mikael meluncur menuju panel kendali atas, sementara di arena bawah Kaela bersiap turun menggunakan kabel baja pengaman!',
+    text: 'Mikael menuju panel kendali ruang kontrol! Di sisi lain, Kaela bersiap turun ke arena bawah.',
   },
-  {
-    kind: 'battle',
-    challenge: {
-      id: 4,
-      title: 'PERTARUNGAN 4 // LUNCURAN KABEL BAJA KAELA',
-      bg: '/assets/bg-s3-bos-halaman44sd46.jpg',
-      prompt:
-        'Kaela bersiap meluncur dari platform setinggi 12 m melewati kabel baja sepanjang 24 m menuju lantai bawah. Tentukan besar sudut depresi (θ) menggunakan \\sin\\theta = \\frac{\\text{Depan}}{\\text{Miring}}!',
-      dataSummary: [
-        'Tinggi platform (Depan) = 12 m',
-        'Panjang kabel baja (Miring) = 24 m',
-        '\\sin\\theta = \\frac{12}{24} = \\frac{1}{2}',
-      ],
-      formulaHint: 'Sudut depresi sama dengan sudut elevasi dalam berseberangan: cari θ dengan \\sin\\theta = \\frac{1}{2}.',
-      actionLabel: 'MELUNCUR',
-      options: [
-        { id: '30', label: '\\sin\\theta = \\frac{12}{24} = \\frac{1}{2} \\Rightarrow \\theta = 30^{\\circ}', correct: true, feedback: 'SEMPURNA! \\sin 30^{\\circ} = \\frac{1}{2}. Kaela meluncur mulus!' },
-        { id: '45', label: '\\sin\\theta = \\frac{12}{24} = \\frac{1}{2} \\Rightarrow \\theta = 45^{\\circ}', correct: false, feedback: '\\sin 45^{\\circ} = \\frac{1}{2}\\sqrt{2} ≠ \\frac{1}{2}.' },
-        { id: '60', label: '\\sin\\theta = \\frac{12}{24} = \\frac{1}{2} \\Rightarrow \\theta = 60^{\\circ}', correct: false, feedback: '\\sin 60^{\\circ} = \\frac{1}{2}\\sqrt{3} ≠ \\frac{1}{2}.' },
-        { id: '15', label: '\\sin\\theta = \\frac{12}{24} = \\frac{1}{2} \\Rightarrow \\theta = 15^{\\circ}', correct: false, feedback: '\\sin 15^{\\circ} lebih kecil daripada \\frac{1}{2}.' },
-      ],
-      victoryText: 'Kaela meluncur mulus menuruni kabel pada sudut 30°!',
-    },
-  },
+  { kind: 'battle', battle: BOSS_BATTLES[3] },
   { kind: 'scene', bg: '/assets/bg-s3-bos-halaman47.jpg', pureImage: true },
   { kind: 'scene', bg: '/assets/bg-s3-bos-halaman48.jpg', pureImage: true },
-  {
-    kind: 'battle',
-    challenge: {
-      id: 5,
-      title: 'PERTARUNGAN 5 // PANAH ENERGI KEMBAR KAELA',
-      bg: '/assets/bg-s3-bos-halaman49sd51.jpg',
-      prompt:
-        'Robot Golem raksasa menembakkan dua roket sekaligus dari sektor depan (−90° < θ < 90°, θ ≠ 0°). Sensor busur menangkap \\frac{\\sin\\theta}{\\tan\\theta} = \\frac{1}{2}\\sqrt{2}. Sederhanakan dengan \\tan\\theta = \\frac{\\sin\\theta}{\\cos\\theta} dan ubah ke radian!',
-      dataSummary: [
-        '\\frac{\\sin\\theta}{\\frac{\\sin\\theta}{\\cos\\theta}} = \\cos\\theta = \\frac{1}{2}\\sqrt{2}',
-        'Cermin Sumbu-X: \\cos(−\\theta) = \\cos\\theta',
-        'Sektor ancaman: −90° < θ < 90°',
-      ],
-      formulaHint: 'Nilai \\cos\\theta positif berada di Kuadran I (+θ) dan Kuadran IV (−θ).',
-      actionLabel: 'LEPASKAN PANAH ENERGI',
-      options: [
-        {
-          id: '30',
-          label: 'θ_{1} = +\\frac{1}{6}π rad (+30°)  &  θ_{2} = −\\frac{1}{6}π rad (−30°)',
-          correct: false,
-          feedback: '\\cos(±30°) = \\frac{1}{2}\\sqrt{3}, bukan \\frac{1}{2}\\sqrt{2}.',
-        },
-        {
-          id: '45',
-          label: 'θ_{1} = +\\frac{1}{4}π rad (+45°)  &  θ_{2} = −\\frac{1}{4}π rad (−45°)',
-          correct: true,
-          feedback: 'BLARR! \\cos(+45°) = \\cos(−45°) = \\frac{1}{2}\\sqrt{2}. Panah energi meledakkan kedua roket!',
-        },
-        {
-          id: '60',
-          label: 'θ_{1} = +\\frac{1}{3}π rad (+60°)  &  θ_{2} = −\\frac{1}{3}π rad (−60°)',
-          correct: false,
-          feedback: '\\cos(±60°) = \\frac{1}{2}, bukan \\frac{1}{2}\\sqrt{2}.',
-        },
-        {
-          id: '45-135',
-          label: 'θ_{1} = +\\frac{1}{4}π rad (45°)  &  θ_{2} = +\\frac{3}{4}π rad (135°)',
-          correct: false,
-          feedback: '135° berada di luar sektor −90° < θ < 90° dan nilai \\cos 135° bernilai negatif!',
-        },
-      ],
-      victoryText: 'BLARR! Panah kembar +\\frac{1}{4}π dan −\\frac{1}{4}π menghancurkan roket Golem!',
-    },
-  },
+  { kind: 'battle', battle: BOSS_BATTLES[4] },
   {
     kind: 'scene',
     bg: '/assets/bg-s3-bos-halaman52.jpg',
     speaker: 'NARASI',
-    text: 'Kedua roket meledak di udara! Golem raksasa menggerung marah dan bersiap menghantam lantai!',
+    text: 'BLARR! Panah energi Kaela tepat menghancurkan kedua roket tersebut! Hati-hati—robot golem menggerung marah!',
   },
   {
     kind: 'scene',
     bg: '/assets/bg-s3-bos-halaman53.jpg',
     speaker: 'KAELA',
-    text: 'Golem melepaskan gelombang kejut di lantai! Saatnya melompat tinggi dan mengincar inti kepalanya!',
+    text: 'Awas! Robot golem menghantam lantai dan melepaskan gelombang energi! Saatnya melompat tinggi membidik kepalanya!',
   },
-  {
-    kind: 'battle',
-    challenge: {
-      id: 6,
-      title: 'PERTARUNGAN 6 // BIDIKAN DEPRESI KE INTI GOLEM',
-      bg: '/assets/bg-s3-bos-halaman54sd55.jpg',
-      prompt:
-        'Kaela melayang tepat 3\\sqrt{3} m di atas kepala Golem dengan sudut depresi bidikan θ = 60°. Hitung jarak lintasan lurus anak panah (r) dari busur Kaela ke inti kepala Golem!',
-      dataSummary: [
-        'Beda ketinggian (Depan) = 3\\sqrt{3} m',
-        'Sudut depresi (θ) = 60°',
-        '\\sin 60^{\\circ} = \\frac{1}{2}\\sqrt{3} = \\frac{3\\sqrt{3}}{r}',
-      ],
-      formulaHint: 'Susun ulang: r = \\frac{3\\sqrt{3}}{\\frac{1}{2}\\sqrt{3}}.',
-      actionLabel: 'LEPASKAN PANAH',
-      options: [
-        { id: '3', label: 'r = 3 m', correct: false, feedback: 'Belum tepat! Pembagian \\frac{3\\sqrt{3}}{\\frac{1}{2}\\sqrt{3}} bukan 3.' },
-        { id: '6', label: 'r = 6 m', correct: true, feedback: 'TEPAT! \\sqrt{3} saling habis dibagi sehingga r = 6 m. Panah menembus inti kepala Golem!' },
-        { id: '9', label: 'r = 9 m', correct: false, feedback: 'Terlalu jauh—hasil pembagiannya bukan 9 m.' },
-        { id: '12', label: 'r = 12 m', correct: false, feedback: 'Jarak r = 12 m membuat sin 60° menjadi \\frac{\\sqrt{3}}{4}.' },
-      ],
-      victoryText: 'BLARR! Panah sejauh 6 m meledakkan inti Golem raksasa!',
-    },
-  },
+  { kind: 'battle', battle: BOSS_BATTLES[5] },
   { kind: 'scene', bg: '/assets/bg-s3-bos-halaman56.jpg', pureImage: true },
   {
     kind: 'scene',
     bg: '/assets/bg-s3-bos-halaman57.jpg',
     speaker: 'NARASI',
-    text: 'Golem utama berhasil ditumbangkan! Namun mendadak muncul dua robot pedang lincah di belakang Kaela—tongkat energi pun berubah menjadi Pedang Energi!',
+    text: 'BLARR! Robot golem berhasil diatasi! Namun di belakang Kaela muncul dua robot pedang bersenjata—busur energi pun berubah menjadi Pedang Energi!',
   },
-  {
-    kind: 'battle',
-    challenge: {
-      id: 7,
-      title: 'PERTARUNGAN 7 // TEBASAN PEDANG ENERGI KAELA',
-      bg: '/assets/bg-s3-bos-halaman58sd59.jpg',
-      prompt:
-        'Dua robot pedang menyerbu dari sektor 0° ≤ θ ≤ 180° sesuai persamaan 2\\sin θ − 1 = 0 (\\sin θ = \\frac{1}{2}). Tentukan posisi sudut θ₁, θ₂, dan lebar busur sapuan tebasan Δθ = θ₂ − θ₁ dalam radian!',
-      dataSummary: [
-        '2\\sin\\theta - 1 = 0 \\Rightarrow \\sin\\theta = \\frac{1}{2}',
-        '\\theta_{1} = 30^{\\circ} = \\frac{1}{6}\\pi,\\quad \\theta_{2} = 180^{\\circ} - 30^{\\circ} = 150^{\\circ} = \\frac{5}{6}\\pi',
-        '\\Delta\\theta = \\theta_{2} - \\theta_{1}',
-      ],
-      formulaHint: 'Hitung \\Delta\\theta = \\frac{5}{6}\\pi - \\frac{1}{6}\\pi = \\frac{4}{6}\\pi lalu sederhanakan pecahannya!',
-      actionLabel: 'TEBAS SEKARANG',
-      options: [
-        {
-          id: 'ok',
-          label: 'θ_{1} = \\frac{1}{6}π rad,  θ_{2} = \\frac{5}{6}π rad,  Δθ = \\frac{2}{3}π rad (120°)',
-          correct: true,
-          feedback: 'SEMPURNA! Tebasan selebar \\frac{2}{3}π rad menyapu kedua robot sekaligus dalam satu ayunan!',
-        },
-        {
-          id: 'w1',
-          label: 'θ_{1} = \\frac{1}{3}π rad,  θ_{2} = \\frac{2}{3}π rad,  Δθ = \\frac{1}{3}π rad (60°)',
-          correct: false,
-          feedback: 'Pada \\frac{1}{3}π (60°), nilai \\sin\\theta = \\frac{1}{2}\\sqrt{3}, sehingga 2\\sin\\theta − 1 ≠ 0.',
-        },
-        {
-          id: 'w2',
-          label: 'θ_{1} = \\frac{1}{6}π rad,  θ_{2} = \\frac{7}{6}π rad,  Δθ = π rad (180°)',
-          correct: false,
-          feedback: '\\frac{7}{6}π (210°) berada di luar sektor 0° ≤ θ ≤ 180° dan \\sin 210° bernilai negatif!',
-        },
-        {
-          id: 'w3',
-          label: 'θ_{1} = \\frac{1}{4}π rad,  θ_{2} = \\frac{3}{4}π rad,  Δθ = \\frac{1}{2}π rad (90°)',
-          correct: false,
-          feedback: 'Nilai \\sin 45° = \\frac{1}{2}\\sqrt{2}, bukan \\frac{1}{2}.',
-        },
-      ],
-      victoryText: 'Ayunan pedang energi menghancurkan kedua robot sekaligus!',
-    },
-  },
+  { kind: 'battle', battle: BOSS_BATTLES[6] },
   { kind: 'scene', bg: '/assets/bg-s3-bos-halaman60.jpg', pureImage: true },
   {
     kind: 'scene',
     bg: '/assets/bg-s3-bos-halaman61.jpg',
     speaker: 'KAELA',
-    text: 'Semua robot penjaga berhasil dikalahkan! Saatnya menuju Ruang Kontrol Utama—Mikael sudah menunggu di sana!',
+    text: 'Kita berhasil mengalahkan semua robot! Ayo menuju ke pintu Ruang Kontrol Utama—Mikael sudah menunggu di sana!',
   },
   {
     kind: 'scene',
     bg: '/assets/bg-s3-bos-halaman62.jpg',
     speaker: 'MIKAEL',
-    text: 'El, sistem utama kilang sudah kembali kendali kita! Apakah kamu tahu tombol untuk membuka ruang tahanan para staf?',
+    text: 'El, sistem utama sudah di tangan kita! Apa kamu tahu tombol untuk membuka ruang tahanan?',
   },
   {
     kind: 'scene',
     bg: '/assets/bg-s3-bos-halaman62.jpg',
     speaker: 'KAELA',
-    text: 'Itu tombolnya, Kel—yang menyala biru di tengah panel! Ayo kita tekan bersama-sama!',
+    text: 'Itu tombolnya, Kel, yang berwarna biru! Ayo kita tekan bersama-sama!',
   },
   { kind: 'prison_button', bg: '/assets/bg-s3-bos-halaman63.jpg' },
   { kind: 'scene', bg: '/assets/bg-s3-bos-halaman64.jpg', pureImage: true },
@@ -949,50 +1298,46 @@ const BOSS_STEPS: BossStep[] = [
     kind: 'scene',
     bg: '/assets/bg-s3-bos-halaman65.jpg',
     speaker: 'PROF. SEAN',
-    text: 'Kaela, Mikael, terima kasih banyak! Kalian sungguh luar biasa berhasil mengatasi seluruh rintangan dan melumpuhkan para teroris. Penjaga, tolong amankan semua pelaku!',
+    text: 'Kaela, Mikael, terima kasih banyak! Kalian sungguh hebat berhasil mengalahkan semua teroris di sini dan melewati berbagai rintangan. Penjaga, tolong amankan seluruh pelaku agar dihukum seadil-adilnya!',
   },
   {
     kind: 'scene',
     bg: '/assets/bg-s3-bos-halaman66.jpg',
     speaker: 'MIKAEL',
-    text: 'Terima kasih kembali, Prof. Catatan dan buku kuno yang Profesor simpan di gudang juga sangat membantu misi kami.',
+    text: 'Terima kasih kembali, Prof. Buku yang Anda taruh di gudang juga sangat membantu kami.',
   },
   {
     kind: 'scene',
     bg: '/assets/bg-s3-bos-halaman67.jpg',
     speaker: 'JENDERAL',
-    text: 'Mikael, Kaela, kalian berhasil! Sebagai penghargaan, kalian menerima gelar kehormatan atas keberhasilan mempertahankan pusat energi terbesar negara ini. Selamat!',
+    text: 'Mikael, Kaela, kalian berhasil! Sebagai balasannya, kalian akan mendapatkan gelar kehormatan karena berhasil mempertahankan pusat energi terbesar negara ini. Selamat!',
   },
   {
     kind: 'scene',
     bg: '/assets/bg-s3-bos-halaman68.jpg',
     speaker: 'MIKAEL',
-    text: 'Ternyata pelajaran matematika dan trigonometri di sekolah sangat berguna ya, El! Andai aku tidak bersungguh-sungguh belajar, kita tidak mungkin selamat di kilang ini. Terima kasih, El.',
+    text: 'Ternyata belajar di sekolah itu sangat berguna ya, El. Andai saja aku tidak serius mendengarkan pelajaran, aku mungkin tidak akan selamat di kilang ini. Makasih banyak, El.',
   },
   {
     kind: 'scene',
     bg: '/assets/bg-s3-bos-halaman68.jpg',
     speaker: 'KAELA',
-    text: 'Tuh kan, apa kataku! Setelah petualangan ini, jangan malas belajar lagi ya!',
+    text: 'Tuh kan, apa aku bilang! Setelah ini, jangan malas belajar lagi, ya!',
   },
   {
     kind: 'scene',
     bg: '/assets/bg-s3-bos-halaman69.jpg',
     speaker: 'KAELA & MIKAEL',
-    text: 'Kalian luar biasa telah mendampingi petualangan Mikael dan Kaela menaklukkan Trigoverse. Sampai jumpa di petualangan berikutnya — TAMAT!',
+    text: 'Kalian luar biasa. Kalian telah membantu petualangan Mikael dan Kaela dengan baik. Sampai jumpa di petualangan berikutnya — TAMAT!',
   },
 ];
 
 export const BossStage: React.FC = () => {
   const navigate = useNavigate();
-  // Selalu mulai dari awal (step 0) ketika masuk / kembali; tombol LANJUTKAN tampil bila ada progres tersimpan
   const [stepIdx, setStepIdx] = useState<number>(0);
   const [resumeStep, setResumeStep] = useState<number>(() =>
     readStorageStep('trigoverse_boss_step', BOSS_STEPS.length)
   );
-  const [selectedOpt, setSelectedOpt] = useState<string | null>(null);
-  const [battleSolved, setBattleSolved] = useState<boolean>(false);
-  const [feedback, setFeedback] = useState<{ ok: boolean; msg: string } | null>(null);
   const [prisonActivated, setPrisonActivated] = useState<boolean>(false);
   const [displayedText, setDisplayedText] = useState<string>('');
   const [isTyping, setIsTyping] = useState<boolean>(false);
@@ -1011,7 +1356,7 @@ export const BossStage: React.FC = () => {
   }, [stepIdx, resumeStep]);
 
   const current = BOSS_STEPS[stepIdx] ?? BOSS_STEPS[0];
-  const currentBg = current.kind === 'battle' ? current.challenge.bg : current.bg;
+  const currentBg = current.kind === 'battle' ? current.battle.bg : current.bg;
 
   useEffect(() => {
     if (timerRef.current) clearTimeout(timerRef.current);
@@ -1041,10 +1386,8 @@ export const BossStage: React.FC = () => {
     };
   }, [stepIdx, current]);
 
-  const completedBattles = BOSS_STEPS.slice(0, stepIdx + (battleSolved ? 1 : 0)).filter(
-    (s) => s.kind === 'battle'
-  ).length;
-  const totalBattles = 7;
+  const completedBattles = BOSS_STEPS.slice(0, stepIdx).filter((s) => s.kind === 'battle').length;
+  const totalBattles = BOSS_BATTLES.length;
   const bossHp = Math.max(0, Math.round(((totalBattles - completedBattles) / totalBattles) * 100));
 
   const goNext = () => {
@@ -1055,31 +1398,14 @@ export const BossStage: React.FC = () => {
       return;
     }
     playSfx('dialogue-next');
-    setSelectedOpt(null);
-    setBattleSolved(false);
-    setFeedback(null);
     if (stepIdx + 1 < BOSS_STEPS.length) {
       setStepIdx((i) => i + 1);
     } else {
-      // Sound kemenangan hanya muncul setelah sektor bos / Ambil Alih Kilang diselesaikan!
+      // Sound kemenangan hanya muncul setelah Sektor Bos / Ambil Alih Kilang selesai!
       playSfx('victory');
       localStorage.setItem('trigoverse_progress', '5');
       clearStorageKeys(BOSS_STORAGE_KEYS);
       navigate('/quotes');
-    }
-  };
-
-  const handleBattleAttack = () => {
-    if (current.kind !== 'battle' || !selectedOpt) return;
-    const opt = current.challenge.options.find((o) => o.id === selectedOpt);
-    if (!opt) return;
-    if (opt.correct) {
-      playSfx('boss-hit');
-      setBattleSolved(true);
-      setFeedback({ ok: true, msg: opt.feedback });
-    } else {
-      playSfx('error');
-      setFeedback({ ok: false, msg: opt.feedback });
     }
   };
 
@@ -1125,9 +1451,6 @@ export const BossStage: React.FC = () => {
               onClick={() => {
                 playSfx('ui-click');
                 setStepIdx(resumeStep);
-                setSelectedOpt(null);
-                setBattleSolved(false);
-                setFeedback(null);
               }}
               className="space-btn cursor-pointer px-3 py-1.5 bg-[#22D3EE] hover:bg-[#FFFFFF] text-[#040914] border border-[#FFFFFF]/60 font-ui font-bold text-xs flex items-center gap-1 shadow-[0_0_16px_rgba(34,211,238,0.5)]"
             >
@@ -1151,104 +1474,11 @@ export const BossStage: React.FC = () => {
 
       <main className="relative z-10 max-w-4xl mx-auto w-full my-auto py-3">
         {current.kind === 'battle' ? (
-          <div className="relative bg-[#050B17]/95 border border-[#E879F9]/65 holo-shell p-4 sm:p-6 backdrop-blur-md shadow-[0_0_45px_rgba(4,9,20,0.95)] overflow-hidden">
-            <HoloPanelFX accent="magenta" />
-            <HudCorners color="magenta" size="md" />
-
-            <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 border-b border-[#E879F9]/35 pb-2.5 mb-3.5">
-              <div className="flex items-center gap-2">
-                <Swords className="w-5 h-5 text-[#E879F9]" />
-                <h2 className="font-heading font-bold text-sm sm:text-lg text-[#FFFFFF]">
-                  {current.challenge.title}
-                </h2>
-              </div>
-              <span className="px-2.5 py-0.5 bg-[#3B0764] border border-[#E879F9] font-tech text-xs text-[#F5D0FE] font-bold">
-                PERTARUNGAN {current.challenge.id} / {totalBattles}
-              </span>
-            </div>
-
-            <div className="relative z-10 font-body text-sm sm:text-base text-[#FFFFFF] leading-relaxed mb-3.5">
-              <EquationText text={current.challenge.prompt} />
-            </div>
-
-            {/* Rangkuman Diketahui & Persamaan */}
-            <div className="relative z-10 grid grid-cols-1 sm:grid-cols-3 gap-2 mb-3.5">
-              {current.challenge.dataSummary.map((line, idx) => (
-                <div
-                  key={idx}
-                  className="bg-[#081224] border border-[#22D3EE]/45 px-3 py-2 text-xs sm:text-sm font-body text-[#E0F2FE] flex items-center justify-center text-center"
-                >
-                  <EquationText text={line} />
-                </div>
-              ))}
-            </div>
-
-            <div className="relative z-10 mb-4 px-3.5 py-2 bg-[#082F49]/85 border border-[#22D3EE]/60 font-tech text-xs text-[#FFFFFF]">
-              <strong className="text-[#67E8F9]">PETUNJUK ANALISIS: </strong>
-              <EquationText text={current.challenge.formulaHint} />
-            </div>
-
-            <div className="relative z-10 grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-4">
-              {current.challenge.options.map((opt) => (
-                <button
-                  key={opt.id}
-                  type="button"
-                  disabled={battleSolved}
-                  onClick={() => {
-                    playSfx('ui-click');
-                    setSelectedOpt(opt.id);
-                    setFeedback(null);
-                  }}
-                  className={`space-btn cursor-pointer p-3.5 border text-left text-xs sm:text-sm font-body font-semibold flex items-center ${
-                    selectedOpt === opt.id
-                      ? 'border-[#22D3EE] bg-[#1E3A8A] text-[#FFFFFF] shadow-[0_0_16px_rgba(34,211,238,0.4)]'
-                      : 'border-[#22D3EE]/35 bg-[#081224] text-[#FFFFFF] hover:border-[#22D3EE]'
-                  }`}
-                >
-                  <EquationText text={opt.label} />
-                </button>
-              ))}
-            </div>
-
-            {feedback && (
-              <div
-                className={`relative z-10 p-3.5 holo-card text-xs sm:text-sm font-body mb-4 border flex items-start gap-2.5 ${
-                  feedback.ok
-                    ? 'bg-[#064E3B] border-[#34D399] text-[#FFFFFF]'
-                    : 'bg-[#4C0519] border-[#FB7185] text-[#FFFFFF]'
-                }`}
-              >
-                <HelpCircle className="w-4 h-4 shrink-0 mt-0.5 text-[#FDE68A]" />
-                <EquationText text={feedback.msg} />
-              </div>
-            )}
-
-            <div className="relative z-10">
-              {!battleSolved ? (
-                <button
-                  type="button"
-                  disabled={!selectedOpt}
-                  onClick={handleBattleAttack}
-                  className="space-btn cursor-pointer disabled:opacity-45 w-full py-3 bg-[#D946EF] hover:bg-[#22D3EE] text-[#FFFFFF] hover:text-[#040914] font-ui font-bold text-xs sm:text-sm tracking-wider flex items-center justify-center gap-2"
-                >
-                  <Zap className="w-4 h-4" />
-                  <span>{current.challenge.actionLabel}</span>
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={goNext}
-                  className="space-btn cursor-pointer w-full py-3 bg-[#10B981] hover:bg-[#34D399] text-[#040914] font-ui font-bold text-xs sm:text-sm tracking-wider flex items-center justify-center gap-2"
-                >
-                  <CheckCircle2 className="w-4 h-4" />
-                  <span className="flex items-center gap-1">
-                    <EquationText text={current.challenge.victoryText} /> — LANJUTKAN
-                  </span>
-                  <ChevronRight className="w-4 h-4 shrink-0" />
-                </button>
-              )}
-            </div>
-          </div>
+          <BossBattlePanel
+            battle={current.battle}
+            totalBattles={totalBattles}
+            onBattleVictory={goNext}
+          />
         ) : current.kind === 'prison_button' ? (
           <div className="min-h-[64vh] flex flex-col items-center justify-end gap-4 pb-6">
             <div className="bg-[#050B17]/95 border border-[#22D3EE]/70 holo-shell p-5 text-center max-w-md w-full shadow-[0_0_40px_rgba(34,211,238,0.4)]">
