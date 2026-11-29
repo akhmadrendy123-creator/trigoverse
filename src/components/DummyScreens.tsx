@@ -695,6 +695,67 @@ export const ConfirmationScreen: React.FC = () => {
 };
 
 // ============================================================================
+// UTILITAS PENYIMPANAN KEMAJUAN LOKAL (RESUME PERMAINAN SEKTOR 1 & 2)
+// ============================================================================
+
+const SECTOR1_STORAGE_KEYS = [
+  'trigoverse_s1_step',
+  'trigoverse_s1_radar_targets',
+  'trigoverse_s1_completed',
+  'trigoverse_s1_s45_answers',
+  'trigoverse_s1_split_input',
+  'trigoverse_s1_s3060_answers',
+] as const;
+
+const SECTOR2_STORAGE_KEYS = [
+  'trigoverse_s2_step',
+  'trigoverse_s2_completed',
+  'trigoverse_s2_circuit_doors',
+] as const;
+
+const clearStorageKeys = (keys: readonly string[]) => {
+  try {
+    keys.forEach((key) => localStorage.removeItem(key));
+  } catch {}
+};
+
+const readStorageStep = (key: string, maxLength: number): number => {
+  try {
+    const raw = localStorage.getItem(key);
+    if (raw === null) return 0;
+    const parsed = Number(raw);
+    if (Number.isInteger(parsed) && parsed >= 0 && parsed < maxLength) {
+      return parsed;
+    }
+  } catch {}
+  return 0;
+};
+
+const readStorageJson = <T,>(key: string, fallback: T): T => {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return fallback;
+    return JSON.parse(raw) as T;
+  } catch {
+    return fallback;
+  }
+};
+
+const writeStorageValue = (key: string, value: string) => {
+  try {
+    localStorage.setItem(key, value);
+  } catch {}
+};
+
+const buildAllOkStatus = <T extends Record<string, string>>(fields: T): Record<keyof T, 'ok'> => {
+  const status = {} as Record<keyof T, 'ok'>;
+  (Object.keys(fields) as Array<keyof T>).forEach((key) => {
+    status[key] = 'ok';
+  });
+  return status;
+};
+
+// ============================================================================
 // PETA KEMAJUAN MISI (/map)
 // ============================================================================
 
@@ -711,6 +772,8 @@ export const LevelMap: React.FC = () => {
   const resetProgress = () => {
     playSfx('ui-click');
     localStorage.setItem('trigoverse_progress', '1');
+    clearStorageKeys(SECTOR1_STORAGE_KEYS);
+    clearStorageKeys(SECTOR2_STORAGE_KEYS);
     setProgress(1);
   };
 
@@ -1182,7 +1245,7 @@ type Sector2ModuleId =
   | 'simulator-sinyal-sirkuit';
 
 type Sector2Scene = {
-  type: 'dialogue' | 'module';
+  type: 'dialogue' | 'module' | 'image';
   bg: string;
   char?: string;
   speaker?: string;
@@ -1274,6 +1337,11 @@ const sektor2Sequence: Sector2Scene[] = [
     speaker: 'KAELA',
     tail: 'right',
     text: 'Bisa jadi, di buku inilah misteri sandi itu tersimpan. Ayo kita buka buku ini, Kel.',
+  },
+  // Tampilan gambar buku kuno tanpa dialog
+  {
+    type: 'image',
+    bg: '/assets/bg-s2-buku-kuno.jpg',
   },
   // Halaman 9 - Lembaran buku kuno bertuliskan aksara kuno Profesor Sean
   {
@@ -1426,6 +1494,11 @@ const sektor2Sequence: Sector2Scene[] = [
     tail: 'left',
     text: 'Hmm, ini sepertinya membahas tentang rumus Identitas Pythagoras. Sebentar, El, aku cek di alatku dulu buat memastikan arti dari tulisan ini. Nah, bener dugaanku! Halaman ini membahas tentang Identitas Pythagoras di Trigonometri.',
   },
+  // Tampilan gambar halaman buku lingkaran satuan & identitas trigonometri tanpa dialog
+  {
+    type: 'image',
+    bg: '/assets/buku-s2-lingkaran-satuan.jpg',
+  },
   // Halaman 16 - Tampilan halaman buku Lingkaran Satuan
   {
     type: 'dialogue',
@@ -1527,10 +1600,14 @@ const sektor2Sequence: Sector2Scene[] = [
 // MODUL 1 NATIVE REACT: AR BOOK DECODER — IDENTITAS PERBANDINGAN tan(θ)
 // ============================================================================
 
-const ArBookTanModule: React.FC<{ onComplete: () => void }> = ({ onComplete }) => {
-  const [stage, setStage] = useState<1 | 2 | 3>(1);
-  const [topDone, setTopDone] = useState(false);
-  const [bottomDone, setBottomDone] = useState(false);
+const ArBookTanModule: React.FC<{
+  onComplete: () => void;
+  onContinue?: () => void;
+  initialCompleted?: boolean;
+}> = ({ onComplete, onContinue, initialCompleted = false }) => {
+  const [stage, setStage] = useState<1 | 2 | 3>(initialCompleted ? 3 : 1);
+  const [topDone, setTopDone] = useState(initialCompleted);
+  const [bottomDone, setBottomDone] = useState(initialCompleted);
   const [selectedPart, setSelectedPart] = useState<'TOP' | 'BOTTOM' | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [showRef, setShowRef] = useState(false);
@@ -1789,9 +1866,9 @@ const ArBookTanModule: React.FC<{ onComplete: () => void }> = ({ onComplete }) =
 
           {/* Tahap 3: Terverifikasi */}
           {stage === 3 && (
-            <div className="flex flex-col items-center gap-3 text-center">
+            <div className="relative z-10 flex flex-col items-center gap-3.5 text-center">
               <div className="flex items-center gap-4 text-2xl sm:text-3xl font-heading font-bold px-6 py-3 bg-emerald-500/15 border border-emerald-400/70">
-                <span className="text-amber-300">tan(θ)</span>
+                <span className="text-amber-200">tan(θ)</span>
                 <span className="text-white">=</span>
                 <div className="inline-flex flex-col items-center text-xl sm:text-2xl">
                   <span className="text-[#48DFFF]">sin(θ)</span>
@@ -1799,9 +1876,21 @@ const ArBookTanModule: React.FC<{ onComplete: () => void }> = ({ onComplete }) =
                   <span className="text-[#F5D0FE]">cos(θ)</span>
                 </div>
               </div>
-              <p className="text-xs sm:text-sm font-body text-emerald-300">
-                Identitas perbandingan berhasil didekripsi! Klik tombol <strong>LANJUTKAN CERITA</strong> di kanan atas.
+              <p className="text-xs sm:text-sm font-body text-emerald-200">
+                Identitas perbandingan berhasil didekripsi! Klik tombol <strong>LANJUTKAN CERITA</strong> untuk meneruskan.
               </p>
+              {onContinue && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    playSfx('ui-click');
+                    onContinue();
+                  }}
+                  className="space-btn px-6 py-2.5 bg-emerald-400 hover:bg-white text-[#070E1C] font-heading font-bold text-xs sm:text-sm tracking-wider cursor-pointer shadow-[0_0_20px_rgba(52,211,153,0.45)] flex items-center gap-1.5"
+                >
+                  LANJUTKAN CERITA <ChevronRight className="w-4 h-4" />
+                </button>
+              )}
             </div>
           )}
         </div>
@@ -1814,8 +1903,12 @@ const ArBookTanModule: React.FC<{ onComplete: () => void }> = ({ onComplete }) =
 // MODUL 2 NATIVE REACT: AR BOOK DECODER — IDENTITAS KOTANGEN cot(θ)
 // ============================================================================
 
-const ArBookCotModule: React.FC<{ onComplete: () => void }> = ({ onComplete }) => {
-  const [step, setStep] = useState<0 | 1 | 2 | 3>(0);
+const ArBookCotModule: React.FC<{
+  onComplete: () => void;
+  onContinue?: () => void;
+  initialCompleted?: boolean;
+}> = ({ onComplete, onContinue, initialCompleted = false }) => {
+  const [step, setStep] = useState<0 | 1 | 2 | 3>(initialCompleted ? 3 : 0);
   const [showChoices, setShowChoices] = useState(false);
   const [wrongChoice, setWrongChoice] = useState(false);
 
@@ -1988,7 +2081,7 @@ const ArBookCotModule: React.FC<{ onComplete: () => void }> = ({ onComplete }) =
 
           {/* Langkah 3: Terverifikasi */}
           {step === 3 && (
-            <div className="relative z-10 flex flex-col items-center gap-3 text-center">
+            <div className="relative z-10 flex flex-col items-center gap-3.5 text-center">
               <div className="flex items-center gap-4 text-2xl sm:text-3xl font-heading font-bold px-6 py-3 bg-emerald-500/15 border border-emerald-400/70">
                 <span className="text-amber-200">cot(θ)</span>
                 <span className="text-white">=</span>
@@ -1999,8 +2092,20 @@ const ArBookCotModule: React.FC<{ onComplete: () => void }> = ({ onComplete }) =
                 </div>
               </div>
               <p className="text-xs sm:text-sm font-body text-emerald-200">
-                Identitas kotangen terkunci! Klik tombol <strong>LANJUTKAN CERITA</strong> di kanan atas.
+                Identitas kotangen terkunci! Klik tombol <strong>LANJUTKAN CERITA</strong> untuk meneruskan.
               </p>
+              {onContinue && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    playSfx('ui-click');
+                    onContinue();
+                  }}
+                  className="space-btn px-6 py-2.5 bg-emerald-400 hover:bg-white text-[#070E1C] font-heading font-bold text-xs sm:text-sm tracking-wider cursor-pointer shadow-[0_0_20px_rgba(52,211,153,0.45)] flex items-center gap-1.5"
+                >
+                  LANJUTKAN CERITA <ChevronRight className="w-4 h-4" />
+                </button>
+              )}
             </div>
           )}
         </div>
@@ -2013,13 +2118,17 @@ const ArBookCotModule: React.FC<{ onComplete: () => void }> = ({ onComplete }) =
 // MODUL 3 NATIVE REACT: AR BOOK DECODER — IDENTITAS PYTHAGORAS TURUNAN
 // ============================================================================
 
-const ArBookPythagorasModule: React.FC<{ onComplete: () => void }> = ({ onComplete }) => {
+const ArBookPythagorasModule: React.FC<{
+  onComplete: () => void;
+  onContinue?: () => void;
+  initialCompleted?: boolean;
+}> = ({ onComplete, onContinue, initialCompleted = false }) => {
   const [branch, setBranch] = useState<'BASE' | 'DIV_COS2' | 'DIV_SIN2'>('BASE');
   const [activeTerm, setActiveTerm] = useState<number | null>(null);
   const [solved, setSolved] = useState<boolean[]>([false, false, false]);
   const [doneBranches, setDoneBranches] = useState<{ DIV_COS2: boolean; DIV_SIN2: boolean }>({
-    DIV_COS2: false,
-    DIV_SIN2: false,
+    DIV_COS2: initialCompleted,
+    DIV_SIN2: initialCompleted,
   });
   const [errHint, setErrHint] = useState<string | null>(null);
 
@@ -2187,6 +2296,19 @@ const ArBookPythagorasModule: React.FC<{ onComplete: () => void }> = ({ onComple
                   )}
                 </div>
               )}
+
+              {doneBranches.DIV_COS2 && doneBranches.DIV_SIN2 && onContinue && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    playSfx('ui-click');
+                    onContinue();
+                  }}
+                  className="space-btn px-6 py-2.5 bg-emerald-400 hover:bg-white text-[#070E1C] font-heading font-bold text-xs sm:text-sm tracking-wider cursor-pointer shadow-[0_0_20px_rgba(52,211,153,0.45)] flex items-center gap-1.5"
+                >
+                  LANJUTKAN CERITA <ChevronRight className="w-4 h-4" />
+                </button>
+              )}
             </div>
           ) : (
             <div className="relative z-10 flex flex-col items-center gap-4">
@@ -2269,6 +2391,18 @@ const ArBookPythagorasModule: React.FC<{ onComplete: () => void }> = ({ onComple
                   >
                     UJI CABANG {branch === 'DIV_COS2' ? '[ ÷ sin²θ ]' : '[ ÷ cos²θ ]'}
                   </button>
+                  {doneBranches.DIV_COS2 && doneBranches.DIV_SIN2 && onContinue && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        playSfx('ui-click');
+                        onContinue();
+                      }}
+                      className="space-btn px-5 py-2 bg-emerald-400 hover:bg-white text-[#070E1C] font-heading font-bold text-xs cursor-pointer flex items-center gap-1"
+                    >
+                      LANJUTKAN CERITA <ChevronRight className="w-4 h-4" />
+                    </button>
+                  )}
                 </div>
               )}
             </div>
@@ -2283,7 +2417,11 @@ const ArBookPythagorasModule: React.FC<{ onComplete: () => void }> = ({ onComple
 // MODUL 4 NATIVE REACT: SIMULATOR SINYAL SIRKUIT (3 PINTU KEAMANAN KILANG)
 // ============================================================================
 
-const SimulatorSinyalSirkuitModule: React.FC<{ onComplete: () => void }> = ({ onComplete }) => {
+const SimulatorSinyalSirkuitModule: React.FC<{
+  onComplete: () => void;
+  onContinue?: () => void;
+  initialCompleted?: boolean;
+}> = ({ onComplete, onContinue, initialCompleted = false }) => {
   const doors = [
     {
       id: 0,
@@ -2339,8 +2477,16 @@ const SimulatorSinyalSirkuitModule: React.FC<{ onComplete: () => void }> = ({ on
   const [selectedChip, setSelectedChip] = useState<string | null>(null);
   const [angle, setAngle] = useState(30);
   const [verifiedBuckets, setVerifiedBuckets] = useState<number[]>([]);
-  const [doorDone, setDoorDone] = useState<boolean[]>([false, false, false]);
+  const [doorDone, setDoorDone] = useState<boolean[]>(() => {
+    if (initialCompleted) return [true, true, true];
+    const saved = readStorageJson<boolean[]>('trigoverse_s2_circuit_doors', [false, false, false]);
+    if (Array.isArray(saved) && saved.length === 3 && saved.every((v) => typeof v === 'boolean')) {
+      return saved;
+    }
+    return [false, false, false];
+  });
   const [isSweeping, setIsSweeping] = useState(false);
+  const completedNotifiedRef = useRef(initialCompleted);
 
   const door = doors[doorIdx];
   const isCorrectChip = selectedChip === door.correctChip;
@@ -2386,25 +2532,37 @@ const SimulatorSinyalSirkuitModule: React.FC<{ onComplete: () => void }> = ({ on
     else outputVal = Math.abs(chipVal) < 1e-7 ? null : sinVal / chipVal;
   }
 
+  // Simpan progres per-pintu agar tetap aman saat pengguna keluar lalu melanjutkan
+  useEffect(() => {
+    writeStorageValue('trigoverse_s2_circuit_doors', JSON.stringify(doorDone));
+  }, [doorDone]);
+
   // Rekam bucket sudut tiap 5 derajat saat chip benar terpasang
   useEffect(() => {
     if (!isCorrectChip) return;
     const bucket = Math.round(angle / 5) * 5;
-    setVerifiedBuckets((prev) => {
-      if (prev.includes(bucket)) return prev;
-      const next = [...prev, bucket];
-      if (next.length >= 42 && !doorDone[doorIdx]) {
-        const updatedDoors = [...doorDone];
-        updatedDoors[doorIdx] = true;
-        setDoorDone(updatedDoors);
-        playSfx('quiz-success');
-        if (updatedDoors.every(Boolean)) {
-          onComplete();
-        }
-      }
-      return next;
+    setVerifiedBuckets((prev) => (prev.includes(bucket) ? prev : [...prev, bucket]));
+  }, [angle, isCorrectChip]);
+
+  // Buka pintu ketika cakupan sapuan sudut terpenuhi
+  useEffect(() => {
+    if (!isCorrectChip || doorDone[doorIdx] || verifiedBuckets.length < 42) return;
+    setDoorDone((prev) => {
+      if (prev[doorIdx]) return prev;
+      const updated = [...prev];
+      updated[doorIdx] = true;
+      return updated;
     });
-  }, [angle, isCorrectChip, doorIdx, doorDone, onComplete]);
+    playSfx('quiz-success');
+  }, [isCorrectChip, verifiedBuckets.length, doorIdx, doorDone]);
+
+  // Beritahu induk hanya sekali ketika seluruh 3 pintu terbuka
+  useEffect(() => {
+    if (doorDone.every(Boolean) && !completedNotifiedRef.current) {
+      completedNotifiedRef.current = true;
+      onComplete();
+    }
+  }, [doorDone, onComplete]);
 
   // Sapuan otomatis 0°–360°
   useEffect(() => {
@@ -2604,8 +2762,12 @@ const SimulatorSinyalSirkuitModule: React.FC<{ onComplete: () => void }> = ({ on
               type="button"
               onClick={() => {
                 if (!selectedChip) return;
-                if (angle >= 360) setAngle(0);
-                setIsSweeping((v) => !v);
+                if (!isSweeping) {
+                  setAngle(0);
+                  setIsSweeping(true);
+                } else {
+                  setIsSweeping(false);
+                }
               }}
               className="space-btn w-full py-2 bg-[#48DFFF]/25 hover:bg-[#48DFFF] text-[#FFFFFF] hover:text-[#070E1C] border border-[#48DFFF] font-heading font-bold text-xs cursor-pointer shadow-[0_0_14px_rgba(72,223,255,0.2)]"
             >
@@ -2709,7 +2871,7 @@ const SimulatorSinyalSirkuitModule: React.FC<{ onComplete: () => void }> = ({ on
               </div>
 
               {/* Kontainer Diagram Tabung Hologram */}
-              <div className="relative flex-1 min-h-[144px] flex items-stretch gap-2 px-1.5 py-2 bg-[#040914] border border-[#48DFFF]/25 rounded">
+              <div className="relative h-[156px] sm:h-auto sm:flex-1 sm:min-h-[156px] flex items-stretch gap-2 px-1.5 py-2 bg-[#040914] border border-[#48DFFF]/25 rounded">
                 {/* Skala Vertikal +2 s.d. -2 */}
                 <div className="flex flex-col justify-between items-end pr-1 font-tech text-[9px] text-[#E2E8F0] select-none w-7 shrink-0 leading-none">
                   <span>+2</span>
@@ -2720,7 +2882,7 @@ const SimulatorSinyalSirkuitModule: React.FC<{ onComplete: () => void }> = ({ on
                 </div>
 
                 {/* Area 2 Tabung Vertikal */}
-                <div className="relative flex-1 grid grid-cols-2 gap-3 px-2">
+                <div className="relative flex-1 grid grid-cols-2 grid-rows-[minmax(0,1fr)] gap-3 px-2 h-full">
                   {/* Garis Referensi Nol (0) */}
                   <div className="pointer-events-none absolute left-0 right-0 top-1/2 -translate-y-1/2 h-[1px] bg-[#48DFFF]/45" />
                   {/* Garis Referensi +1 dan -1 */}
@@ -2888,7 +3050,7 @@ const SimulatorSinyalSirkuitModule: React.FC<{ onComplete: () => void }> = ({ on
               </div>
             </div>
 
-            {doorDone[doorIdx] && doorIdx < 2 && (
+            {doorDone[doorIdx] && doorIdx < 2 && !doorDone.every(Boolean) && (
               <button
                 type="button"
                 onClick={() => switchDoor(doorIdx + 1)}
@@ -2899,9 +3061,23 @@ const SimulatorSinyalSirkuitModule: React.FC<{ onComplete: () => void }> = ({ on
             )}
 
             {doorDone.every(Boolean) && (
-              <p className="text-xs font-body text-emerald-200 text-center pt-1">
-                🔓 Ketiga lapisan gerbang baja terbuka! Klik <strong>LANJUTKAN CERITA</strong> di kanan atas.
-              </p>
+              <div className="flex flex-col items-center gap-2 pt-1">
+                <p className="text-xs font-body text-emerald-200 text-center">
+                  🔓 Ketiga lapisan gerbang baja terbuka! Klik <strong>LANJUTKAN CERITA</strong> untuk masuk ke kilang.
+                </p>
+                {onContinue && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      playSfx('ui-click');
+                      onContinue();
+                    }}
+                    className="space-btn w-full py-2 bg-emerald-400 hover:bg-white text-[#070E1C] font-heading font-bold text-xs tracking-wider cursor-pointer shadow-[0_0_18px_rgba(52,211,153,0.45)] flex items-center justify-center gap-1.5"
+                  >
+                    LANJUTKAN CERITA <ChevronRight className="w-4 h-4" />
+                  </button>
+                )}
+              </div>
             )}
           </div>
         </div>
@@ -2916,10 +3092,14 @@ const SimulatorSinyalSirkuitModule: React.FC<{ onComplete: () => void }> = ({ on
 
 const SectorTwoStory: React.FC = () => {
   const navigate = useNavigate();
-  const [currentStep, setCurrentStep] = useState(0);
+  const [currentStep, setCurrentStep] = useState<number>(() =>
+    readStorageStep('trigoverse_s2_step', sektor2Sequence.length)
+  );
   const [displayedText, setDisplayedText] = useState('');
   const [isTyping, setIsTyping] = useState(true);
-  const [completedModules, setCompletedModules] = useState<Record<string, boolean>>({});
+  const [completedModules, setCompletedModules] = useState<Record<string, boolean>>(() =>
+    readStorageJson<Record<string, boolean>>('trigoverse_s2_completed', {})
+  );
   const typewriterRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const scene = sektor2Sequence[currentStep];
@@ -2929,8 +3109,21 @@ const SectorTwoStory: React.FC = () => {
   }, []);
 
   useEffect(() => {
+    writeStorageValue('trigoverse_s2_step', String(currentStep));
+  }, [currentStep]);
+
+  useEffect(() => {
+    writeStorageValue('trigoverse_s2_completed', JSON.stringify(completedModules));
+  }, [completedModules]);
+
+  useEffect(() => {
     if (scene.type === 'module') {
       playSfx('holo-open');
+      return;
+    }
+    if (scene.type === 'image') {
+      playSfx('holo-open');
+      setIsTyping(false);
       return;
     }
 
@@ -2969,12 +3162,18 @@ const SectorTwoStory: React.FC = () => {
     } else {
       const saved = Number(localStorage.getItem('trigoverse_progress')) || 1;
       if (saved < 3) localStorage.setItem('trigoverse_progress', '3');
+      clearStorageKeys(SECTOR2_STORAGE_KEYS);
       navigate('/map');
     }
   };
 
   const handleDialogueClick = () => {
     playBgm('/assets/bgm-exploration.mp3');
+    if (scene.type === 'image') {
+      playSfx('dialogue-next');
+      advanceSector2();
+      return;
+    }
     if (scene.type !== 'dialogue') return;
     playSfx('dialogue-next');
     if (isTyping) {
@@ -2985,6 +3184,57 @@ const SectorTwoStory: React.FC = () => {
       advanceSector2();
     }
   };
+
+  // ==========================================================================
+  // TAMPILAN GAMBAR PENUH TANPA DIALOG (BUKU KUNO / LINGKARAN SATUAN)
+  // ==========================================================================
+  if (scene.type === 'image') {
+    return (
+      <div
+        onClick={handleDialogueClick}
+        className="w-full h-[100dvh] relative bg-[#070E1C] text-[#FFFFFF] flex flex-col justify-between select-none overflow-hidden cursor-pointer"
+      >
+        <SpaceCyberStyles />
+
+        {/* HEADER ATAS */}
+        <div className="relative z-50 shrink-0 w-full px-3 pt-[max(0.65rem,env(safe-area-inset-top))] pb-2 lg:px-5 lg:pt-4 flex items-center justify-between pointer-events-none">
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              playSfx('ui-click');
+              navigate('/map');
+            }}
+            className="pointer-events-auto space-btn px-3 py-1.5 lg:px-4 lg:py-2 bg-[#111D32]/95 border border-[#48DFFF]/50 text-[#48DFFF] text-xs font-bold font-ui tracking-wider flex items-center gap-1.5 lg:gap-2 hover:bg-[#48DFFF] hover:text-[#070E1C] cursor-pointer backdrop-blur-md"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            <span>PETA SEKTOR</span>
+          </button>
+
+          <div className="pointer-events-auto flex items-center gap-2">
+            <span className="hidden sm:inline-block px-2.5 py-1 bg-[#0B1426]/90 border border-[#48DFFF]/40 font-tech text-[11px] text-[#48DFFF] holo-card">
+              SEC-02 // {currentStep + 1}/{sektor2Sequence.length}
+            </span>
+            <AudioToggleButton />
+          </div>
+        </div>
+
+        {/* GAMBAR BUKU PENUH TANPA DIALOG */}
+        <div className="relative z-10 flex-1 w-full min-h-0 flex items-center justify-center px-2 sm:px-6 pb-2">
+          <img
+            src={scene.bg}
+            alt="Lembaran Buku Kuno Sektor 2"
+            className="max-w-full max-h-full w-auto h-auto object-contain rounded border border-[#48DFFF]/45 shadow-[0_0_40px_rgba(72,223,255,0.2)]"
+          />
+        </div>
+
+        <div className="relative z-40 shrink-0 pb-[max(0.65rem,env(safe-area-inset-bottom))] lg:pb-4 pt-1 flex justify-center pointer-events-none">
+          <span className="text-white/95 bg-[#070E1C]/90 border border-[#48DFFF]/45 px-4 py-1 holo-card text-[10px] lg:text-xs font-tech tracking-widest animate-pulse">
+            KLIK LAYAR UNTUK MELANJUTKAN
+          </span>
+        </div>
+      </div>
+    );
+  }
 
   // ==========================================================================
   // TAMPILAN MODUL INTERAKTIF NATIVE REACT (TANPA IFRAME)
@@ -3030,21 +3280,19 @@ const SectorTwoStory: React.FC = () => {
 
           <div className="flex items-center gap-2 shrink-0">
             <AudioToggleButton />
-            <button
-              type="button"
-              onClick={() => {
-                playSfx(isCurrentModuleDone ? 'quiz-success' : 'ui-click');
-                advanceSector2();
-              }}
-              className={`space-btn px-3.5 py-1.5 font-ui font-bold text-xs tracking-wider flex items-center gap-1 cursor-pointer transition-all ${
-                isCurrentModuleDone
-                  ? 'bg-emerald-400 hover:bg-white text-[#070E1C] shadow-[0_0_20px_rgba(52,211,153,0.55)] animate-pulse'
-                  : 'bg-[#48DFFF] hover:bg-[#FFFFFF] text-[#070E1C] shadow-[0_0_16px_rgba(72,223,255,0.4)]'
-              }`}
-            >
-              <span>{isCurrentModuleDone ? 'LANJUTKAN CERITA' : 'LANJUTKAN'}</span>
-              <ChevronRight className="w-4 h-4" />
-            </button>
+            {isCurrentModuleDone && (
+              <button
+                type="button"
+                onClick={() => {
+                  playSfx('quiz-success');
+                  advanceSector2();
+                }}
+                className="space-btn px-3.5 py-1.5 font-ui font-bold text-xs tracking-wider flex items-center gap-1 cursor-pointer transition-all bg-emerald-400 hover:bg-white text-[#070E1C] shadow-[0_0_20px_rgba(52,211,153,0.55)] animate-pulse"
+              >
+                <span>LANJUTKAN CERITA</span>
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            )}
           </div>
         </header>
 
@@ -3067,19 +3315,31 @@ const SectorTwoStory: React.FC = () => {
             <HoloPanelFX accent={isCurrentModuleDone ? 'emerald' : 'cyan'} />
             <HudCorners color={isCurrentModuleDone ? 'emerald' : 'cyan'} size="md" />
             {scene.moduleId === 'ar-book-tan' && (
-              <ArBookTanModule onComplete={() => markModuleCompleted('ar-book-tan')} />
+              <ArBookTanModule
+                onComplete={() => markModuleCompleted('ar-book-tan')}
+                onContinue={advanceSector2}
+                initialCompleted={isCurrentModuleDone}
+              />
             )}
             {scene.moduleId === 'ar-book-cot' && (
-              <ArBookCotModule onComplete={() => markModuleCompleted('ar-book-cot')} />
+              <ArBookCotModule
+                onComplete={() => markModuleCompleted('ar-book-cot')}
+                onContinue={advanceSector2}
+                initialCompleted={isCurrentModuleDone}
+              />
             )}
             {scene.moduleId === 'ar-book-pythagoras' && (
               <ArBookPythagorasModule
                 onComplete={() => markModuleCompleted('ar-book-pythagoras')}
+                onContinue={advanceSector2}
+                initialCompleted={isCurrentModuleDone}
               />
             )}
             {scene.moduleId === 'simulator-sinyal-sirkuit' && (
               <SimulatorSinyalSirkuitModule
                 onComplete={() => markModuleCompleted('simulator-sinyal-sirkuit')}
+                onContinue={advanceSector2}
+                initialCompleted={isCurrentModuleDone}
               />
             )}
           </div>
@@ -3194,14 +3454,27 @@ const SectorTwoStory: React.FC = () => {
 // KOMPONEN UTAMA CERITA & MATERI (/story/:id)
 // ============================================================================
 
+type Sector1CompletedMap = {
+  segitiga45?: boolean;
+  segitiga3060_split?: boolean;
+  segitiga3060_values?: boolean;
+};
+
 export const StoryLevel: React.FC = () => {
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
 
-  const [currentStep, setCurrentStep] = useState(0);
+  const [currentStep, setCurrentStep] = useState<number>(() =>
+    readStorageStep('trigoverse_s1_step', sektor1Sequence.length)
+  );
   const [displayedText, setDisplayedText] = useState('');
   const [isTyping, setIsTyping] = useState(true);
   const typewriterTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Status penyelesaian modul interaktif Sektor 1 agar tersimpan & tampilkan tombol LANJUTKAN
+  const [s1MateriDone, setS1MateriDone] = useState<Sector1CompletedMap>(() =>
+    readStorageJson<Sector1CompletedMap>('trigoverse_s1_completed', {})
+  );
 
   // Permainan radar
   const [angle, setAngle] = useState<number>(120);
@@ -3217,7 +3490,13 @@ export const StoryLevel: React.FC = () => {
     { mode: 'COS' as const, k: 0.5, kText: HALF_FRACTION_TOKEN, mathText: `cos(θ) = ${HALF_FRACTION_TOKEN}`, found: false, name: 'BETA' },
     { mode: 'SIN' as const, k: 1.0, kText: '1', mathText: 'sin(θ) = 1', found: false, name: 'GAMMA' },
   ];
-  const [radarTargets, setRadarTargets] = useState(initialTargets);
+  const [radarTargets, setRadarTargets] = useState(() => {
+    const savedFound = readStorageJson<boolean[]>('trigoverse_s1_radar_targets', []);
+    return initialTargets.map((target, idx) => ({
+      ...target,
+      found: Array.isArray(savedFound) && typeof savedFound[idx] === 'boolean' ? savedFound[idx] : false,
+    }));
+  });
   const currentTargetIndex = radarTargets.findIndex(t => !t.found);
   const currentTarget = currentTargetIndex !== -1 ? radarTargets[currentTargetIndex] : null;
   const isSimulationComplete = currentTargetIndex === -1;
@@ -3235,23 +3514,41 @@ export const StoryLevel: React.FC = () => {
   wrongScanMarkerRef.current = wrongScanMarker;
 
   // State Hologram Segitiga 1 (45°-45°-90°)
-  const [s45Answers, setS45Answers] = useState<Segitiga45Fields>(initialSegitiga45Answers);
-  const [s45Status, setS45Status] = useState<Partial<Record<keyof Segitiga45Fields, 'ok' | 'err'>>>({});
+  const [s45Answers, setS45Answers] = useState<Segitiga45Fields>(() => {
+    const saved = readStorageJson<Partial<Segitiga45Fields>>('trigoverse_s1_s45_answers', {});
+    return { ...initialSegitiga45Answers, ...saved };
+  });
+  const [s45Status, setS45Status] = useState<Partial<Record<keyof Segitiga45Fields, 'ok' | 'err'>>>(() =>
+    s1MateriDone.segitiga45 ? buildAllOkStatus(initialSegitiga45Answers) : {}
+  );
   const [activeS45Field, setActiveS45Field] = useState<keyof Segitiga45Fields>('miring');
   const [s45Hint, setS45Hint] = useState<string | null>(null);
   const [s45ShakeKey, setS45ShakeKey] = useState<number>(0);
   const s45InputRefs = useRef<Partial<Record<keyof Segitiga45Fields, HTMLInputElement | null>>>({});
 
   // State Hologram Segitiga 2 — Tahap 1
-  const [splitInput, setSplitInput] = useState('');
-  const [splitStatus, setSplitStatus] = useState<'ok' | 'err' | undefined>(undefined);
+  const [splitInput, setSplitInput] = useState<string>(() => {
+    try {
+      return localStorage.getItem('trigoverse_s1_split_input') ?? '';
+    } catch {
+      return '';
+    }
+  });
+  const [splitStatus, setSplitStatus] = useState<'ok' | 'err' | undefined>(() =>
+    s1MateriDone.segitiga3060_split ? 'ok' : undefined
+  );
   const [splitHint, setSplitHint] = useState<string | null>(null);
   const [splitShakeKey, setSplitShakeKey] = useState<number>(0);
   const splitInputRef = useRef<HTMLInputElement | null>(null);
 
   // State Hologram Segitiga 2 — Tahap 2
-  const [s3060Answers, setS3060Answers] = useState<Segitiga3060Fields>(initialSegitiga3060Answers);
-  const [s3060Status, setS3060Status] = useState<Partial<Record<keyof Segitiga3060Fields, 'ok' | 'err'>>>({});
+  const [s3060Answers, setS3060Answers] = useState<Segitiga3060Fields>(() => {
+    const saved = readStorageJson<Partial<Segitiga3060Fields>>('trigoverse_s1_s3060_answers', {});
+    return { ...initialSegitiga3060Answers, ...saved };
+  });
+  const [s3060Status, setS3060Status] = useState<Partial<Record<keyof Segitiga3060Fields, 'ok' | 'err'>>>(() =>
+    s1MateriDone.segitiga3060_values ? buildAllOkStatus(initialSegitiga3060Answers) : {}
+  );
   const [activeS3060Field, setActiveS3060Field] = useState<keyof Segitiga3060Fields>('sin60Num1');
   const [s3060Hint, setS3060Hint] = useState<string | null>(null);
   const [s3060ShakeKey, setS3060ShakeKey] = useState<number>(0);
@@ -3266,6 +3563,36 @@ export const StoryLevel: React.FC = () => {
   useEffect(() => {
     playBgm('/assets/bgm-exploration.mp3');
   }, []);
+
+  useEffect(() => {
+    if (!isSectorOne) return;
+    writeStorageValue('trigoverse_s1_step', String(currentStep));
+  }, [isSectorOne, currentStep]);
+
+  useEffect(() => {
+    if (!isSectorOne) return;
+    writeStorageValue('trigoverse_s1_completed', JSON.stringify(s1MateriDone));
+  }, [isSectorOne, s1MateriDone]);
+
+  useEffect(() => {
+    if (!isSectorOne) return;
+    writeStorageValue('trigoverse_s1_radar_targets', JSON.stringify(radarTargets.map((t) => t.found)));
+  }, [isSectorOne, radarTargets]);
+
+  useEffect(() => {
+    if (!isSectorOne) return;
+    writeStorageValue('trigoverse_s1_s45_answers', JSON.stringify(s45Answers));
+  }, [isSectorOne, s45Answers]);
+
+  useEffect(() => {
+    if (!isSectorOne) return;
+    writeStorageValue('trigoverse_s1_split_input', splitInput);
+  }, [isSectorOne, splitInput]);
+
+  useEffect(() => {
+    if (!isSectorOne) return;
+    writeStorageValue('trigoverse_s1_s3060_answers', JSON.stringify(s3060Answers));
+  }, [isSectorOne, s3060Answers]);
 
   useEffect(() => {
     if (!isSectorOne) return;
@@ -3323,6 +3650,7 @@ export const StoryLevel: React.FC = () => {
     } else {
       const saved = Number(localStorage.getItem('trigoverse_progress')) || 1;
       if (saved < 2) localStorage.setItem('trigoverse_progress', '2');
+      clearStorageKeys(SECTOR1_STORAGE_KEYS);
       navigate('/map');
     }
   };
@@ -3352,6 +3680,9 @@ export const StoryLevel: React.FC = () => {
     setS45Answers(prev => ({ ...prev, [field]: value }));
     if (s45Status[field]) setS45Status(prev => ({ ...prev, [field]: undefined }));
     if (s45Hint) setS45Hint(null);
+    if (s1MateriDone.segitiga45) {
+      setS1MateriDone(prev => ({ ...prev, segitiga45: false }));
+    }
   };
 
   const toggleRootS45 = () => {
@@ -3383,11 +3714,13 @@ export const StoryLevel: React.FC = () => {
     setS45Status(nextStatus);
     if (!Object.values(nextStatus).includes('err')) {
       playSfx('quiz-success');
-      advanceStory();
+      setS45Hint(null);
+      setS1MateriDone(prev => ({ ...prev, segitiga45: true }));
       return;
     }
 
     playSfx('error');
+    setS1MateriDone(prev => ({ ...prev, segitiga45: false }));
     setS45ShakeKey(prev => prev + 1);
     if (nextStatus.miring === 'err') {
       setS45Hint('Bantuan: Gunakan Teorema Pythagoras c² = a² + b² dengan kedua sisi siku-siku a = 1 dan b = 1, lalu tarik akarnya.');
@@ -3417,17 +3750,22 @@ export const StoryLevel: React.FC = () => {
     setSplitInput(next);
     if (splitStatus) setSplitStatus(undefined);
     if (splitHint) setSplitHint(null);
+    if (s1MateriDone.segitiga3060_split) {
+      setS1MateriDone(prev => ({ ...prev, segitiga3060_split: false }));
+    }
     setTimeout(() => splitInputRef.current?.focus(), 10);
   };
 
   const handleSplitSubmit = () => {
     if (splitInput.replace(/\s+/g, '') === '√3') {
       setSplitStatus('ok');
+      setSplitHint(null);
       playSfx('quiz-success');
-      advanceStory();
+      setS1MateriDone(prev => ({ ...prev, segitiga3060_split: true }));
     } else {
       playSfx('error');
       setSplitStatus('err');
+      setS1MateriDone(prev => ({ ...prev, segitiga3060_split: false }));
       setSplitShakeKey(prev => prev + 1);
       setSplitHint('Bantuan: Perhatikan salah satu segitiga siku-siku hasil pembagian—sisi miringnya = 2 dan alasnya = 1. Gunakan Teorema Pythagoras (sisi miring² = alas² + sisi tegak²).');
     }
@@ -3438,6 +3776,9 @@ export const StoryLevel: React.FC = () => {
     setS3060Answers(prev => ({ ...prev, [field]: value }));
     if (s3060Status[field]) setS3060Status(prev => ({ ...prev, [field]: undefined }));
     if (s3060Hint) setS3060Hint(null);
+    if (s1MateriDone.segitiga3060_values) {
+      setS1MateriDone(prev => ({ ...prev, segitiga3060_values: false }));
+    }
   };
 
   const toggleRootS3060 = () => {
@@ -3469,11 +3810,13 @@ export const StoryLevel: React.FC = () => {
     setS3060Status(nextStatus);
     if (!Object.values(nextStatus).includes('err')) {
       playSfx('quiz-success');
-      advanceStory();
+      setS3060Hint(null);
+      setS1MateriDone(prev => ({ ...prev, segitiga3060_values: true }));
       return;
     }
 
     playSfx('error');
+    setS1MateriDone(prev => ({ ...prev, segitiga3060_values: false }));
     setS3060ShakeKey(prev => prev + 1);
     if (
       nextStatus.sin60Num1 === 'err' ||
@@ -4235,9 +4578,13 @@ export const StoryLevel: React.FC = () => {
 
                 {/* BARIS KONTROL & BANTUAN HUD */}
                 <div className={`relative shrink-0 flex flex-wrap items-center justify-between gap-2.5 holo-card border px-3 py-2 transition-colors ${
-                  s45Hint ? 'border-[#FF2D55] bg-[#2D0D1A]' : 'border-[#48DFFF]/35 bg-[#091326]/95'
+                  s1MateriDone.segitiga45
+                    ? 'border-emerald-400 bg-emerald-950/50'
+                    : s45Hint
+                      ? 'border-[#FF2D55] bg-[#2D0D1A]'
+                      : 'border-[#48DFFF]/35 bg-[#091326]/95'
                 }`}>
-                  <HudCorners color={s45Hint ? 'red' : 'cyan'} />
+                  <HudCorners color={s1MateriDone.segitiga45 ? 'emerald' : s45Hint ? 'red' : 'cyan'} />
                   <div className="flex items-center gap-2.5 flex-1 min-w-[200px]">
                     <button
                       type="button"
@@ -4247,7 +4594,11 @@ export const StoryLevel: React.FC = () => {
                       <span>Simbol</span>
                       <MathSqrt>n</MathSqrt>
                     </button>
-                    {s45Hint ? (
+                    {s1MateriDone.segitiga45 ? (
+                      <span className="font-body font-semibold text-xs lg:text-sm text-emerald-200">
+                        ✓ Semua perhitungan benar! Klik <strong>LANJUTKAN</strong> untuk meneruskan misi.
+                      </span>
+                    ) : s45Hint ? (
                       <div className="flex items-start gap-2 font-body text-xs lg:text-sm text-[#FFFFFF] leading-snug">
                         <HelpCircle className="w-4 h-4 text-[#FF6B8B] shrink-0 mt-0.5" />
                         <span>{s45Hint}</span>
@@ -4259,13 +4610,26 @@ export const StoryLevel: React.FC = () => {
                     )}
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={handleS45Submit}
-                    className="space-btn shrink-0 w-full sm:w-auto bg-[#48DFFF] hover:bg-[#FFFFFF] text-[#070E1C] font-ui text-xs lg:text-sm px-6 py-2 font-bold tracking-wider cursor-pointer shadow-[0_0_18px_rgba(72,223,255,0.3)]"
-                  >
-                    PERIKSA JAWABAN
-                  </button>
+                  {s1MateriDone.segitiga45 ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        playSfx('ui-click');
+                        advanceStory();
+                      }}
+                      className="space-btn shrink-0 w-full sm:w-auto justify-center bg-emerald-400 hover:bg-[#FFFFFF] text-[#070E1C] font-ui text-xs lg:text-sm px-6 py-2 font-bold tracking-wider cursor-pointer shadow-[0_0_20px_rgba(52,211,153,0.5)] flex items-center gap-1.5 animate-pulse"
+                    >
+                      LANJUTKAN <ChevronRight className="w-4 h-4" />
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={handleS45Submit}
+                      className="space-btn shrink-0 w-full sm:w-auto bg-[#48DFFF] hover:bg-[#FFFFFF] text-[#070E1C] font-ui text-xs lg:text-sm px-6 py-2 font-bold tracking-wider cursor-pointer shadow-[0_0_18px_rgba(72,223,255,0.3)]"
+                    >
+                      PERIKSA JAWABAN
+                    </button>
+                  )}
                 </div>
               </div>
             )}
@@ -4346,9 +4710,13 @@ export const StoryLevel: React.FC = () => {
                 </div>
 
                 <div className={`relative shrink-0 flex flex-col gap-1.5 holo-card border px-3 py-2 transition-colors ${
-                  splitHint ? 'border-[#FF2D55] bg-[#2D0D1A]' : 'border-[#48DFFF]/35 bg-[#091326]/95'
+                  s1MateriDone.segitiga3060_split
+                    ? 'border-emerald-400 bg-emerald-950/50'
+                    : splitHint
+                      ? 'border-[#FF2D55] bg-[#2D0D1A]'
+                      : 'border-[#48DFFF]/35 bg-[#091326]/95'
                 }`}>
-                  <HudCorners color={splitHint ? 'red' : 'cyan'} />
+                  <HudCorners color={s1MateriDone.segitiga3060_split ? 'emerald' : splitHint ? 'red' : 'cyan'} />
                   <div className="flex flex-wrap items-center justify-between gap-2.5">
                     <div className="flex flex-wrap items-center gap-2">
                       <button
@@ -4369,6 +4737,9 @@ export const StoryLevel: React.FC = () => {
                           setSplitInput(v);
                           if (splitStatus) setSplitStatus(undefined);
                           if (splitHint) setSplitHint(null);
+                          if (s1MateriDone.segitiga3060_split) {
+                            setS1MateriDone(prev => ({ ...prev, segitiga3060_split: false }));
+                          }
                         }}
                         isActive={true}
                         status={splitStatus}
@@ -4377,16 +4748,35 @@ export const StoryLevel: React.FC = () => {
                       />
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={handleSplitSubmit}
-                      className="space-btn w-full sm:w-auto bg-[#48DFFF] hover:bg-[#FFFFFF] text-[#070E1C] font-ui text-xs lg:text-sm px-6 py-2 font-bold tracking-wider cursor-pointer shadow-[0_0_18px_rgba(72,223,255,0.3)]"
-                    >
-                      PERIKSA JAWABAN
-                    </button>
+                    {s1MateriDone.segitiga3060_split ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          playSfx('ui-click');
+                          advanceStory();
+                        }}
+                        className="space-btn w-full sm:w-auto justify-center bg-emerald-400 hover:bg-[#FFFFFF] text-[#070E1C] font-ui text-xs lg:text-sm px-6 py-2 font-bold tracking-wider cursor-pointer shadow-[0_0_20px_rgba(52,211,153,0.5)] flex items-center gap-1.5 animate-pulse"
+                      >
+                        LANJUTKAN <ChevronRight className="w-4 h-4" />
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={handleSplitSubmit}
+                        className="space-btn w-full sm:w-auto bg-[#48DFFF] hover:bg-[#FFFFFF] text-[#070E1C] font-ui text-xs lg:text-sm px-6 py-2 font-bold tracking-wider cursor-pointer shadow-[0_0_18px_rgba(72,223,255,0.3)]"
+                      >
+                        PERIKSA JAWABAN
+                      </button>
+                    )}
                   </div>
 
-                  {splitHint && (
+                  {s1MateriDone.segitiga3060_split && (
+                    <div className="font-body font-semibold text-xs lg:text-sm text-emerald-200 border-t border-emerald-400/35 pt-1.5">
+                      ✓ Benar! Panjang sisi tegaknya adalah <MathSqrt>3</MathSqrt>. Klik <strong>LANJUTKAN</strong> untuk meneruskan misi.
+                    </div>
+                  )}
+
+                  {splitHint && !s1MateriDone.segitiga3060_split && (
                     <div className="flex items-start gap-2 font-body text-xs lg:text-sm text-[#FFFFFF] border-t border-[#FF2D55]/40 pt-1.5">
                       <HelpCircle className="w-4 h-4 text-[#FF6B8B] shrink-0 mt-0.5" />
                       <span>{splitHint}</span>
@@ -4656,9 +5046,13 @@ export const StoryLevel: React.FC = () => {
 
                 {/* BARIS KONTROL & BANTUAN HUD */}
                 <div className={`relative shrink-0 flex flex-wrap items-center justify-between gap-2.5 holo-card border px-3 py-2 transition-colors ${
-                  s3060Hint ? 'border-[#FF2D55] bg-[#2D0D1A]' : 'border-[#48DFFF]/35 bg-[#091326]/95'
+                  s1MateriDone.segitiga3060_values
+                    ? 'border-emerald-400 bg-emerald-950/50'
+                    : s3060Hint
+                      ? 'border-[#FF2D55] bg-[#2D0D1A]'
+                      : 'border-[#48DFFF]/35 bg-[#091326]/95'
                 }`}>
-                  <HudCorners color={s3060Hint ? 'red' : 'cyan'} />
+                  <HudCorners color={s1MateriDone.segitiga3060_values ? 'emerald' : s3060Hint ? 'red' : 'cyan'} />
                   <div className="flex items-center gap-2.5 flex-1 min-w-[200px]">
                     <button
                       type="button"
@@ -4668,7 +5062,11 @@ export const StoryLevel: React.FC = () => {
                       <span>Simbol</span>
                       <MathSqrt>n</MathSqrt>
                     </button>
-                    {s3060Hint ? (
+                    {s1MateriDone.segitiga3060_values ? (
+                      <span className="font-body font-semibold text-xs lg:text-sm text-emerald-200">
+                        ✓ Semua perbandingan tepat! Klik <strong>LANJUTKAN</strong> untuk meneruskan misi.
+                      </span>
+                    ) : s3060Hint ? (
                       <div className="flex items-start gap-2 font-body text-xs lg:text-sm text-[#FFFFFF] leading-snug">
                         <HelpCircle className="w-4 h-4 text-[#FF6B8B] shrink-0 mt-0.5" />
                         <span>{s3060Hint}</span>
@@ -4680,13 +5078,26 @@ export const StoryLevel: React.FC = () => {
                     )}
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={handleS3060Submit}
-                    className="space-btn shrink-0 w-full sm:w-auto bg-[#48DFFF] hover:bg-[#FFFFFF] text-[#070E1C] font-ui text-xs lg:text-sm px-6 py-2 font-bold tracking-wider cursor-pointer shadow-[0_0_18px_rgba(72,223,255,0.3)]"
-                  >
-                    PERIKSA JAWABAN
-                  </button>
+                  {s1MateriDone.segitiga3060_values ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        playSfx('ui-click');
+                        advanceStory();
+                      }}
+                      className="space-btn shrink-0 w-full sm:w-auto justify-center bg-emerald-400 hover:bg-[#FFFFFF] text-[#070E1C] font-ui text-xs lg:text-sm px-6 py-2 font-bold tracking-wider cursor-pointer shadow-[0_0_20px_rgba(52,211,153,0.5)] flex items-center gap-1.5 animate-pulse"
+                    >
+                      LANJUTKAN <ChevronRight className="w-4 h-4" />
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={handleS3060Submit}
+                      className="space-btn shrink-0 w-full sm:w-auto bg-[#48DFFF] hover:bg-[#FFFFFF] text-[#070E1C] font-ui text-xs lg:text-sm px-6 py-2 font-bold tracking-wider cursor-pointer shadow-[0_0_18px_rgba(72,223,255,0.3)]"
+                    >
+                      PERIKSA JAWABAN
+                    </button>
+                  )}
                 </div>
               </div>
             )}
@@ -5572,16 +5983,26 @@ export const StoryLevel: React.FC = () => {
             
             <div className={`relative z-10 mt-2.5 p-2.5 lg:p-3 holo-card flex flex-col gap-1.5 transition-colors border ${
               isSimulationComplete
-                ? 'bg-[#48DFFF]/15 border-[#48DFFF]/70'
+                ? 'bg-emerald-950/55 border-emerald-400/80 shadow-[0_0_20px_rgba(52,211,153,0.22)]'
                 : scanStatusAlert
                   ? 'bg-[#2D0D1A] border-[#FF2D55]'
                   : 'bg-[#070F1F]/95 border-[#48DFFF]/40'
             }`}>
-              <HudCorners color={scanStatusAlert ? 'red' : 'cyan'} />
+              <HudCorners color={isSimulationComplete ? 'emerald' : scanStatusAlert ? 'red' : 'cyan'} />
               <div className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5">
                 <div className="min-w-0 flex-1">
-                  <p className={`text-[10px] sm:text-[11px] font-tech tracking-wider font-bold ${scanStatusAlert ? 'text-[#FFA6B8]' : 'text-[#BAE6FD]'}`}>
-                    {scanStatusAlert ? 'PERINGATAN PEMINDAIAN' : 'STATUS PEMINDAIAN'}
+                  <p className={`text-[10px] sm:text-[11px] font-tech tracking-wider font-bold ${
+                    isSimulationComplete
+                      ? 'text-emerald-300'
+                      : scanStatusAlert
+                        ? 'text-[#FFA6B8]'
+                        : 'text-[#BAE6FD]'
+                  }`}>
+                    {isSimulationComplete
+                      ? 'PEMINDAIAN SELESAI ✓'
+                      : scanStatusAlert
+                        ? 'PERINGATAN PEMINDAIAN'
+                        : 'STATUS PEMINDAIAN'}
                   </p>
                   <p className="text-xs lg:text-sm font-body font-medium text-[#FFFFFF] mt-0.5">
                     {isSimulationComplete ? 'Semua koordinat ranjau berhasil direkam.' : scanStatusMsg}
@@ -5598,7 +6019,7 @@ export const StoryLevel: React.FC = () => {
                       playSfx('ui-click');
                       advanceStory();
                     }}
-                    className="space-btn shrink-0 w-full sm:w-auto justify-center px-5 py-2.5 bg-[#48DFFF] text-[#070E1C] font-ui font-bold text-xs lg:text-sm shadow-[0_0_16px_rgba(72,223,255,0.4)] flex items-center gap-1.5 cursor-pointer"
+                    className="space-btn shrink-0 w-full sm:w-auto justify-center px-5 py-2.5 bg-emerald-400 hover:bg-[#FFFFFF] text-[#070E1C] font-ui font-bold text-xs lg:text-sm shadow-[0_0_20px_rgba(52,211,153,0.5)] flex items-center gap-1.5 cursor-pointer animate-pulse"
                   >
                     LANJUTKAN <ChevronRight className="w-4 h-4" />
                   </button>
@@ -5791,6 +6212,8 @@ export const EndQuotes: React.FC = () => {
   const handlePlayAgain = () => {
     playSfx('ui-click');
     localStorage.setItem('trigoverse_progress', '1');
+    clearStorageKeys(SECTOR1_STORAGE_KEYS);
+    clearStorageKeys(SECTOR2_STORAGE_KEYS);
     navigate('/');
   };
 
