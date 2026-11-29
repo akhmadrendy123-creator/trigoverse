@@ -247,9 +247,20 @@ export const SectorThreeStory: React.FC = () => {
   const isCurrentModuleDone = step.kind === 'module' ? Boolean(completedModules[step.module]) : false;
 
   return (
-    <div className="w-full h-[100dvh] relative overflow-y-auto overflow-x-hidden space-nebula-bg text-[#FFFFFF] flex flex-col justify-between p-3 sm:p-5 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] select-none">
+    <div className="w-full h-[100dvh] relative overflow-y-auto overflow-x-hidden bg-[#070E1C] text-[#FFFFFF] flex flex-col justify-between p-3 sm:p-5 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] select-none">
       <SpaceCyberStyles />
-      <SpaceBackground imageSrc={step.bg} />
+      {step.kind === 'module' ? (
+        <SpaceBackground imageSrc={step.bg} />
+      ) : !step.pureImage ? (
+        <>
+          <img
+            src={step.bg}
+            alt=""
+            className="fixed inset-0 w-full h-full object-cover opacity-85 pointer-events-none transition-all duration-500 z-0"
+          />
+          <div className="fixed inset-0 bg-gradient-to-t from-[#070E1C] via-[#070E1C]/25 to-[#070E1C]/35 pointer-events-none z-0" />
+        </>
+      ) : null}
 
       <header className="relative z-10 shrink-0 flex items-center justify-between gap-2 border-b border-[#48DFFF]/30 pb-2.5">
         <div className="flex items-center gap-2 min-w-0">
@@ -333,15 +344,22 @@ export const SectorThreeStory: React.FC = () => {
         ) : step.pureImage ? (
           <div
             onClick={handleAdvanceStory}
-            className="cursor-pointer flex flex-col items-center justify-end min-h-[62vh]"
+            className="cursor-pointer flex flex-col items-center justify-between h-[78vh] gap-3"
           >
+            <div className="flex-1 w-full min-h-0 flex items-center justify-center">
+              <img
+                src={step.bg}
+                alt="Visualisasi Cerita Sektor 3"
+                className="max-w-full max-h-full w-auto h-auto object-contain rounded border border-[#48DFFF]/45 shadow-[0_0_40px_rgba(72,223,255,0.25)]"
+              />
+            </div>
             <button
               type="button"
               onClick={(e) => {
                 e.stopPropagation();
                 handleAdvanceStory();
               }}
-              className="space-btn cursor-pointer px-6 py-2.5 bg-[#48DFFF]/95 hover:bg-[#FFFFFF] text-[#070E1C] font-ui font-bold text-xs sm:text-sm tracking-wider flex items-center gap-2 shadow-[0_0_24px_rgba(72,223,255,0.45)]"
+              className="space-btn shrink-0 cursor-pointer px-6 py-2.5 bg-[#48DFFF]/95 hover:bg-[#FFFFFF] text-[#070E1C] font-ui font-bold text-xs sm:text-sm tracking-wider flex items-center gap-2 shadow-[0_0_24px_rgba(72,223,255,0.45)]"
             >
               <span>LANJUTKAN</span>
               <ChevronRight className="w-4 h-4" />
@@ -717,9 +735,18 @@ export const BossStage: React.FC = () => {
   };
 
   return (
-    <div className="w-full h-[100dvh] relative overflow-y-auto overflow-x-hidden space-nebula-bg text-[#FFFFFF] flex flex-col justify-between p-3 sm:p-5 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] select-none">
+    <div className="w-full h-[100dvh] relative overflow-y-auto overflow-x-hidden bg-[#070E1C] text-[#FFFFFF] flex flex-col justify-between p-3 sm:p-5 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] select-none">
       <SpaceCyberStyles />
-      <SpaceBackground imageSrc={currentBg} />
+      {!(current.kind === 'scene' && current.pureImage) && (
+        <>
+          <img
+            src={currentBg}
+            alt=""
+            className="fixed inset-0 w-full h-full object-cover opacity-80 pointer-events-none transition-all duration-500 z-0"
+          />
+          <div className="fixed inset-0 bg-gradient-to-t from-[#070E1C]/95 via-[#070E1C]/35 to-[#070E1C]/40 pointer-events-none z-0" />
+        </>
+      )}
 
       <header className="relative z-10 shrink-0 flex items-center justify-between gap-2 border-b border-[#D946EF]/40 pb-2.5">
         <div className="flex items-center gap-2 min-w-0">
@@ -878,15 +905,22 @@ export const BossStage: React.FC = () => {
         ) : current.pureImage ? (
           <div
             onClick={goNext}
-            className="cursor-pointer min-h-[62vh] flex flex-col items-center justify-end"
+            className="cursor-pointer h-[78vh] flex flex-col items-center justify-between gap-3"
           >
+            <div className="flex-1 w-full min-h-0 flex items-center justify-center">
+              <img
+                src={current.bg}
+                alt="Visualisasi Pertarungan Boss"
+                className="max-w-full max-h-full w-auto h-auto object-contain rounded border border-[#D946EF]/45 shadow-[0_0_40px_rgba(217,70,239,0.25)]"
+              />
+            </div>
             <button
               type="button"
               onClick={(e) => {
                 e.stopPropagation();
                 goNext();
               }}
-              className="space-btn cursor-pointer px-6 py-2.5 bg-[#48DFFF]/95 hover:bg-[#FFFFFF] text-[#070E1C] font-ui font-bold text-xs sm:text-sm tracking-wider flex items-center gap-2 shadow-[0_0_24px_rgba(72,223,255,0.45)]"
+              className="space-btn shrink-0 cursor-pointer px-6 py-2.5 bg-[#48DFFF]/95 hover:bg-[#FFFFFF] text-[#070E1C] font-ui font-bold text-xs sm:text-sm tracking-wider flex items-center gap-2 shadow-[0_0_24px_rgba(72,223,255,0.45)]"
             >
               <span>{stepIdx + 1 >= BOSS_STEPS.length ? 'LIHAT KESIMPULAN' : 'LANJUTKAN'}</span>
               <ChevronRight className="w-4 h-4" />
