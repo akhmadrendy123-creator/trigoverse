@@ -345,20 +345,23 @@ export const SectorThreeStory: React.FC = () => {
     }
     const full = step.text;
     let idx = 0;
+    let typewriterTick = 0;
     setDisplayedText('');
     setIsTyping(true);
 
     const tick = () => {
       idx = advanceTypingIndex(full, idx);
+      typewriterTick += 1;
+      if (typewriterTick % 3 === 1) playSfx('typewriter');
       if (idx >= full.length) {
         setDisplayedText(full);
         setIsTyping(false);
       } else {
         setDisplayedText(full.slice(0, idx));
-        timerRef.current = setTimeout(tick, 18);
+        timerRef.current = setTimeout(tick, 20);
       }
     };
-    timerRef.current = setTimeout(tick, 18);
+    timerRef.current = setTimeout(tick, 20);
     return () => {
       if (timerRef.current) clearTimeout(timerRef.current);
     };
@@ -399,7 +402,7 @@ export const SectorThreeStory: React.FC = () => {
   return (
     <div
       onClick={step.kind === 'story' ? handleAdvanceStory : undefined}
-      className={`w-full h-[100dvh] relative overflow-y-auto overflow-x-hidden bg-[#040914] text-[#FFFFFF] flex flex-col justify-between p-3 sm:p-5 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] select-none ${step.kind === 'story' ? 'cursor-pointer' : ''}`}
+      className={`w-full h-[100dvh] relative overflow-y-auto overflow-x-hidden bg-[#040914] text-[#FFFFFF] flex flex-col justify-between select-none ${step.kind === 'story' ? 'cursor-pointer' : 'p-3 sm:p-5 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))]'}`}
     >
       <SpaceCyberStyles />
       {step.kind === 'module' ? (
@@ -415,7 +418,7 @@ export const SectorThreeStory: React.FC = () => {
         </>
       ) : null}
 
-      <header onClick={(event) => event.stopPropagation()} className="relative z-20 shrink-0 flex flex-wrap items-center justify-between gap-2 border-b border-[#22D3EE]/35 pb-2.5 bg-[#040914]/80 backdrop-blur-md px-3 py-2 rounded-sm">
+      <header onClick={(event) => event.stopPropagation()} className={`relative z-20 shrink-0 flex flex-wrap items-center justify-between gap-2 border-b border-[#22D3EE]/35 bg-[#040914]/80 backdrop-blur-md rounded-sm ${step.kind === 'story' ? 'w-full px-3 pb-2.5 pt-[max(0.65rem,env(safe-area-inset-top))] lg:px-5 lg:pt-5' : 'px-3 pt-2 pb-2.5'}`}>
         <div className="flex items-center gap-2 min-w-0">
           <button
             type="button"
@@ -464,7 +467,9 @@ export const SectorThreeStory: React.FC = () => {
         </div>
       </header>
 
-      <main className="relative z-10 max-w-5xl mx-auto w-full my-auto py-3">
+      <main className={step.kind === 'story' && step.pureImage
+        ? 'relative z-10 flex-1 w-full min-h-0 py-2'
+        : `relative z-10 max-w-5xl mx-auto w-full my-auto py-3 ${step.kind === 'story' ? 'px-3 sm:px-5' : ''}`}>
         {step.kind === 'module' ? (
           <div className="space-y-3">
             <div className="bg-[#050B17]/95 border border-[#22D3EE]/55 px-4 py-2.5 font-tech text-xs text-[#FFFFFF] flex flex-wrap items-center justify-between gap-2 shadow-lg">
@@ -510,30 +515,12 @@ export const SectorThreeStory: React.FC = () => {
             )}
           </div>
         ) : step.pureImage ? (
-          <div
-            className="cursor-pointer flex flex-col items-center justify-between h-[78vh] gap-3"
-          >
-            <div className="flex-1 w-full min-h-0 flex items-center justify-center">
-              <img
-                src={step.bg}
-                alt="Adegan Cerita Sektor 3"
-                className="max-w-full max-h-full w-auto h-auto object-contain rounded border-2 border-[#22D3EE]/60 shadow-[0_0_40px_rgba(34,211,238,0.28)]"
-              />
-            </div>
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                handleAdvanceStory();
-              }}
-              className="space-btn shrink-0 cursor-pointer px-6 py-2.5 bg-[#22D3EE] hover:bg-[#FFFFFF] text-[#040914] font-ui font-bold text-xs sm:text-sm tracking-wider flex items-center gap-2 shadow-[0_0_24px_rgba(34,211,238,0.5)]"
-            >
-              <span>LANJUTKAN</span>
-              <ChevronRight className="w-4 h-4" />
-            </button>
-            <span className="shrink-0 text-white/95 bg-[#040914]/90 border border-[#22D3EE]/45 px-4 py-1 font-tech text-[10px] sm:text-xs tracking-widest animate-pulse">
-              KLIK LAYAR UNTUK MELANJUTKAN
-            </span>
+          <div className="h-full w-full flex items-center justify-center px-2 sm:px-6 pb-2">
+            <img
+              src={step.bg}
+              alt="Adegan Cerita Sektor 3"
+              className="max-w-full max-h-full w-auto h-auto object-contain rounded border-2 border-[#22D3EE]/60 shadow-[0_0_40px_rgba(34,211,238,0.28)]"
+            />
           </div>
         ) : (
           <div className="min-h-[64vh] flex flex-col justify-end">
@@ -555,18 +542,9 @@ export const SectorThreeStory: React.FC = () => {
                   <span className={`px-3 py-0.5 border font-heading font-bold text-xs tracking-wider ${badge?.pill}`}>
                     {step.speaker ?? 'NARASI'}
                   </span>
-                  <span className="font-tech text-[11px] text-[#E0F2FE]">
-                    {isTyping ? 'KLIK LAYAR UNTUK PERCEPAT TEKS' : 'KLIK LAYAR UNTUK MELANJUTKAN'}
-                  </span>
                 </div>
                 <div className="relative z-10 font-body text-sm sm:text-base lg:text-lg text-[#FFFFFF] leading-relaxed min-h-[3.4rem]">
                   <EquationText text={displayedText} />
-                </div>
-                <div className="relative z-10 flex justify-end mt-3">
-                  <span className="inline-flex items-center gap-1 text-xs font-ui font-bold text-[#67E8F9]">
-                    <span>{currentStep + 1 >= SECTOR3_STEPS.length ? 'SELESAIKAN SEKTOR & KEMBALI KE PETA' : 'LANJUT'}</span>
-                    <ChevronRight className="w-4 h-4" />
-                  </span>
                 </div>
               </div>
 
@@ -581,6 +559,17 @@ export const SectorThreeStory: React.FC = () => {
           </div>
         )}
       </main>
+      {step.kind === 'story' && (
+        <div className="relative z-40 shrink-0 pb-[max(0.5rem,env(safe-area-inset-bottom))] lg:pb-4 pt-1 flex justify-center pointer-events-none">
+          <span className="text-white/85 bg-[#070E1C]/80 border border-[#48DFFF]/30 px-3.5 py-0.5 holo-card text-[10px] lg:text-xs font-tech tracking-widest animate-pulse">
+            {step.pureImage
+              ? 'KLIK LAYAR UNTUK MELANJUTKAN'
+              : isTyping
+                ? 'KLIK LAYAR UNTUK PERCEPAT TEKS'
+                : 'KLIK LAYAR UNTUK MELANJUTKAN'}
+          </span>
+        </div>
+      )}
     </div>
   );
 };
@@ -1371,20 +1360,23 @@ export const BossStage: React.FC = () => {
     }
     const full = current.text;
     let idx = 0;
+    let typewriterTick = 0;
     setDisplayedText('');
     setIsTyping(true);
 
     const tick = () => {
       idx = advanceTypingIndex(full, idx);
+      typewriterTick += 1;
+      if (typewriterTick % 3 === 1) playSfx('typewriter');
       if (idx >= full.length) {
         setDisplayedText(full);
         setIsTyping(false);
       } else {
         setDisplayedText(full.slice(0, idx));
-        timerRef.current = setTimeout(tick, 18);
+        timerRef.current = setTimeout(tick, 20);
       }
     };
-    timerRef.current = setTimeout(tick, 18);
+    timerRef.current = setTimeout(tick, 20);
     return () => {
       if (timerRef.current) clearTimeout(timerRef.current);
     };
@@ -1418,7 +1410,7 @@ export const BossStage: React.FC = () => {
   return (
     <div
       onClick={current.kind === 'scene' ? goNext : undefined}
-      className={`w-full h-[100dvh] relative overflow-y-auto overflow-x-hidden bg-[#040914] text-[#FFFFFF] flex flex-col justify-between p-3 sm:p-5 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] select-none ${current.kind === 'scene' ? 'cursor-pointer' : ''}`}
+      className={`w-full h-[100dvh] relative overflow-y-auto overflow-x-hidden bg-[#040914] text-[#FFFFFF] flex flex-col justify-between select-none ${current.kind === 'scene' ? 'cursor-pointer' : 'p-3 sm:p-5 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))]'}`}
     >
       <SpaceCyberStyles />
       {!(current.kind === 'scene' && current.pureImage) && (
@@ -1432,7 +1424,7 @@ export const BossStage: React.FC = () => {
         </>
       )}
 
-      <header onClick={(event) => event.stopPropagation()} className="relative z-20 shrink-0 flex flex-wrap items-center justify-between gap-2 border-b border-[#E879F9]/45 pb-2.5 bg-[#040914]/80 backdrop-blur-md px-3 py-2 rounded-sm">
+      <header onClick={(event) => event.stopPropagation()} className={`relative z-20 shrink-0 flex flex-wrap items-center justify-between gap-2 border-b border-[#E879F9]/45 bg-[#040914]/80 backdrop-blur-md rounded-sm ${current.kind === 'scene' ? 'w-full px-3 pb-2.5 pt-[max(0.65rem,env(safe-area-inset-top))] lg:px-5 lg:pt-5' : 'px-3 pt-2 pb-2.5'}`}>
         <div className="flex items-center gap-2 min-w-0">
           <button
             type="button"
@@ -1479,7 +1471,9 @@ export const BossStage: React.FC = () => {
         </div>
       </header>
 
-      <main className="relative z-10 max-w-4xl mx-auto w-full my-auto py-3">
+      <main className={current.kind === 'scene' && current.pureImage
+        ? 'relative z-10 flex-1 w-full min-h-0 py-2'
+        : `relative z-10 max-w-4xl mx-auto w-full my-auto py-3 ${current.kind === 'scene' ? 'px-3 sm:px-5' : ''}`}>
         {current.kind === 'battle' ? (
           <BossBattlePanel
             battle={current.battle}
@@ -1522,30 +1516,12 @@ export const BossStage: React.FC = () => {
             </div>
           </div>
         ) : current.pureImage ? (
-          <div
-            className="cursor-pointer h-[78vh] flex flex-col items-center justify-between gap-3"
-          >
-            <div className="flex-1 w-full min-h-0 flex items-center justify-center">
-              <img
-                src={current.bg}
-                alt="Adegan Pertarungan Akhir"
-                className="max-w-full max-h-full w-auto h-auto object-contain rounded border-2 border-[#E879F9]/60 shadow-[0_0_40px_rgba(232,121,249,0.28)]"
-              />
-            </div>
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                goNext();
-              }}
-              className="space-btn shrink-0 cursor-pointer px-6 py-2.5 bg-[#22D3EE] hover:bg-[#FFFFFF] text-[#040914] font-ui font-bold text-xs sm:text-sm tracking-wider flex items-center gap-2 shadow-[0_0_24px_rgba(34,211,238,0.5)]"
-            >
-              <span>{stepIdx + 1 >= BOSS_STEPS.length ? 'LIHAT KESIMPULAN' : 'LANJUTKAN'}</span>
-              <ChevronRight className="w-4 h-4" />
-            </button>
-            <span className="shrink-0 text-white/95 bg-[#040914]/90 border border-[#E879F9]/45 px-4 py-1 font-tech text-[10px] sm:text-xs tracking-widest animate-pulse">
-              KLIK LAYAR UNTUK MELANJUTKAN
-            </span>
+          <div className="h-full w-full flex items-center justify-center px-2 sm:px-6 pb-2">
+            <img
+              src={current.bg}
+              alt="Adegan Pertarungan Akhir"
+              className="max-w-full max-h-full w-auto h-auto object-contain rounded border-2 border-[#E879F9]/60 shadow-[0_0_40px_rgba(232,121,249,0.28)]"
+            />
           </div>
         ) : (
           <div className="min-h-[64vh] flex flex-col justify-end">
@@ -1567,18 +1543,9 @@ export const BossStage: React.FC = () => {
                   <span className={`px-3 py-0.5 border font-heading font-bold text-xs tracking-wider ${badge?.pill}`}>
                     {current.speaker ?? 'NARASI'}
                   </span>
-                  <span className="font-tech text-[11px] text-[#E0F2FE]">
-                    {isTyping ? 'KLIK LAYAR UNTUK PERCEPAT TEKS' : 'KLIK LAYAR UNTUK MELANJUTKAN'}
-                  </span>
                 </div>
                 <div className="relative z-10 font-body text-sm sm:text-base lg:text-lg text-[#FFFFFF] leading-relaxed min-h-[3.4rem]">
                   <EquationText text={displayedText} />
-                </div>
-                <div className="relative z-10 flex justify-end mt-3">
-                  <span className="inline-flex items-center gap-1 text-xs font-ui font-bold text-[#67E8F9]">
-                    <span>{stepIdx + 1 >= BOSS_STEPS.length ? 'SELESAI & LIHAT KESIMPULAN' : 'LANJUT'}</span>
-                    <ChevronRight className="w-4 h-4" />
-                  </span>
                 </div>
               </div>
 
@@ -1593,6 +1560,17 @@ export const BossStage: React.FC = () => {
           </div>
         )}
       </main>
+      {current.kind === 'scene' && (
+        <div className="relative z-40 shrink-0 pb-[max(0.5rem,env(safe-area-inset-bottom))] lg:pb-4 pt-1 flex justify-center pointer-events-none">
+          <span className="text-white/85 bg-[#070E1C]/80 border border-[#48DFFF]/30 px-3.5 py-0.5 holo-card text-[10px] lg:text-xs font-tech tracking-widest animate-pulse">
+            {current.pureImage
+              ? 'KLIK LAYAR UNTUK MELANJUTKAN'
+              : isTyping
+                ? 'KLIK LAYAR UNTUK PERCEPAT TEKS'
+                : 'KLIK LAYAR UNTUK MELANJUTKAN'}
+          </span>
+        </div>
+      )}
     </div>
   );
 };
