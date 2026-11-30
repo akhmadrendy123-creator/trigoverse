@@ -328,16 +328,16 @@ export const SpaceBackground: React.FC<{
         onError={(e) => {
           (e.currentTarget as HTMLImageElement).style.display = 'none';
         }}
-        className="w-full h-full object-cover opacity-28 mix-blend-luminosity scale-105"
+        className="w-full h-full object-cover opacity-55 scale-105"
       />
     )}
 
     {/* Gradien kedalaman ruang angkasa */}
-    <div className="absolute inset-0 bg-gradient-to-br from-[#060C19]/85 via-[#09152B]/70 to-[#070E1C]/90" />
+    <div className="absolute inset-0 bg-gradient-to-br from-[#060C19]/50 via-[#09152B]/35 to-[#070E1C]/60" />
 
     {/* Taburan bintang & cyber-grid */}
-    <div className="absolute inset-0 space-stars-layer opacity-80" />
-    <div className="absolute inset-0 space-grid-overlay opacity-85" />
+    <div className="absolute inset-0 space-stars-layer opacity-60" />
+    <div className="absolute inset-0 space-grid-overlay opacity-50" />
 
     {/* Cahaya nebula sudut */}
     <div className="absolute -top-24 -left-24 w-80 h-80 sm:w-[28rem] sm:h-[28rem] rounded-full bg-[#3978F6]/20 blur-3xl" />
@@ -3249,9 +3249,9 @@ const SectorTwoStory: React.FC = () => {
       <img
         src={scene.bg}
         alt=""
-        className="absolute inset-0 w-full h-full object-cover opacity-60 pointer-events-none transition-all duration-500"
+        className="absolute inset-0 w-full h-full object-cover opacity-75 pointer-events-none transition-all duration-500"
       />
-      <div className="absolute inset-0 bg-gradient-to-t from-[#070E1C] via-[#070E1C]/35 to-transparent pointer-events-none" />
+      <div className="absolute inset-0 bg-gradient-to-t from-[#070E1C]/55 via-[#070E1C]/15 to-transparent pointer-events-none" />
 
       {/* HEADER ATAS */}
       <div className="relative z-50 shrink-0 w-full px-3 pt-[max(0.65rem,env(safe-area-inset-top))] pb-1 lg:px-5 lg:pt-5 flex items-center justify-between pointer-events-none">
@@ -3300,7 +3300,7 @@ const SectorTwoStory: React.FC = () => {
         )}
 
         <div
-          className={`flex-1 bg-[#091326]/95 backdrop-blur-md text-[#FFFFFF] p-3.5 sm:p-5 lg:p-6 holo-card border relative pointer-events-auto shadow-[0_12px_36px_rgba(7,14,28,0.85)] max-h-[45dvh] overflow-y-auto ${
+          className={`flex-1 bg-[#091326]/85 backdrop-blur-md text-[#FFFFFF] p-3.5 sm:p-5 lg:p-6 holo-card border relative pointer-events-auto shadow-[0_12px_36px_rgba(7,14,28,0.65)] max-h-[45dvh] overflow-y-auto ${
             isLeft ? 'border-[#48DFFF]/55' : 'border-[#D946EF]/55'
           }`}
         >
@@ -4060,8 +4060,8 @@ export const StoryLevel: React.FC = () => {
         onClick={handleScreenClick}
       >
         <SpaceCyberStyles />
-        <img src={currentScene.bg || ''} className="absolute inset-0 w-full h-full object-cover opacity-55 pointer-events-none" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#070E1C] via-[#070E1C]/35 to-transparent pointer-events-none"></div>
+        <img src={currentScene.bg || ''} className="absolute inset-0 w-full h-full object-cover opacity-75 pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#070E1C]/55 via-[#070E1C]/15 to-transparent pointer-events-none"></div>
         
         {/* HEADER ATAS */}
         <div className="relative z-50 shrink-0 w-full px-3 pt-[max(0.65rem,env(safe-area-inset-top))] pb-1 lg:px-5 lg:pt-5 flex items-center justify-between pointer-events-none">
@@ -4105,7 +4105,7 @@ export const StoryLevel: React.FC = () => {
             />
           )}
           
-          <div className={`flex-1 bg-[#091326]/95 backdrop-blur-md text-[#FFFFFF] p-3.5 sm:p-5 lg:p-6 holo-card border relative pointer-events-auto shadow-[0_12px_36px_rgba(7,14,28,0.85)] max-h-[45dvh] overflow-y-auto ${
+          <div className={`flex-1 bg-[#091326]/85 backdrop-blur-md text-[#FFFFFF] p-3.5 sm:p-5 lg:p-6 holo-card border relative pointer-events-auto shadow-[0_12px_36px_rgba(7,14,28,0.65)] max-h-[45dvh] overflow-y-auto ${
             isLeft ? 'border-[#48DFFF]/55' : 'border-[#D946EF]/55'
           }`}>
             <HudCorners color={isLeft ? 'cyan' : 'magenta'} />
@@ -5971,12 +5971,31 @@ export const StoryLevel: React.FC = () => {
 // LAYAR PENUTUP (/quotes)
 // ============================================================================
 
+const END_CREDIT_IMAGES = [
+  '/assets/bg-pangkalan.jpg',
+  '/assets/bg-kapal-selam.jpg',
+  '/assets/bg-pesawat.jpg',
+  '/assets/bg-peta-laut.jpg',
+  '/assets/bg-s2-kilang-luar.jpg',
+  '/assets/bg-s2-bangunan-utama.jpg',
+  '/assets/bg-s3-bos-halaman25.jpg',
+  '/assets/bg-s3-bos-halaman69.jpg',
+];
+
 export const EndQuotes: React.FC = () => {
   const navigate = useNavigate();
+  const [activeImage, setActiveImage] = useState(0);
 
   useEffect(() => {
     playBgm('/assets/bgm-exploration.mp3');
     playSfx('victory');
+  }, []);
+
+  useEffect(() => {
+    const imageTimer = window.setInterval(() => {
+      setActiveImage((index) => (index + 1) % END_CREDIT_IMAGES.length);
+    }, 4500);
+    return () => window.clearInterval(imageTimer);
   }, []);
 
   const handlePlayAgain = () => {
@@ -5990,70 +6009,76 @@ export const EndQuotes: React.FC = () => {
   };
 
   return (
-    <div className="w-full h-[100dvh] relative overflow-y-auto overflow-x-hidden space-nebula-bg text-[#FFFFFF] flex flex-col justify-between p-4 sm:p-5 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] select-none">
+    <div className="w-full h-[100dvh] relative overflow-hidden bg-[#030714] text-[#FFFFFF] flex flex-col px-4 sm:px-6 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] select-none">
       <SpaceCyberStyles />
-      <SpaceBackground imageSrc="/assets/bg-kabin-hologram1.jpg" />
+      <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none" aria-hidden="true">
+        {END_CREDIT_IMAGES.map((image, index) => (
+          <img
+            key={image}
+            src={image}
+            alt=""
+            className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-[1400ms] ${index === activeImage ? 'opacity-100' : 'opacity-0'}`}
+          />
+        ))}
+        <div className="absolute inset-0 bg-gradient-to-b from-[#030714]/35 via-[#030714]/30 to-[#030714]/65" />
+      </div>
+      <style>{`@keyframes trigoverseCreditsRoll { from { transform: translateY(100%); } to { transform: translateY(-110%); } } .trigoverse-credits-roll { animation: trigoverseCreditsRoll 36s linear infinite; }`}</style>
 
-      <header className="relative z-10 shrink-0 flex items-center justify-between gap-2 border-b border-[#48DFFF]/30 pb-3">
+      <header className="relative z-20 shrink-0 flex items-center justify-between gap-2 border-b border-[#48DFFF]/30 pb-3">
         <div className="flex items-center gap-2 text-[#48DFFF] font-heading text-xs sm:text-sm truncate">
           <Sparkles className="w-4 h-4 shrink-0" />
-          <span className="truncate">PENUTUP MISI // MISI SELESAI</span>
+          <span className="truncate">PENUTUP MISI // KREDIT TIM</span>
         </div>
         <div className="flex items-center gap-2 shrink-0">
           <AudioToggleButton />
-          <button
-            onClick={() => {
-              playSfx('ui-click');
-              navigate('/menu');
-            }}
-            className="space-btn cursor-pointer px-3 py-1.5 bg-[#111D32] border border-[#48DFFF]/45 hover:border-[#48DFFF] text-xs font-ui font-semibold text-[#FFFFFF] flex items-center gap-1.5"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            <span className="hidden sm:inline">MENU UTAMA</span>
-          </button>
         </div>
       </header>
 
-      <main className="relative z-10 max-w-2xl mx-auto w-full text-center my-auto py-4">
-        <div className="relative bg-[#091326]/95 border border-[#48DFFF]/45 holo-shell p-5 sm:p-7 lg:p-10 backdrop-blur-md shadow-[0_0_50px_rgba(7,14,28,0.85)] overflow-hidden">
-          <div className="pointer-events-none absolute inset-0 space-grid-overlay opacity-20" />
-          <HudCorners color="cyan" size="md" />
-
-          <div className="relative z-10 w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-[#3978F6]/25 border border-[#48DFFF]/60 flex items-center justify-center mx-auto mb-4 sm:mb-5 text-[#48DFFF]">
-            <Award className="w-6 h-6 sm:w-7 sm:h-7" />
-          </div>
-
-          <blockquote className="relative z-10 font-heading text-lg sm:text-2xl lg:text-3xl font-bold text-[#FFFFFF] leading-snug mb-4 sm:mb-5">
-            &ldquo;Matematika bukanlah tentang angka, rumus, atau komputasi; matematika adalah tentang pemahaman.&rdquo;
-          </blockquote>
-
-          <cite className="relative z-10 block font-ui text-sm sm:text-base lg:text-lg text-[#48DFFF] font-semibold mb-4 sm:mb-5 not-italic">
-            — William Paul Thurston (Peraih Medali Fields)
-          </cite>
-
-          <p className="relative z-10 font-body text-xs sm:text-sm lg:text-base text-[#E2E8F0] max-w-lg mx-auto leading-relaxed mb-6 sm:mb-7">
-            Dengan menguasai trigonometri, kamu tidak hanya memecahkan soal ujian sekolah—kamu menguasai bahasa yang digunakan para insinyur, pelaut, dan penjelajah antariksa untuk mengubah dunia.
-          </p>
-
-          <div className="relative z-10 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
-            <button
-              onClick={handlePlayAgain}
-              className="space-btn cursor-pointer w-full sm:w-auto px-6 py-3 bg-[#48DFFF] hover:bg-[#FFFFFF] text-[#070E1C] font-ui text-xs lg:text-sm font-bold tracking-wider uppercase"
-            >
-              MAIN LAGI DARI AWAL
-            </button>
-            <button
-              onClick={() => {
-                playSfx('ui-click');
-                navigate('/menu');
-              }}
-              className="space-btn cursor-pointer w-full sm:w-auto px-6 py-3 bg-[#111D32] hover:bg-[#3978F6]/25 border border-[#48DFFF]/45 text-[#FFFFFF] font-ui text-xs lg:text-sm font-bold tracking-wider uppercase"
-            >
-              MENU UTAMA
-            </button>
+      <main className="relative z-10 flex-1 min-h-0 w-full overflow-hidden text-center">
+        <div className="trigoverse-credits-roll absolute inset-x-0 top-0 px-5 sm:px-8">
+          <div className="mx-auto flex max-w-2xl flex-col items-center gap-5 sm:gap-7 py-8 sm:py-10 drop-shadow-[0_3px_12px_rgba(0,0,0,0.95)]">
+            <Award className="w-10 h-10 sm:w-14 sm:h-14 text-[#67E8F9]" />
+            <div>
+              <h1 className="font-heading text-3xl sm:text-5xl font-extrabold tracking-[0.24em] text-white">TRIGOVERSE</h1>
+              <p className="mt-3 font-tech text-xs sm:text-sm tracking-[0.3em] text-[#67E8F9]">MISI SELESAI</p>
+            </div>
+            <p className="max-w-xl font-body text-sm sm:text-lg leading-relaxed text-white">
+              Terima kasih sudah mengikuti petualangan Mikael dan Kaela. Setiap misi membawa mereka selangkah lebih dekat untuk menyelamatkan kilang.
+            </p>
+            <div className="space-y-2">
+              <h2 className="font-tech text-xs sm:text-sm tracking-[0.28em] text-[#67E8F9]">SKENARIO</h2>
+              <p className="font-heading text-lg sm:text-2xl font-bold text-white">Achmad Zidan Muzakki</p>
+            </div>
+            <div className="space-y-2">
+              <h2 className="font-tech text-xs sm:text-sm tracking-[0.28em] text-[#F0ABFC]">VISUALISASI</h2>
+              <p className="font-heading text-lg sm:text-2xl font-bold text-white">Muharom Munjidah</p>
+            </div>
+            <div className="space-y-2">
+              <h2 className="font-tech text-xs sm:text-sm tracking-[0.28em] text-[#67E8F9]">VIBE CODER</h2>
+              <p className="font-heading text-lg sm:text-2xl font-bold text-white">Akhmad Rendy Ramadan</p>
+            </div>
+            <p className="pt-6 font-heading text-2xl sm:text-4xl font-extrabold tracking-[0.3em] text-white">TAMAT</p>
           </div>
         </div>
       </main>
+
+      <footer className="relative z-20 shrink-0 flex flex-col sm:flex-row items-center justify-center gap-3 border-t border-[#48DFFF]/30 py-3 sm:py-4">
+        <button
+          onClick={handlePlayAgain}
+          className="space-btn cursor-pointer w-full sm:w-auto px-6 py-3 bg-[#48DFFF] hover:bg-[#FFFFFF] text-[#070E1C] font-ui text-xs lg:text-sm font-bold tracking-wider uppercase"
+        >
+          MAIN LAGI DARI AWAL
+        </button>
+        <button
+          onClick={() => {
+            playSfx('ui-click');
+            navigate('/menu');
+          }}
+          className="space-btn cursor-pointer w-full sm:w-auto px-6 py-3 bg-[#111D32]/85 hover:bg-[#3978F6]/25 border border-[#48DFFF]/45 text-[#FFFFFF] font-ui text-xs lg:text-sm font-bold tracking-wider uppercase"
+        >
+          MENU UTAMA
+        </button>
+      </footer>
     </div>
   );
 };
