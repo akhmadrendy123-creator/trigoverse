@@ -318,8 +318,8 @@ export const IntroSequence: React.FC = () => {
         {/* LATAR BELAKANG DIALOG */}
         {currentSlide.type === "dialogue" && (
           <div className="absolute inset-0 w-full h-full z-0 pointer-events-none">
-            <img src={currentSlide.bg} alt="Latar Belakang" className={`absolute inset-0 w-full h-full object-cover ${currentSlide.isDark ? 'opacity-80' : ''}`} />
-            {currentSlide.isDark && <div className="absolute inset-0 bg-black/75 mix-blend-multiply" />}
+            <img src={currentSlide.bg} alt="Latar Belakang" className="absolute inset-0 w-full h-full object-cover" />
+            {currentSlide.isDark && <div className="absolute inset-0 bg-black/35 mix-blend-multiply" />}
           </div>
         )}
 
