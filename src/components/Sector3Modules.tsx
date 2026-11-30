@@ -400,7 +400,7 @@ export const AsalUsulRadianModule: React.FC<SectorModuleProps> = ({
   const activeDemo = CONVERSION_DEMOS[demoIdx];
 
   return (
-    <div className="relative bg-[#050B17]/95 border border-[#22D3EE]/60 holo-shell p-4 sm:p-5 lg:p-6 shadow-[0_0_45px_rgba(6,182,212,0.2)] overflow-hidden">
+    <div className="relative bg-[#050B17]/88 border border-[#22D3EE]/60 holo-shell p-4 sm:p-5 lg:p-6 shadow-[0_0_45px_rgba(6,182,212,0.2)] overflow-hidden">
       <HoloPanelFX accent="cyan" />
       <HudCorners color="cyan" size="md" />
 
@@ -816,7 +816,7 @@ export const BrankasRadianModule: React.FC<SectorModuleProps> = ({
   const activeCode = VAULT_CODES[stepIdx];
 
   return (
-    <div className="relative bg-[#050B17]/95 border border-[#22D3EE]/60 holo-shell p-4 sm:p-5 lg:p-6 shadow-[0_0_45px_rgba(6,182,212,0.2)] overflow-hidden">
+    <div className="relative bg-[#050B17]/88 border border-[#22D3EE]/60 holo-shell p-4 sm:p-5 lg:p-6 shadow-[0_0_45px_rgba(6,182,212,0.2)] overflow-hidden">
       <HoloPanelFX accent="cyan" />
       <HudCorners color="cyan" size="md" />
 
@@ -1366,7 +1366,7 @@ export const PerisaiHologramModule: React.FC<SectorModuleProps> = ({
   const shieldCoord = COORD_TABLE[shieldPosAngle];
 
   return (
-    <div className="relative bg-[#050B17]/95 border border-[#22D3EE]/60 holo-shell p-4 sm:p-5 lg:p-6 shadow-[0_0_45px_rgba(6,182,212,0.2)] overflow-hidden">
+    <div className="relative bg-[#050B17]/88 border border-[#22D3EE]/60 holo-shell p-4 sm:p-5 lg:p-6 shadow-[0_0_45px_rgba(6,182,212,0.2)] overflow-hidden">
       <HoloPanelFX accent="cyan" />
       <HudCorners color="cyan" size="md" />
 
@@ -1873,7 +1873,7 @@ export const BeastModeModule: React.FC<SectorModuleProps> = ({
   const oy = CY - R * Math.sin(origRad);
 
   return (
-    <div className="relative bg-[#050B17]/95 border border-[#E879F9]/60 holo-shell p-4 sm:p-5 lg:p-6 shadow-[0_0_45px_rgba(232,121,249,0.22)] overflow-hidden">
+    <div className="relative bg-[#050B17]/88 border border-[#E879F9]/60 holo-shell p-4 sm:p-5 lg:p-6 shadow-[0_0_45px_rgba(232,121,249,0.22)] overflow-hidden">
       <HoloPanelFX accent="magenta" />
       <HudCorners color="magenta" size="md" />
 
