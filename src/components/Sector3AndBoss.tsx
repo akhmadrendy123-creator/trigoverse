@@ -337,6 +337,14 @@ export const SectorThreeStory: React.FC = () => {
   const step = SECTOR3_STEPS[currentStep] ?? SECTOR3_STEPS[0];
 
   useEffect(() => {
+    if (step.kind === 'module' || step.pureImage) {
+      playSfx('holo-open');
+    } else if (step.speaker === 'SISTEM' && /ALARM|JEBAKAN AKTIF/i.test(step.text ?? '')) {
+      playSfx('alarm-alert');
+    }
+  }, [currentStep, step]);
+
+  useEffect(() => {
     if (timerRef.current) clearTimeout(timerRef.current);
     if (step.kind !== 'story' || step.pureImage || !step.text) {
       setDisplayedText('');
@@ -368,7 +376,6 @@ export const SectorThreeStory: React.FC = () => {
   }, [currentStep, step]);
 
   const finishSector3 = () => {
-    playSfx('ui-click');
     const saved = Number(localStorage.getItem('trigoverse_progress')) || 1;
     if (saved < 4) {
       localStorage.setItem('trigoverse_progress', '4');
@@ -378,13 +385,13 @@ export const SectorThreeStory: React.FC = () => {
   };
 
   const handleAdvanceStory = () => {
+    playSfx('dialogue-next');
     if (step.kind === 'story' && !step.pureImage && step.text && isTyping) {
       if (timerRef.current) clearTimeout(timerRef.current);
       setDisplayedText(step.text);
       setIsTyping(false);
       return;
     }
-    playSfx('dialogue-next');
     if (currentStep + 1 < SECTOR3_STEPS.length) {
       setCurrentStep((s) => s + 1);
     } else {
@@ -412,9 +419,9 @@ export const SectorThreeStory: React.FC = () => {
           <img
             src={step.bg}
             alt=""
-            className="fixed inset-0 w-full h-full object-cover opacity-90 pointer-events-none transition-all duration-500 z-0"
+            className="fixed inset-0 w-full h-full object-cover opacity-100 pointer-events-none transition-all duration-500 z-0"
           />
-          <div className="fixed inset-0 bg-gradient-to-t from-[#040914]/95 via-[#040914]/20 to-[#040914]/45 pointer-events-none z-0" />
+          <div className="fixed inset-0 bg-gradient-to-t from-[#040914]/55 via-[#040914]/10 to-[#040914]/10 pointer-events-none z-0" />
         </>
       ) : null}
 
@@ -469,10 +476,12 @@ export const SectorThreeStory: React.FC = () => {
 
       <main className={step.kind === 'story' && step.pureImage
         ? 'relative z-10 flex-1 w-full min-h-0 py-2'
-        : `relative z-10 max-w-5xl mx-auto w-full my-auto py-3 ${step.kind === 'story' ? 'px-3 sm:px-5' : ''}`}>
+        : step.kind === 'story'
+          ? 'relative z-30 mt-auto w-[95%] max-w-4xl mx-auto flex items-end gap-3 lg:gap-4 pb-1.5'
+          : 'relative z-10 max-w-5xl mx-auto w-full my-auto py-3'}>
         {step.kind === 'module' ? (
           <div className="space-y-3">
-            <div className="bg-[#050B17]/95 border border-[#22D3EE]/55 px-4 py-2.5 font-tech text-xs text-[#FFFFFF] flex flex-wrap items-center justify-between gap-2 shadow-lg">
+            <div className="bg-[#050B17]/88 border border-[#22D3EE]/55 px-4 py-2.5 font-tech text-xs text-[#FFFFFF] flex flex-wrap items-center justify-between gap-2 shadow-lg">
               <span>
                 <strong className="text-[#67E8F9]">[INSTRUKSI]:</strong> {step.instruction}
               </span>
@@ -523,40 +532,48 @@ export const SectorThreeStory: React.FC = () => {
             />
           </div>
         ) : (
-          <div className="min-h-[64vh] flex flex-col justify-end">
-            <div className="flex items-end gap-3 lg:gap-4 w-full">
-              {badge?.side === 'left' && badge.avatar && (
-                <img
-                  src={badge.avatar}
-                  alt={step.speaker}
-                  className="hidden sm:block w-24 h-24 lg:w-28 lg:h-28 holo-card border-2 border-[#22D3EE] bg-[#040914] object-cover object-top shadow-[0_0_24px_rgba(34,211,238,0.4)] shrink-0"
-                />
-              )}
+          <>
+            {badge?.side === 'left' && badge.avatar && (
+              <img
+                src={badge.avatar}
+                alt={step.speaker}
+                className="hidden lg:block w-28 h-28 holo-card border-2 border-[#22D3EE] bg-[#0B1426] object-cover object-top shadow-[0_0_24px_rgba(34,211,238,0.3)] shrink-0"
+              />
+            )}
 
-              <div
-                className={`relative flex-1 cursor-pointer bg-[#050B17]/95 border ${badge?.border ?? 'border-[#22D3EE]/65'} holo-shell p-4 sm:p-6 backdrop-blur-md shadow-[0_12px_40px_rgba(4,9,20,0.95)]`}
-              >
-                <HoloPanelFX accent={badge?.fx ?? 'cyan'} />
-                <HudCorners color={badge?.corner ?? 'cyan'} size="sm" />
-                <div className="relative z-10 flex items-center justify-between gap-2 mb-2.5 border-b border-white/15 pb-2">
-                  <span className={`px-3 py-0.5 border font-heading font-bold text-xs tracking-wider ${badge?.pill}`}>
+            <div className={`relative flex-1 bg-[#091326]/85 backdrop-blur-md text-[#FFFFFF] p-3.5 sm:p-5 lg:p-6 holo-card border shadow-[0_12px_36px_rgba(7,14,28,0.65)] max-h-[45dvh] overflow-y-auto ${badge?.border ?? 'border-[#48DFFF]/55'}`}>
+              <HudCorners color={badge?.corner ?? 'cyan'} />
+              <div className="relative z-10 flex items-center justify-between gap-2 border-b border-[#FFFFFF]/15 pb-1.5 mb-2">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  {badge?.avatar && (
+                    <img
+                      src={badge.avatar}
+                      alt={step.speaker}
+                      className={`lg:hidden w-9 h-9 sm:w-11 sm:h-11 holo-card border bg-[#070E1C] object-cover object-top shrink-0 ${badge.side === 'left' ? 'border-[#48DFFF]' : 'border-[#D946EF]'}`}
+                    />
+                  )}
+                  <span className={`font-heading font-bold text-xs sm:text-sm lg:text-base tracking-wider uppercase ${badge?.side === 'right' ? 'text-[#F5D0FE]' : 'text-[#48DFFF]'}`}>
                     {step.speaker ?? 'NARASI'}
                   </span>
                 </div>
-                <div className="relative z-10 font-body text-sm sm:text-base lg:text-lg text-[#FFFFFF] leading-relaxed min-h-[3.4rem]">
-                  <EquationText text={displayedText} />
-                </div>
+                <span className="font-tech text-[10px] sm:text-xs text-[#CBD5E1] shrink-0 tracking-widest">
+                  COMM-LINK // {badge?.side === 'right' ? 'CH-02' : 'CH-01'}
+                </span>
               </div>
-
-              {badge?.side === 'right' && badge.avatar && (
-                <img
-                  src={badge.avatar}
-                  alt={step.speaker}
-                  className="hidden sm:block w-24 h-24 lg:w-28 lg:h-28 holo-card border-2 border-[#E879F9] bg-[#040914] object-cover object-top shadow-[0_0_24px_rgba(232,121,249,0.4)] shrink-0"
-                />
-              )}
+              <div className="relative z-10 font-body text-[13px] sm:text-sm lg:text-base leading-relaxed text-[#FFFFFF] min-h-[44px]">
+                <EquationText text={displayedText} />
+                {isTyping && <span className="inline-block w-1.5 sm:w-2 h-3.5 sm:h-4 ml-1 bg-[#48DFFF] animate-pulse align-middle" />}
+              </div>
             </div>
-          </div>
+
+            {badge?.side === 'right' && badge.avatar && (
+              <img
+                src={badge.avatar}
+                alt={step.speaker}
+                className="hidden lg:block w-28 h-28 holo-card border-2 border-[#D946EF] bg-[#0B1426] object-cover object-top shadow-[0_0_24px_rgba(217,70,239,0.3)] shrink-0"
+              />
+            )}
+          </>
         )}
       </main>
       {step.kind === 'story' && (
@@ -1032,7 +1049,7 @@ const BossBattlePanel: React.FC<{
   };
 
   return (
-    <div className="relative bg-[#050B17]/95 border border-[#E879F9]/65 holo-shell p-4 sm:p-6 backdrop-blur-md shadow-[0_0_45px_rgba(4,9,20,0.95)] overflow-hidden">
+    <div className="relative bg-[#050B17]/88 border border-[#E879F9]/65 holo-shell p-4 sm:p-6 backdrop-blur-md shadow-[0_0_45px_rgba(4,9,20,0.8)] overflow-hidden">
       <HoloPanelFX accent="magenta" />
       <HudCorners color="magenta" size="md" />
 
@@ -1049,7 +1066,7 @@ const BossBattlePanel: React.FC<{
       </div>
 
       {/* Ringkasan Cerita & Pertanyaan */}
-      <div className="relative z-10 bg-[#081224] border border-[#22D3EE]/35 p-3 sm:p-3.5 mb-3.5 space-y-1.5">
+      <div className="relative z-10 bg-[#081224]/85 border border-[#22D3EE]/35 p-3 sm:p-3.5 mb-3.5 space-y-1.5">
         <div className="font-body text-xs sm:text-sm text-[#E0F2FE] leading-relaxed">
           <EquationText text={battle.narrative} />
         </div>
@@ -1077,7 +1094,7 @@ const BossBattlePanel: React.FC<{
 
       {!fired ? (
         <div className="relative z-10 space-y-3">
-          <div className="bg-[#081224] border border-[#E879F9]/45 p-3.5 sm:p-4 space-y-3">
+          <div className="bg-[#081224]/85 border border-[#E879F9]/45 p-3.5 sm:p-4 space-y-3">
             <div className="font-tech text-xs text-[#67E8F9] font-bold uppercase tracking-wider">
               {activeStep.title}
             </div>
@@ -1352,6 +1369,12 @@ export const BossStage: React.FC = () => {
   const currentBg = current.kind === 'battle' ? current.battle.bg : current.bg;
 
   useEffect(() => {
+    if (current.kind === 'battle' || current.kind === 'prison_button' || current.pureImage) {
+      playSfx('holo-open');
+    }
+  }, [stepIdx, current]);
+
+  useEffect(() => {
     if (timerRef.current) clearTimeout(timerRef.current);
     if (current.kind !== 'scene' || current.pureImage || !current.text) {
       setDisplayedText('');
@@ -1387,18 +1410,16 @@ export const BossStage: React.FC = () => {
   const bossHp = Math.max(0, Math.round(((totalBattles - completedBattles) / totalBattles) * 100));
 
   const goNext = () => {
+    playSfx('dialogue-next');
     if (current.kind === 'scene' && !current.pureImage && current.text && isTyping) {
       if (timerRef.current) clearTimeout(timerRef.current);
       setDisplayedText(current.text);
       setIsTyping(false);
       return;
     }
-    playSfx('dialogue-next');
     if (stepIdx + 1 < BOSS_STEPS.length) {
       setStepIdx((i) => i + 1);
     } else {
-      // Sound kemenangan hanya muncul setelah Sektor Bos / Ambil Alih Kilang selesai!
-      playSfx('victory');
       localStorage.setItem('trigoverse_progress', '5');
       clearStorageKeys(BOSS_STORAGE_KEYS);
       navigate('/quotes');
@@ -1418,9 +1439,9 @@ export const BossStage: React.FC = () => {
           <img
             src={currentBg}
             alt=""
-            className="fixed inset-0 w-full h-full object-cover opacity-85 pointer-events-none transition-all duration-500 z-0"
+            className="fixed inset-0 w-full h-full object-cover opacity-100 pointer-events-none transition-all duration-500 z-0"
           />
-          <div className="fixed inset-0 bg-gradient-to-t from-[#040914]/95 via-[#040914]/30 to-[#040914]/45 pointer-events-none z-0" />
+          <div className="fixed inset-0 bg-gradient-to-t from-[#040914]/55 via-[#040914]/10 to-[#040914]/10 pointer-events-none z-0" />
         </>
       )}
 
@@ -1473,7 +1494,9 @@ export const BossStage: React.FC = () => {
 
       <main className={current.kind === 'scene' && current.pureImage
         ? 'relative z-10 flex-1 w-full min-h-0 py-2'
-        : `relative z-10 max-w-4xl mx-auto w-full my-auto py-3 ${current.kind === 'scene' ? 'px-3 sm:px-5' : ''}`}>
+        : current.kind === 'scene'
+          ? 'relative z-30 mt-auto w-[95%] max-w-4xl mx-auto flex items-end gap-3 lg:gap-4 pb-1.5'
+          : 'relative z-10 max-w-4xl mx-auto w-full my-auto py-3'}>
         {current.kind === 'battle' ? (
           <BossBattlePanel
             battle={current.battle}
@@ -1482,7 +1505,7 @@ export const BossStage: React.FC = () => {
           />
         ) : current.kind === 'prison_button' ? (
           <div className="min-h-[64vh] flex flex-col items-center justify-end gap-4 pb-6">
-            <div className="bg-[#050B17]/95 border border-[#22D3EE]/70 holo-shell p-5 text-center max-w-md w-full shadow-[0_0_40px_rgba(34,211,238,0.4)]">
+            <div className="bg-[#050B17]/88 border border-[#22D3EE]/70 holo-shell p-5 text-center max-w-md w-full shadow-[0_0_40px_rgba(34,211,238,0.4)]">
               <div className="font-tech text-xs text-[#67E8F9] font-bold mb-2">
                 [PANEL KENDALI PINTU PENJARA]
               </div>
@@ -1524,40 +1547,48 @@ export const BossStage: React.FC = () => {
             />
           </div>
         ) : (
-          <div className="min-h-[64vh] flex flex-col justify-end">
-            <div className="flex items-end gap-3 lg:gap-4 w-full">
-              {badge?.side === 'left' && badge.avatar && (
-                <img
-                  src={badge.avatar}
-                  alt={current.speaker}
-                  className="hidden sm:block w-24 h-24 lg:w-28 lg:h-28 holo-card border-2 border-[#22D3EE] bg-[#040914] object-cover object-top shadow-[0_0_24px_rgba(34,211,238,0.4)] shrink-0"
-                />
-              )}
+          <>
+            {badge?.side === 'left' && badge.avatar && (
+              <img
+                src={badge.avatar}
+                alt={current.speaker}
+                className="hidden lg:block w-28 h-28 holo-card border-2 border-[#48DFFF] bg-[#0B1426] object-cover object-top shadow-[0_0_24px_rgba(72,223,255,0.3)] shrink-0"
+              />
+            )}
 
-              <div
-                className={`relative flex-1 cursor-pointer bg-[#050B17]/95 border ${badge?.border ?? 'border-[#E879F9]/65'} holo-shell p-4 sm:p-6 backdrop-blur-md shadow-[0_12px_40px_rgba(4,9,20,0.95)]`}
-              >
-                <HoloPanelFX accent={badge?.fx ?? 'magenta'} />
-                <HudCorners color={badge?.corner ?? 'magenta'} size="sm" />
-                <div className="relative z-10 flex items-center justify-between mb-2.5 border-b border-white/15 pb-2">
-                  <span className={`px-3 py-0.5 border font-heading font-bold text-xs tracking-wider ${badge?.pill}`}>
+            <div className={`relative flex-1 bg-[#091326]/85 backdrop-blur-md text-[#FFFFFF] p-3.5 sm:p-5 lg:p-6 holo-card border shadow-[0_12px_36px_rgba(7,14,28,0.65)] max-h-[45dvh] overflow-y-auto ${badge?.border ?? 'border-[#D946EF]/55'}`}>
+              <HudCorners color={badge?.corner ?? 'magenta'} />
+              <div className="relative z-10 flex items-center justify-between gap-2 border-b border-[#FFFFFF]/15 pb-1.5 mb-2">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  {badge?.avatar && (
+                    <img
+                      src={badge.avatar}
+                      alt={current.speaker}
+                      className={`lg:hidden w-9 h-9 sm:w-11 sm:h-11 holo-card border bg-[#070E1C] object-cover object-top shrink-0 ${badge.side === 'left' ? 'border-[#48DFFF]' : 'border-[#D946EF]'}`}
+                    />
+                  )}
+                  <span className={`font-heading font-bold text-xs sm:text-sm lg:text-base tracking-wider uppercase ${badge?.side === 'right' ? 'text-[#F5D0FE]' : 'text-[#48DFFF]'}`}>
                     {current.speaker ?? 'NARASI'}
                   </span>
                 </div>
-                <div className="relative z-10 font-body text-sm sm:text-base lg:text-lg text-[#FFFFFF] leading-relaxed min-h-[3.4rem]">
-                  <EquationText text={displayedText} />
-                </div>
+                <span className="font-tech text-[10px] sm:text-xs text-[#CBD5E1] shrink-0 tracking-widest">
+                  COMM-LINK // {badge?.side === 'right' ? 'CH-02' : 'CH-01'}
+                </span>
               </div>
-
-              {badge?.side === 'right' && badge.avatar && (
-                <img
-                  src={badge.avatar}
-                  alt={current.speaker}
-                  className="hidden sm:block w-24 h-24 lg:w-28 lg:h-28 holo-card border-2 border-[#E879F9] bg-[#040914] object-cover object-top shadow-[0_0_24px_rgba(232,121,249,0.4)] shrink-0"
-                />
-              )}
+              <div className="relative z-10 font-body text-[13px] sm:text-sm lg:text-base leading-relaxed text-[#FFFFFF] min-h-[44px]">
+                <EquationText text={displayedText} />
+                {isTyping && <span className="inline-block w-1.5 sm:w-2 h-3.5 sm:h-4 ml-1 bg-[#48DFFF] animate-pulse align-middle" />}
+              </div>
             </div>
-          </div>
+
+            {badge?.side === 'right' && badge.avatar && (
+              <img
+                src={badge.avatar}
+                alt={current.speaker}
+                className="hidden lg:block w-28 h-28 holo-card border-2 border-[#D946EF] bg-[#0B1426] object-cover object-top shadow-[0_0_24px_rgba(217,70,239,0.3)] shrink-0"
+              />
+            )}
+          </>
         )}
       </main>
       {current.kind === 'scene' && (
