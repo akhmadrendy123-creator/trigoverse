@@ -681,17 +681,32 @@ export const AsalUsulRadianModule: React.FC<SectorModuleProps> = ({
             </div>
 
             {scene < 6 ? (
-              <button
-                type="button"
-                onClick={() => {
-                  playSfx('ui-click');
-                  changeScene(Math.min(6, scene + 1));
-                }}
-                className="space-btn cursor-pointer px-4 py-2 bg-[#22D3EE] hover:bg-[#FFFFFF] text-[#040914] text-xs sm:text-sm font-ui font-bold flex items-center gap-1.5"
-              >
-                <span>Langkah Berikutnya</span>
-                <ChevronRight className="w-4 h-4" />
-              </button>
+              <div className="flex flex-wrap items-center justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    playSfx('ui-click');
+                    changeScene(Math.min(6, scene + 1));
+                  }}
+                  className="space-btn cursor-pointer px-4 py-2 bg-[#22D3EE] hover:bg-[#FFFFFF] text-[#040914] text-xs sm:text-sm font-ui font-bold flex items-center gap-1.5"
+                >
+                  <span>Langkah Berikutnya</span>
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+                {(initialCompleted || completed) && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      playSfx('ui-click');
+                      if (onContinue) onContinue();
+                    }}
+                    className="space-btn cursor-pointer px-4 py-2 bg-[#10B981] hover:bg-[#34D399] text-[#040914] text-xs sm:text-sm font-ui font-bold flex items-center gap-1.5 shadow-[0_0_18px_rgba(16,185,129,0.4)]"
+                  >
+                    <CheckCircle2 className="w-4 h-4" />
+                    <span>LANJUTKAN CERITA</span>
+                  </button>
+                )}
+              </div>
             ) : (
               <button
                 type="button"
