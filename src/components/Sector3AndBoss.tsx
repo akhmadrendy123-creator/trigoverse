@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   AlertTriangle,
@@ -33,7 +33,7 @@ import {
 } from './Sector3Modules';
 
 export const SECTOR3_STORAGE_KEYS = ['trigoverse_s3_step', 'trigoverse_s3_completed'] as const;
-export const BOSS_STORAGE_KEYS = ['trigoverse_boss_step'] as const;
+export const BOSS_STORAGE_KEYS = ['trigoverse_boss_step', 'trigoverse_boss_step_v2'] as const;
 
 function advanceTypingIndex(text: string, idx: number): number {
   if (text.startsWith('\\frac{', idx)) {
@@ -319,7 +319,7 @@ export const SectorThreeStory: React.FC = () => {
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
-    playBgm('/assets/bgm-exploration.mp3');
+    playBgm('/assets/bgm-boss.wav');
   }, []);
 
   useEffect(() => {
@@ -335,12 +335,20 @@ export const SectorThreeStory: React.FC = () => {
   }, [completedModules]);
 
   const step = SECTOR3_STEPS[currentStep] ?? SECTOR3_STEPS[0];
+  const safeResumeStep = useMemo(() => {
+    const firstIncompleteModule = SECTOR3_STEPS.findIndex(
+      (candidate) => candidate.kind === 'module' && !completedModules[candidate.module]
+    );
+    return firstIncompleteModule === -1 ? resumeStep : Math.min(resumeStep, firstIncompleteModule);
+  }, [completedModules, resumeStep]);
 
   useEffect(() => {
     if (step.kind === 'module' || step.pureImage) {
       playSfx('holo-open');
     } else if (step.speaker === 'SISTEM' && /ALARM|JEBAKAN AKTIF/i.test(step.text ?? '')) {
       playSfx('alarm-alert');
+    } else if (step.kind === 'story' && step.text) {
+      playSfx('comm-open');
     }
   }, [currentStep, step]);
 
@@ -412,6 +420,12 @@ export const SectorThreeStory: React.FC = () => {
       className={`w-full h-[100dvh] relative overflow-y-auto overflow-x-hidden bg-[#040914] text-[#FFFFFF] flex flex-col justify-between select-none ${step.kind === 'story' ? 'cursor-pointer' : 'p-3 sm:p-5 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))]'}`}
     >
       <SpaceCyberStyles />
+      {step.kind === 'story' && step.pureImage && (
+        <>
+          <img src={step.bg} alt="" className="fixed inset-0 z-0 h-full w-full object-cover pointer-events-none" />
+          <div className="fixed inset-0 z-0 bg-[#040914]/10 pointer-events-none" />
+        </>
+      )}
       {step.kind === 'module' ? (
         <SpaceBackground imageSrc={step.bg} />
       ) : !step.pureImage ? (
@@ -444,16 +458,16 @@ export const SectorThreeStory: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-2">
-          {resumeStep > currentStep && (
+          {safeResumeStep > currentStep && (
             <button
               type="button"
               onClick={() => {
                 playSfx('ui-click');
-                setCurrentStep(resumeStep);
+                setCurrentStep(safeResumeStep);
               }}
               className="space-btn cursor-pointer px-3 py-1.5 bg-[#D946EF] hover:bg-[#E879F9] text-[#FFFFFF] border border-[#FFFFFF]/60 font-ui font-bold text-xs flex items-center gap-1 shadow-[0_0_16px_rgba(217,70,239,0.5)]"
             >
-              <span>LANJUTKAN ({resumeStep + 1}/{SECTOR3_STEPS.length})</span>
+              <span>LANJUTKAN ({safeResumeStep + 1}/{SECTOR3_STEPS.length})</span>
               <ChevronRight className="w-3.5 h-3.5" />
             </button>
           )}
@@ -524,13 +538,7 @@ export const SectorThreeStory: React.FC = () => {
             )}
           </div>
         ) : step.pureImage ? (
-          <div className="h-full w-full flex items-center justify-center px-2 sm:px-6 pb-2">
-            <img
-              src={step.bg}
-              alt="Adegan Cerita Sektor 3"
-              className="max-w-full max-h-full w-auto h-auto object-contain rounded border-2 border-[#22D3EE]/60 shadow-[0_0_40px_rgba(34,211,238,0.28)]"
-            />
-          </div>
+          <div className="h-full w-full" aria-hidden="true" />
         ) : (
           <>
             {badge?.side === 'left' && badge.avatar && (
@@ -626,7 +634,7 @@ interface BossBattleChallenge {
 const BOSS_BATTLES: BossBattleChallenge[] = [
   {
     id: 1,
-    title: 'PERTARUNGAN 1 // LOMPATAN PLATFORM MIKAEL (SLIDE 149)',
+    title: 'PERTARUNGAN 1 // LOMPATAN PLATFORM MIKAEL',
     bg: '/assets/bg-s3-bos-halaman32sd33.jpg',
     narrative:
       'Mikael bersiap melesat dari platform menuju dinding kaca Ruang Kontrol Utama menggunakan pendorong kakinya. Pemindai mencatat jarak mendatar 8 m dan beda ketinggian 8 m.',
@@ -676,7 +684,7 @@ const BOSS_BATTLES: BossBattleChallenge[] = [
   },
   {
     id: 2,
-    title: 'PERTARUNGAN 2 // TEMBAKAN SUDUT NEGATIF MIKAEL (SLIDE 151)',
+    title: 'PERTARUNGAN 2 // TEMBAKAN SUDUT NEGATIF MIKAEL',
     bg: '/assets/bg-s3-bos-halaman35sd36.jpg',
     narrative:
       'Sensor mendeteksi teroris bersenjata di kedalaman 5 m di bawah garis pandang mendatar (y = −5 m) pada jarak tembak lurus 10 m (r = 10 m) di sektor Kuadran IV (−90° < θ < 0°).',
@@ -727,7 +735,7 @@ const BOSS_BATTLES: BossBattleChallenge[] = [
   },
   {
     id: 3,
-    title: 'PERTARUNGAN 3 // TINJU ROKET GANDA MIKAEL (SLIDE 154–161)',
+    title: 'PERTARUNGAN 3 // TINJU ROKET GANDA MIKAEL',
     bg: '/assets/bg-s3-bos-halaman39sd41.jpg',
     narrative:
       'Dua teroris bersenjata berat muncul serentak di balkon kanan dan kiri atas pada sektor 0° ≤ θ ≤ 180°. Alat pengacak sinyal menampilkan persamaan radar: 1 − cos^{2}θ = \\frac{3}{4}.',
@@ -780,7 +788,7 @@ const BOSS_BATTLES: BossBattleChallenge[] = [
   },
   {
     id: 4,
-    title: 'PERTARUNGAN 4 // LUNCURAN KABEL BAJA KAELA (SLIDE 164–168)',
+    title: 'PERTARUNGAN 4 // LUNCURAN KABEL BAJA KAELA',
     bg: '/assets/bg-s3-bos-halaman44sd46.jpg',
     narrative:
       'Kaela bersiap turun dari platform setinggi 12 m di atas lantai arena bawah dengan meluncur menggunakan tongkat menuruni kabel baja pengaman sepanjang 24 m.',
@@ -831,7 +839,7 @@ const BOSS_BATTLES: BossBattleChallenge[] = [
   },
   {
     id: 5,
-    title: 'PERTARUNGAN 5 // PANAH ENERGI KEMBAR KAELA (SLIDE 171–178)',
+    title: 'PERTARUNGAN 5 // PANAH ENERGI KEMBAR KAELA',
     bg: '/assets/bg-s3-bos-halaman49sd51.jpg',
     narrative:
       'Robot golem raksasa menembakkan dua roket sekaligus dari sektor depan (−90° < θ < 90°, θ ≠ 0°), satu dari atas dan satu dari bawah. Sensor menangkap persamaan: \\frac{sin θ}{tan θ} = \\frac{1}{2}\\sqrt{2}.',
@@ -880,7 +888,7 @@ const BOSS_BATTLES: BossBattleChallenge[] = [
   },
   {
     id: 6,
-    title: 'PERTARUNGAN 6 // BIDIKAN DEPRESI KE INTI GOLEM (SLIDE 180–185)',
+    title: 'PERTARUNGAN 6 // BIDIKAN DEPRESI KE INTI GOLEM',
     bg: '/assets/bg-s3-bos-halaman54sd55.jpg',
     narrative:
       'Kaela melompat tinggi menghindari gelombang kejut lantai hingga berada tepat 3\\sqrt{3} m di atas kepala robot golem. Sambil melayang, panah energinya mengunci inti robot pada sudut depresi 60°.',
@@ -932,7 +940,7 @@ const BOSS_BATTLES: BossBattleChallenge[] = [
   },
   {
     id: 7,
-    title: 'PERTARUNGAN 7 // TEBASAN PEDANG ENERGI KAELA (SLIDE 187–194)',
+    title: 'PERTARUNGAN 7 // TEBASAN PEDANG ENERGI KAELA',
     bg: '/assets/bg-s3-bos-halaman58sd59.jpg',
     narrative:
       'Dua robot pedang menyerbu Kaela bersamaan dari sektor depan 0° ≤ θ ≤ 180°. Radar tongkat mendeteksi posisi keduanya memenuhi persamaan: 2 sin θ − 1 = 0.',
@@ -1171,7 +1179,7 @@ const BossBattlePanel: React.FC<{
             <button
               type="button"
               onClick={() => {
-                playSfx('boss-hit');
+                playSfx(battle.id === 5 ? 'victory' : 'boss-hit');
                 setFired(true);
               }}
               className="space-btn cursor-pointer w-full py-3.5 bg-[#D946EF] hover:bg-[#22D3EE] text-[#FFFFFF] hover:text-[#040914] font-heading font-extrabold text-sm sm:text-base tracking-widest flex items-center justify-center gap-2 shadow-[0_0_25px_rgba(217,70,239,0.65)] animate-pulse"
@@ -1261,7 +1269,9 @@ const BOSS_STEPS: BossStep[] = [
   { kind: 'battle', battle: BOSS_BATTLES[3] },
   { kind: 'scene', bg: '/assets/bg-s3-bos-halaman47.jpg', pureImage: true },
   { kind: 'scene', bg: '/assets/bg-s3-bos-halaman48.jpg', pureImage: true },
+  { kind: 'scene', bg: '/assets/bg-s3-bos-halaman49sd51.jpg', pureImage: true },
   { kind: 'battle', battle: BOSS_BATTLES[4] },
+  { kind: 'scene', bg: '/assets/bg-s3-bos-halaman52.jpg', pureImage: true },
   {
     kind: 'scene',
     bg: '/assets/bg-s3-bos-halaman52.jpg',
@@ -1342,11 +1352,27 @@ const BOSS_STEPS: BossStep[] = [
   },
 ];
 
+const readBossResumeStep = () => {
+  try {
+    const saved = localStorage.getItem('trigoverse_boss_step');
+    const version = localStorage.getItem('trigoverse_boss_step_v2');
+    const oldStep = saved === null ? null : Number(saved);
+    if (version !== '2' && oldStep !== null && Number.isInteger(oldStep) && oldStep >= 14) {
+      const migratedStep = oldStep === 14 ? 14 : oldStep === 15 ? 16 : oldStep + 2;
+      localStorage.setItem('trigoverse_boss_step', String(migratedStep));
+    }
+    localStorage.setItem('trigoverse_boss_step_v2', '2');
+  } catch {
+    // Lanjutkan dari langkah awal jika penyimpanan lokal tidak dapat diakses.
+  }
+  return readStorageStep('trigoverse_boss_step', BOSS_STEPS.length);
+};
+
 export const BossStage: React.FC = () => {
   const navigate = useNavigate();
   const [stepIdx, setStepIdx] = useState<number>(0);
   const [resumeStep, setResumeStep] = useState<number>(() =>
-    readStorageStep('trigoverse_boss_step', BOSS_STEPS.length)
+    readBossResumeStep()
   );
   const [prisonActivated, setPrisonActivated] = useState<boolean>(false);
   const [displayedText, setDisplayedText] = useState<string>('');
@@ -1354,7 +1380,7 @@ export const BossStage: React.FC = () => {
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
-    playBgm('/assets/bgm-exploration.mp3');
+    playBgm('/assets/bgm-boss.wav');
   }, []);
 
   useEffect(() => {
@@ -1371,6 +1397,8 @@ export const BossStage: React.FC = () => {
   useEffect(() => {
     if (current.kind === 'battle' || current.kind === 'prison_button' || current.pureImage) {
       playSfx('holo-open');
+    } else if (current.kind === 'scene' && current.text) {
+      playSfx('comm-open');
     }
   }, [stepIdx, current]);
 
@@ -1434,6 +1462,12 @@ export const BossStage: React.FC = () => {
       className={`w-full h-[100dvh] relative overflow-y-auto overflow-x-hidden bg-[#040914] text-[#FFFFFF] flex flex-col justify-between select-none ${current.kind === 'scene' ? 'cursor-pointer' : 'p-3 sm:p-5 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))]'}`}
     >
       <SpaceCyberStyles />
+      {current.kind === 'scene' && current.pureImage && (
+        <>
+          <img src={current.bg} alt="" className="fixed inset-0 z-0 h-full w-full object-cover pointer-events-none" />
+          <div className="fixed inset-0 z-0 bg-[#040914]/10 pointer-events-none" />
+        </>
+      )}
       {!(current.kind === 'scene' && current.pureImage) && (
         <>
           <img
@@ -1539,13 +1573,7 @@ export const BossStage: React.FC = () => {
             </div>
           </div>
         ) : current.pureImage ? (
-          <div className="h-full w-full flex items-center justify-center px-2 sm:px-6 pb-2">
-            <img
-              src={current.bg}
-              alt="Adegan Pertarungan Akhir"
-              className="max-w-full max-h-full w-auto h-auto object-contain rounded border-2 border-[#E879F9]/60 shadow-[0_0_40px_rgba(232,121,249,0.28)]"
-            />
-          </div>
+          <div className="h-full w-full" aria-hidden="true" />
         ) : (
           <>
             {badge?.side === 'left' && badge.avatar && (
