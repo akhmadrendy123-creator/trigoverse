@@ -12,7 +12,7 @@ import {
   Swords,
   Zap,
 } from 'lucide-react';
-import { playEndingSound, playSfx, stopBgm } from '../utils/soundEffects';
+import { playEndingSound, playSfx, stopBgm, stopTypewriter } from '../utils/soundEffects';
 import {
   AudioToggleButton,
   HoloPanelFX,
@@ -360,6 +360,7 @@ export const SectorThreeStory: React.FC = () => {
   }, [currentStep, step]);
 
   useEffect(() => {
+    stopTypewriter();
     if (timerRef.current) clearTimeout(timerRef.current);
     if (step.kind !== 'story' || step.pureImage || !step.text) {
       setDisplayedText('');
@@ -377,6 +378,7 @@ export const SectorThreeStory: React.FC = () => {
       typewriterTick += 1;
       if (typewriterTick % 3 === 1) playSfx('typewriter');
       if (idx >= full.length) {
+        stopTypewriter();
         setDisplayedText(full);
         setIsTyping(false);
       } else {
@@ -387,6 +389,7 @@ export const SectorThreeStory: React.FC = () => {
     timerRef.current = setTimeout(tick, 20);
     return () => {
       if (timerRef.current) clearTimeout(timerRef.current);
+      stopTypewriter();
     };
   }, [currentStep, step]);
 
@@ -1412,6 +1415,7 @@ export const BossStage: React.FC = () => {
   }, [stepIdx, current]);
 
   useEffect(() => {
+    stopTypewriter();
     if (timerRef.current) clearTimeout(timerRef.current);
     if (current.kind !== 'scene' || current.pureImage || !current.text) {
       setDisplayedText('');
@@ -1429,6 +1433,7 @@ export const BossStage: React.FC = () => {
       typewriterTick += 1;
       if (typewriterTick % 3 === 1) playSfx('typewriter');
       if (idx >= full.length) {
+        stopTypewriter();
         setDisplayedText(full);
         setIsTyping(false);
       } else {
@@ -1439,6 +1444,7 @@ export const BossStage: React.FC = () => {
     timerRef.current = setTimeout(tick, 20);
     return () => {
       if (timerRef.current) clearTimeout(timerRef.current);
+      stopTypewriter();
     };
   }, [stepIdx, current]);
 
