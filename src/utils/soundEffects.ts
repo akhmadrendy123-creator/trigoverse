@@ -53,6 +53,7 @@ let bgmVolume = 0.24;
 const activeSfx = new Set<HTMLAudioElement>();
 let latestUiClickAudio: HTMLAudioElement | null = null;
 let latestUiClickAt = 0;
+const recentRouteSfx = new Map<HTMLAudioElement, number>();
 let endingAudio: HTMLAudioElement | null = null;
 
 // Kontrol khusus agar efek ketikan tidak bertumpuk
@@ -75,14 +76,25 @@ const stopCommOpen = () => {
   }
 };
 
-const stopActiveSfx = (except: HTMLAudioElement | null = null) => {
+const stopActiveSfx = (except: HTMLAudioElement | Set<HTMLAudioElement> | null = null) => {
   activeSfx.forEach((audio) => {
-    if (audio === except) return;
+    if (audio === except || (except instanceof Set && except.has(audio))) return;
     audio.pause();
     audio.currentTime = 0;
   });
   activeSfx.clear();
-  if (except && !except.paused && !except.ended) activeSfx.add(except);
+  const keep = except instanceof Set ? except : except ? new Set([except]) : new Set<HTMLAudioElement>();
+  keep.forEach((audio) => {
+    if (!audio.paused && !audio.ended) activeSfx.add(audio);
+  });
+};
+
+const getRecentRouteSfx = () => {
+  const now = Date.now();
+  recentRouteSfx.forEach((playedAt, audio) => {
+    if (now - playedAt >= 450 || audio.ended) recentRouteSfx.delete(audio);
+  });
+  return new Set(recentRouteSfx.keys());
 };
 
 const getRecentUiClick = () =>
@@ -158,10 +170,17 @@ export const playSfx = (name: SfxName) => {
       latestUiClickAudio = audio;
       latestUiClickAt = Date.now();
     }
+    if (name === 'ui-click' || name === 'holo-open' || name === 'dialogue-next') {
+      recentRouteSfx.set(audio, Date.now());
+    }
     activeSfx.add(audio);
-    audio.addEventListener('ended', () => activeSfx.delete(audio), { once: true });
-    audio.addEventListener('error', () => activeSfx.delete(audio), { once: true });
-    audio.play().catch(() => activeSfx.delete(audio));
+    const forgetAudio = () => {
+      activeSfx.delete(audio);
+      recentRouteSfx.delete(audio);
+    };
+    audio.addEventListener('ended', forgetAudio, { once: true });
+    audio.addEventListener('error', forgetAudio, { once: true });
+    audio.play().catch(forgetAudio);
   } catch {
     // Abaikan error pemutaran audio
   }
@@ -205,7 +224,7 @@ export const stopBgm = () => {
 export const stopAllAudio = () => {
   stopTypewriter();
   stopCommOpen();
-  stopActiveSfx(getRecentUiClick());
+  stopActiveSfx(getRecentRouteSfx());
   stopBgm();
   if (endingAudio) {
     endingAudio.pause();
