@@ -5,7 +5,7 @@ import {
   ChevronRight, Terminal, ScanFace, LineChart, Target, Factory, Sparkles, Activity, Compass, HelpCircle,
   Volume2, VolumeX, Maximize2, Minimize2
 } from 'lucide-react';
-import { playSfx, playBgm, toggleMute, getIsMuted } from '../utils/soundEffects';
+import { playEndingSound, playSfx, playBgm, toggleMute, getIsMuted } from '../utils/soundEffects';
 import { SectorThreeStory, BossStage, SECTOR3_STORAGE_KEYS, BOSS_STORAGE_KEYS } from './Sector3AndBoss';
 
 export { BossStage };
@@ -733,6 +733,14 @@ export const readStorageStep = (key: string, maxLength: number): number => {
     }
   } catch {}
   return 0;
+};
+
+const readCampaignProgress = (): number => {
+  try {
+    return Number(localStorage.getItem('trigoverse_progress')) || 1;
+  } catch {
+    return 1;
+  }
 };
 
 export const readStorageJson = <T,>(key: string, fallback: T): T => {
@@ -2963,7 +2971,14 @@ const SectorTwoStory: React.FC = () => {
   const [displayedText, setDisplayedText] = useState('');
   const [isTyping, setIsTyping] = useState(true);
   const [completedModules, setCompletedModules] = useState<Record<string, boolean>>(() =>
-    readStorageJson<Record<string, boolean>>('trigoverse_s2_completed', {})
+    readCampaignProgress() >= 3
+      ? {
+          'ar-book-tan': true,
+          'ar-book-cot': true,
+          'ar-book-pythagoras': true,
+          'simulator-sinyal-sirkuit': true,
+        }
+      : readStorageJson<Record<string, boolean>>('trigoverse_s2_completed', {})
   );
   const typewriterRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -3031,7 +3046,7 @@ const SectorTwoStory: React.FC = () => {
     } else {
       const saved = Number(localStorage.getItem('trigoverse_progress')) || 1;
       if (saved < 3) localStorage.setItem('trigoverse_progress', '3');
-      clearStorageKeys(SECTOR2_STORAGE_KEYS);
+      writeStorageValue('trigoverse_s2_step', '0');
       navigate('/map');
     }
   };
@@ -3368,7 +3383,9 @@ export const StoryLevel: React.FC = () => {
 
   // Status penyelesaian modul interaktif Sektor 1 agar tersimpan & tampilkan tombol LANJUTKAN
   const [s1MateriDone, setS1MateriDone] = useState<Sector1CompletedMap>(() =>
-    readStorageJson<Sector1CompletedMap>('trigoverse_s1_completed', {})
+    readCampaignProgress() >= 2
+      ? { segitiga45: true, segitiga3060_split: true, segitiga3060_values: true }
+      : readStorageJson<Sector1CompletedMap>('trigoverse_s1_completed', {})
   );
 
   // Permainan radar
@@ -3389,7 +3406,7 @@ export const StoryLevel: React.FC = () => {
     const savedFound = readStorageJson<boolean[]>('trigoverse_s1_radar_targets', []);
     return initialTargets.map((target, idx) => ({
       ...target,
-      found: Array.isArray(savedFound) && typeof savedFound[idx] === 'boolean' ? savedFound[idx] : false,
+      found: readCampaignProgress() >= 2 || (Array.isArray(savedFound) && typeof savedFound[idx] === 'boolean' ? savedFound[idx] : false),
     }));
   });
   const currentTargetIndex = radarTargets.findIndex(t => !t.found);
@@ -3549,7 +3566,7 @@ export const StoryLevel: React.FC = () => {
     } else {
       const saved = Number(localStorage.getItem('trigoverse_progress')) || 1;
       if (saved < 2) localStorage.setItem('trigoverse_progress', '2');
-      clearStorageKeys(SECTOR1_STORAGE_KEYS);
+      writeStorageValue('trigoverse_s1_step', '0');
       navigate('/map');
     }
   };
@@ -4201,6 +4218,19 @@ export const StoryLevel: React.FC = () => {
                 <span className="w-2 h-2 rounded-full bg-[#48DFFF] animate-pulse"></span>
                 AKTIF
               </div>
+              <button
+                type="button"
+                onClick={() => {
+                  playSfx('ui-click');
+                  navigate('/map');
+                }}
+                aria-label="Buka peta sektor"
+                title="Peta Sektor"
+                className="space-btn cursor-pointer px-2 py-1.5 bg-[#111D32] border border-[#48DFFF]/50 text-[#48DFFF] hover:bg-[#48DFFF] hover:text-[#070E1C] flex items-center gap-1"
+              >
+                <ArrowLeft className="w-4 h-4" />
+                <span className="hidden sm:inline font-ui text-[10px] font-bold">PETA SEKTOR</span>
+              </button>
               <AudioToggleButton />
             </div>
           </header>
@@ -5580,6 +5610,19 @@ export const StoryLevel: React.FC = () => {
                 }`}
               ></div>
             ))}
+            <button
+              type="button"
+              onClick={() => {
+                playSfx('ui-click');
+                navigate('/map');
+              }}
+              aria-label="Buka peta sektor"
+              title="Peta Sektor"
+              className="space-btn cursor-pointer px-2 py-1.5 bg-[#111D32] border border-[#48DFFF]/50 text-[#48DFFF] hover:bg-[#48DFFF] hover:text-[#070E1C] flex items-center gap-1"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              <span className="hidden md:inline font-ui text-[10px] font-bold">PETA SEKTOR</span>
+            </button>
             <AudioToggleButton className="ml-1" />
           </div>
         </header>
@@ -5980,6 +6023,7 @@ export const EndQuotes: React.FC = () => {
 
   useEffect(() => {
     playBgm('/assets/bgm-boss.wav');
+    playEndingSound();
   }, []);
 
   useEffect(() => {
@@ -6021,6 +6065,19 @@ export const EndQuotes: React.FC = () => {
           <span className="truncate">PENUTUP MISI // KREDIT TIM</span>
         </div>
         <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={() => {
+              playSfx('ui-click');
+              navigate('/map');
+            }}
+            aria-label="Buka peta sektor"
+            title="Peta Sektor"
+            className="space-btn cursor-pointer px-2 py-1.5 bg-[#111D32]/85 border border-[#48DFFF]/45 text-[#48DFFF] hover:bg-[#48DFFF] hover:text-[#070E1C] flex items-center gap-1"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            <span className="hidden sm:inline font-ui text-[10px] font-bold">PETA SEKTOR</span>
+          </button>
           <AudioToggleButton />
         </div>
       </header>
