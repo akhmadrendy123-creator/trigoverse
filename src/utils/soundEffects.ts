@@ -60,7 +60,7 @@ let typewriterAudio: HTMLAudioElement | null = null;
 // Kontrol khusus agar comm-open tidak bertumpuk atau berkepanjangan
 let commOpenAudio: HTMLAudioElement | null = null;
 
-const stopTypewriter = () => {
+export const stopTypewriter = () => {
   if (typewriterAudio) {
     typewriterAudio.pause();
     typewriterAudio.currentTime = 0;
@@ -121,6 +121,7 @@ export const playSfx = (name: SfxName) => {
   // Hentikan comm-open jika pemain langsung melangkah ke dialog/menu berikutnya
   if (name === 'dialogue-next' || name === 'ui-click') {
     stopCommOpen();
+    stopTypewriter();
   }
 
   // Batasi frekuensi suara geser slider sudut agar tidak bertumpuk
