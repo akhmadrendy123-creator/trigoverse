@@ -5,7 +5,7 @@ import {
   ChevronRight, Terminal, ScanFace, LineChart, Target, Factory, Sparkles, Activity, Compass, HelpCircle,
   Volume2, VolumeX, Maximize2, Minimize2
 } from 'lucide-react';
-import { playEndingSound, playSfx, playBgm, toggleMute, getIsMuted } from '../utils/soundEffects';
+import { playEndingSound, playSfx, playBgm, stopBgm, toggleMute, getIsMuted } from '../utils/soundEffects';
 import { SectorThreeStory, BossStage, SECTOR3_STORAGE_KEYS, BOSS_STORAGE_KEYS } from './Sector3AndBoss';
 
 export { BossStage };
@@ -6022,7 +6022,7 @@ export const EndQuotes: React.FC = () => {
   const [activeImage, setActiveImage] = useState(0);
 
   useEffect(() => {
-    playBgm('/assets/bgm-boss.wav');
+    stopBgm();
     playEndingSound();
   }, []);
 
