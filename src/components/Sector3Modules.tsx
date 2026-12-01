@@ -1939,12 +1939,11 @@ export const BeastModeModule: React.FC<SectorModuleProps> = ({
         const nextAngle = BEAST_ANGLE_ORDER.find((deg) => deg !== selectedDeg && !completedAngles[deg]);
         setPickedCos('');
         setPickedSin('');
+        setPhase('done');
         if (nextAngle) {
-          setSelectedDeg(nextAngle);
-          setPhase('rad');
           setFeedback({
             ok: true,
-            msg: `Sudut ${spec.deg}° selesai dikalibrasi. Berikutnya lanjutkan sudut ${nextAngle}° sesuai urutan.`,
+            msg: `Sudut ${spec.deg}° selesai dikalibrasi. Tekan tombol lanjut untuk mengerjakan sudut ${nextAngle}° berikutnya.`,
           });
         } else {
           setPhase('done');
@@ -2183,6 +2182,17 @@ export const BeastModeModule: React.FC<SectorModuleProps> = ({
             >
               <EquationText text={feedback.msg} />
             </div>
+          )}
+
+          {phase === 'done' && !beastUnlocked && nextRequiredDeg !== undefined && (
+            <button
+              type="button"
+              onClick={() => selectAngle(nextRequiredDeg)}
+              className="space-btn cursor-pointer w-full py-3 bg-[#22D3EE] hover:bg-[#67E8F9] text-[#040914] font-ui font-bold text-xs sm:text-sm tracking-wider flex items-center justify-center gap-2 shadow-[0_0_22px_rgba(34,211,238,0.38)]"
+            >
+              <ChevronRight className="w-4 h-4" />
+              <span>LANJUTKAN KE SUDUT {nextRequiredDeg}°</span>
+            </button>
           )}
 
           {beastUnlocked && (
