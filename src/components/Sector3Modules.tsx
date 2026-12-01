@@ -350,22 +350,39 @@ export const AsalUsulRadianModule: React.FC<SectorModuleProps> = ({
   const [progress, setProgress] = useState<number>(0);
   const [replayNonce, setReplayNonce] = useState<number>(0);
   const [demoIdx, setDemoIdx] = useState<number>(0);
+  const [demoProgress, setDemoProgress] = useState<number>(1);
   const [completed, setCompleted] = useState<boolean>(initialCompleted);
 
   useEffect(() => {
     setProgress(0);
     let rafId = 0;
     const start = performance.now();
-    const duration = scene >= 4 ? 1350 : 900;
+    const duration = scene >= 4 ? 2700 : 1900;
 
     const tick = (now: number) => {
       const t = Math.min(1, (now - start) / duration);
-      setProgress(1 - Math.pow(1 - t, 3));
+      const eased = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      setProgress(eased);
       if (t < 1) rafId = requestAnimationFrame(tick);
     };
     rafId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafId);
   }, [scene, replayNonce]);
+
+  useEffect(() => {
+    if (scene !== 6) return;
+    setDemoProgress(0);
+    let rafId = 0;
+    const start = performance.now();
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - start) / 1100);
+      const eased = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      setDemoProgress(eased);
+      if (t < 1) rafId = requestAnimationFrame(tick);
+    };
+    rafId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafId);
+  }, [scene, demoIdx]);
 
   useEffect(() => {
     if (scene === 6 && !completed) {
@@ -398,6 +415,13 @@ export const AsalUsulRadianModule: React.FC<SectorModuleProps> = ({
 
   const meta = RADIAN_SCENES[scene - 1];
   const activeDemo = CONVERSION_DEMOS[demoIdx];
+  const radiusDrawProgress = scene === 1
+    ? progress
+    : scene === 3
+      ? Math.min(1, progress / 0.34)
+      : 1;
+  const radianArcProgress = Math.min(1, Math.max(0, (progress - 0.34) / 0.66));
+  const demoAngle = (activeDemo.deg * Math.PI) / 180;
 
   return (
     <div className="relative bg-[#050B17]/88 border border-[#22D3EE]/60 holo-shell p-4 sm:p-5 lg:p-6 shadow-[0_0_45px_rgba(6,182,212,0.2)] overflow-hidden">
@@ -447,9 +471,9 @@ export const AsalUsulRadianModule: React.FC<SectorModuleProps> = ({
 
             {scene === 3 && (
               <>
-                <path d={sectorPath(0, progress)} fill="rgba(34,211,238,0.24)" />
-                <path d={arcPath(0, progress)} fill="none" stroke="#22D3EE" strokeWidth="6.5" strokeLinecap="round" />
-                <line x1={CX} y1={CY} x2={CX + R * Math.cos(-progress)} y2={CY + R * Math.sin(-progress)} stroke="#E879F9" strokeWidth="2.8" />
+                <path d={sectorPath(0, radianArcProgress)} fill="rgba(34,211,238,0.24)" />
+                <path d={arcPath(0, radianArcProgress)} fill="none" stroke="#22D3EE" strokeWidth="6.5" strokeLinecap="round" />
+                <line x1={CX} y1={CY} x2={CX + R * Math.cos(-radianArcProgress)} y2={CY + R * Math.sin(-radianArcProgress)} stroke="#E879F9" strokeWidth="2.8" />
                 <rect x={CX + 22} y={CY - 34} width="58" height="22" rx="4" fill="#040914" stroke="#22D3EE" />
                 <text x={CX + 51} y={CY - 19} textAnchor="middle" fill="#FFFFFF" fontSize="12" fontWeight="bold" fontFamily="monospace">
                   1 rad
@@ -518,7 +542,22 @@ export const AsalUsulRadianModule: React.FC<SectorModuleProps> = ({
               </>
             )}
 
-            <line x1={CX} y1={CY} x2={CX + (scene === 1 ? R * progress : R)} y2={CY} stroke="#22D3EE" strokeWidth="3.2" />
+            {scene === 6 && demoProgress > 0 && (
+              <>
+                <path d={arcPath(0, Math.max(0.001, demoAngle * demoProgress), R - 8)} fill="none" stroke="#FDE68A" strokeWidth="3.5" strokeLinecap="round" opacity="0.95" />
+                <line
+                  x1={CX}
+                  y1={CY}
+                  x2={CX + (R - 8) * Math.cos(-demoAngle * demoProgress)}
+                  y2={CY + (R - 8) * Math.sin(-demoAngle * demoProgress)}
+                  stroke="#FDE68A"
+                  strokeWidth="2.5"
+                  strokeDasharray="4 3"
+                />
+              </>
+            )}
+
+            <line x1={CX} y1={CY} x2={CX + R * radiusDrawProgress} y2={CY} stroke="#22D3EE" strokeWidth="3.2" />
             <rect x={CX + R * 0.4} y={CY + 6} width="18" height="16" rx="3" fill="#040914" />
             <text x={CX + R * 0.4 + 9} y={CY + 18} textAnchor="middle" fill="#67E8F9" fontSize="12" fontWeight="bold">
               r
@@ -587,7 +626,10 @@ export const AsalUsulRadianModule: React.FC<SectorModuleProps> = ({
                     </button>
                   ))}
                 </div>
-                <div className="pt-1 text-center font-body text-sm text-[#A7F3D0]">
+                <div
+                  className="pt-1 text-center font-body text-sm text-[#A7F3D0]"
+                  style={{ clipPath: `inset(0 ${100 - demoProgress * 100}% 0 0)` }}
+                >
                   <EquationText
                     text={`${activeDemo.deg}° × \\frac{\\pi}{180^{\\circ}} = ${activeDemo.rad}`}
                   />
@@ -717,6 +759,7 @@ export const BrankasRadianModule: React.FC<SectorModuleProps> = ({
   );
   const [statusTone, setStatusTone] = useState<'info' | 'ok' | 'err'>(initialCompleted ? 'ok' : 'info');
   const [showHint, setShowHint] = useState<boolean>(false);
+  const [hoveredMarker, setHoveredMarker] = useState<string | null>(null);
   const svgRef = useRef<SVGSVGElement | null>(null);
   const draggingRef = useRef<boolean>(false);
 
@@ -897,9 +940,12 @@ export const BrankasRadianModule: React.FC<SectorModuleProps> = ({
               const lx = CX + 144 * Math.cos(rad);
               const ly = CY - 144 * Math.sin(rad);
               const isSelected = alignedMarker?.id === m.id;
+              const isActive = isSelected || hoveredMarker === m.id;
               return (
                 <g
                   key={m.id}
+                  onPointerEnter={() => setHoveredMarker(m.id)}
+                  onPointerLeave={() => setHoveredMarker(null)}
                   onClick={(e) => {
                     e.stopPropagation();
                     if (unlocked || lives <= 0) return;
@@ -907,6 +953,13 @@ export const BrankasRadianModule: React.FC<SectorModuleProps> = ({
                     setAngle(m.deg);
                   }}
                   className="cursor-pointer"
+                  style={{
+                    transformBox: 'fill-box',
+                    transformOrigin: 'center',
+                    transform: hoveredMarker === m.id ? 'scale(1.12)' : 'scale(1)',
+                    filter: isActive ? 'drop-shadow(0 0 7px rgba(34,211,238,0.8))' : 'none',
+                    transition: 'transform 180ms ease, filter 180ms ease',
+                  }}
                 >
                   <line
                     x1={x1}
@@ -922,9 +975,9 @@ export const BrankasRadianModule: React.FC<SectorModuleProps> = ({
                     width="44"
                     height="30"
                     rx="5"
-                    fill={isSelected ? '#22D3EE' : '#0D1B36'}
-                    stroke={isSelected ? '#FFFFFF' : '#38BDF8'}
-                    strokeWidth={isSelected ? '2' : '1.2'}
+                    fill={isSelected ? '#22D3EE' : hoveredMarker === m.id ? '#164E63' : '#0D1B36'}
+                    stroke={isActive ? '#FFFFFF' : '#38BDF8'}
+                    strokeWidth={isActive ? '2.5' : '1.2'}
                   />
                   <SvgStackedFraction
                     cx={lx}
