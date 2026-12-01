@@ -2167,8 +2167,13 @@ export const BeastModeModule: React.FC<SectorModuleProps> = ({
                 onClick={handleVerifyMirror}
                 className="space-btn cursor-pointer disabled:opacity-40 w-full py-2.5 bg-[#D946EF] hover:bg-[#E879F9] text-[#FFFFFF] font-ui font-bold text-xs tracking-wider"
               >
-                VERIFIKASI KALIBRASI
+                {phase === 'mirrorY' ? `VERIFIKASI & SELESAIKAN SUDUT ${spec.deg}°` : 'VERIFIKASI KALIBRASI'}
               </button>
+              {phase === 'mirrorY' && (
+                <p className="text-center text-[11px] font-body text-[#BAE6FD]">
+                  Setelah jawaban tahap terakhir benar, tombol lanjut ke sudut berikutnya akan muncul.
+                </p>
+              )}
             </div>
           )}
 
