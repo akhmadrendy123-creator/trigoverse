@@ -51,6 +51,8 @@ let bgmAudio: HTMLAudioElement | null = null;
 let bgmSource: string | null = null;
 let bgmVolume = 0.24;
 const activeSfx = new Set<HTMLAudioElement>();
+let latestUiClickAudio: HTMLAudioElement | null = null;
+let latestUiClickAt = 0;
 let endingAudio: HTMLAudioElement | null = null;
 
 // Kontrol khusus agar efek ketikan tidak bertumpuk
@@ -73,13 +75,20 @@ const stopCommOpen = () => {
   }
 };
 
-const stopActiveSfx = () => {
+const stopActiveSfx = (except: HTMLAudioElement | null = null) => {
   activeSfx.forEach((audio) => {
+    if (audio === except) return;
     audio.pause();
     audio.currentTime = 0;
   });
   activeSfx.clear();
+  if (except && !except.paused && !except.ended) activeSfx.add(except);
 };
+
+const getRecentUiClick = () =>
+  latestUiClickAudio && Date.now() - latestUiClickAt < 350 && !latestUiClickAudio.ended
+    ? latestUiClickAudio
+    : null;
 
 export const playSfx = (name: SfxName) => {
   if (isMuted || typeof window === 'undefined') return;
@@ -125,11 +134,14 @@ export const playSfx = (name: SfxName) => {
     return;
   }
 
-  // Hentikan comm-open jika pemain langsung melangkah ke dialog/menu berikutnya
-  if (name === 'dialogue-next' || name === 'ui-click') {
+  // Hentikan suara dialog lama saat konten dialog berpindah.
+  if (name === 'dialogue-next') {
     stopCommOpen();
     stopTypewriter();
-    stopActiveSfx();
+    stopActiveSfx(getRecentUiClick());
+  } else if (name === 'ui-click') {
+    stopCommOpen();
+    stopTypewriter();
   }
 
   // Batasi frekuensi suara geser slider sudut agar tidak bertumpuk
@@ -142,6 +154,10 @@ export const playSfx = (name: SfxName) => {
   try {
     const audio = new Audio(SFX_PATHS[name]);
     audio.volume = SFX_VOLUMES[name] ?? 0.55;
+    if (name === 'ui-click') {
+      latestUiClickAudio = audio;
+      latestUiClickAt = Date.now();
+    }
     activeSfx.add(audio);
     audio.addEventListener('ended', () => activeSfx.delete(audio), { once: true });
     audio.addEventListener('error', () => activeSfx.delete(audio), { once: true });
@@ -189,7 +205,7 @@ export const stopBgm = () => {
 export const stopAllAudio = () => {
   stopTypewriter();
   stopCommOpen();
-  stopActiveSfx();
+  stopActiveSfx(getRecentUiClick());
   stopBgm();
   if (endingAudio) {
     endingAudio.pause();
