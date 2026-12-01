@@ -350,11 +350,19 @@ export const AsalUsulRadianModule: React.FC<SectorModuleProps> = ({
   const [progress, setProgress] = useState<number>(0);
   const [replayNonce, setReplayNonce] = useState<number>(0);
   const [demoIdx, setDemoIdx] = useState<number>(0);
-  const [demoProgress, setDemoProgress] = useState<number>(1);
+  const [demoNonce, setDemoNonce] = useState<number>(0);
+  const [demoProgress, setDemoProgress] = useState<number>(0);
   const [completed, setCompleted] = useState<boolean>(initialCompleted);
 
-  useEffect(() => {
+  const changeScene = (nextScene: number) => {
     setProgress(0);
+    setDemoProgress(0);
+    setDemoNonce(0);
+    if (nextScene === scene) setReplayNonce((nonce) => nonce + 1);
+    else setScene(nextScene);
+  };
+
+  useEffect(() => {
     let rafId = 0;
     const start = performance.now();
     const duration = scene >= 4 ? 2700 : 1900;
@@ -371,18 +379,22 @@ export const AsalUsulRadianModule: React.FC<SectorModuleProps> = ({
 
   useEffect(() => {
     if (scene !== 6) return;
-    setDemoProgress(0);
     let rafId = 0;
-    const start = performance.now();
-    const tick = (now: number) => {
-      const t = Math.min(1, (now - start) / 1100);
-      const eased = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-      setDemoProgress(eased);
-      if (t < 1) rafId = requestAnimationFrame(tick);
+    const delayTimer = window.setTimeout(() => {
+      const start = performance.now();
+      const tick = (now: number) => {
+        const t = Math.min(1, (now - start) / 1200);
+        const eased = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+        setDemoProgress(eased);
+        if (t < 1) rafId = requestAnimationFrame(tick);
+      };
+      rafId = requestAnimationFrame(tick);
+    }, demoNonce > 0 ? 100 : 2400);
+    return () => {
+      window.clearTimeout(delayTimer);
+      cancelAnimationFrame(rafId);
     };
-    rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
-  }, [scene, demoIdx]);
+  }, [scene, demoIdx, replayNonce, demoNonce]);
 
   useEffect(() => {
     if (scene === 6 && !completed) {
@@ -445,7 +457,7 @@ export const AsalUsulRadianModule: React.FC<SectorModuleProps> = ({
               type="button"
               onClick={() => {
                 playSfx('ui-click');
-                setScene(s.step);
+                changeScene(s.step);
               }}
               className={`cursor-pointer w-8 h-8 rounded-sm font-tech text-xs font-bold border transition-all ${
                 scene === s.step
@@ -474,8 +486,8 @@ export const AsalUsulRadianModule: React.FC<SectorModuleProps> = ({
                 <path d={sectorPath(0, radianArcProgress)} fill="rgba(34,211,238,0.24)" />
                 <path d={arcPath(0, radianArcProgress)} fill="none" stroke="#22D3EE" strokeWidth="6.5" strokeLinecap="round" />
                 <line x1={CX} y1={CY} x2={CX + R * Math.cos(-radianArcProgress)} y2={CY + R * Math.sin(-radianArcProgress)} stroke="#E879F9" strokeWidth="2.8" />
-                <rect x={CX + 22} y={CY - 34} width="58" height="22" rx="4" fill="#040914" stroke="#22D3EE" />
-                <text x={CX + 51} y={CY - 19} textAnchor="middle" fill="#FFFFFF" fontSize="12" fontWeight="bold" fontFamily="monospace">
+                <rect x={CX + 22} y={CY - 34} width="58" height="22" rx="4" fill="#040914" stroke="#22D3EE" opacity={radianArcProgress} />
+                <text x={CX + 51} y={CY - 19} textAnchor="middle" fill="#FFFFFF" fontSize="12" fontWeight="bold" fontFamily="monospace" opacity={radianArcProgress}>
                   1 rad
                 </text>
               </>
@@ -493,8 +505,8 @@ export const AsalUsulRadianModule: React.FC<SectorModuleProps> = ({
                   return (
                     <g key={seg.idx}>
                       <path d={arcPath(seg.start, activeEnd)} fill="none" stroke={seg.color} strokeWidth="6.5" strokeLinecap="round" />
-                      {activeEnd - seg.start > 0.35 && (
-                        <text x={lx} y={ly + 4} textAnchor="middle" fill={seg.color} fontSize="11" fontWeight="bold">
+                      {activeEnd - seg.start > 0.05 && (
+                        <text x={lx} y={ly + 4} textAnchor="middle" fill={seg.color} fontSize="11" fontWeight="bold" opacity={Math.min(1, (activeEnd - seg.start) / 0.35)}>
                           {seg.idx}
                         </text>
                       )}
@@ -504,8 +516,8 @@ export const AsalUsulRadianModule: React.FC<SectorModuleProps> = ({
                 {progress * Math.PI > 3 && (
                   <path d={arcPath(3, Math.min(Math.PI, progress * Math.PI))} fill="none" stroke="#FBBF24" strokeWidth="7.5" strokeLinecap="round" />
                 )}
-                <rect x={CX - 66} y={CY - 52} width="132" height="22" rx="4" fill="#040914" stroke="#FBBF24" />
-                <text x={CX} y={CY - 37} textAnchor="middle" fill="#FDE68A" fontSize="11.5" fontWeight="bold" fontFamily="monospace">
+                <rect x={CX - 66} y={CY - 52} width="132" height="22" rx="4" fill="#040914" stroke="#FBBF24" opacity={Math.min(1, progress * 2)} />
+                <text x={CX} y={CY - 37} textAnchor="middle" fill="#FDE68A" fontSize="11.5" fontWeight="bold" fontFamily="monospace" opacity={Math.min(1, progress * 2)}>
                   3 + 0,14159... = π
                 </text>
               </>
@@ -513,9 +525,9 @@ export const AsalUsulRadianModule: React.FC<SectorModuleProps> = ({
 
             {scene >= 5 && (
               <>
-                <path d={sectorPath(0, Math.min(Math.PI * 1.999, 2 * Math.PI * (scene === 6 ? 1 : progress)))} fill="rgba(232,121,249,0.14)" />
+                <path d={sectorPath(0, Math.min(Math.PI * 1.999, 2 * Math.PI * progress))} fill="rgba(232,121,249,0.14)" />
                 {ROPE_SEGMENTS.map((seg) => {
-                  const limit = scene === 6 ? 2 * Math.PI : progress * 2 * Math.PI;
+                  const limit = progress * 2 * Math.PI;
                   const activeEnd = Math.min(seg.end, limit);
                   if (activeEnd <= seg.start) return null;
                   const mid = (seg.start + activeEnd) / 2;
@@ -524,19 +536,19 @@ export const AsalUsulRadianModule: React.FC<SectorModuleProps> = ({
                   return (
                     <g key={seg.idx}>
                       <path d={arcPath(seg.start, activeEnd)} fill="none" stroke={seg.color} strokeWidth="6.5" strokeLinecap="round" />
-                      {activeEnd - seg.start > 0.35 && (
-                        <text x={lx} y={ly + 4} textAnchor="middle" fill={seg.color} fontSize="11" fontWeight="bold">
+                      {activeEnd - seg.start > 0.05 && (
+                        <text x={lx} y={ly + 4} textAnchor="middle" fill={seg.color} fontSize="11" fontWeight="bold" opacity={Math.min(1, (activeEnd - seg.start) / 0.35)}>
                           {seg.idx}
                         </text>
                       )}
                     </g>
                   );
                 })}
-                {(scene === 6 || progress * 2 * Math.PI > 6) && (
-                  <path d={arcPath(6, scene === 6 ? 2 * Math.PI - 0.01 : Math.min(2 * Math.PI - 0.01, progress * 2 * Math.PI))} fill="none" stroke="#FBBF24" strokeWidth="7.5" strokeLinecap="round" />
+                {progress * 2 * Math.PI > 6 && (
+                  <path d={arcPath(6, Math.min(2 * Math.PI - 0.01, progress * 2 * Math.PI))} fill="none" stroke="#FBBF24" strokeWidth="7.5" strokeLinecap="round" />
                 )}
-                <rect x={CX - 64} y={CY - 28} width="128" height="24" rx="4" fill="#040914" stroke="#22D3EE" />
-                <text x={CX} y={CY - 12} textAnchor="middle" fill="#FFFFFF" fontSize="12" fontWeight="bold" fontFamily="monospace">
+                <rect x={CX - 64} y={CY - 28} width="128" height="24" rx="4" fill="#040914" stroke="#22D3EE" opacity={Math.min(1, progress * 2)} />
+                <text x={CX} y={CY - 12} textAnchor="middle" fill="#FFFFFF" fontSize="12" fontWeight="bold" fontFamily="monospace" opacity={Math.min(1, progress * 2)}>
                   2π rad ≈ 6,28 r
                 </text>
               </>
@@ -558,16 +570,16 @@ export const AsalUsulRadianModule: React.FC<SectorModuleProps> = ({
             )}
 
             <line x1={CX} y1={CY} x2={CX + R * radiusDrawProgress} y2={CY} stroke="#22D3EE" strokeWidth="3.2" />
-            <rect x={CX + R * 0.4} y={CY + 6} width="18" height="16" rx="3" fill="#040914" />
-            <text x={CX + R * 0.4 + 9} y={CY + 18} textAnchor="middle" fill="#67E8F9" fontSize="12" fontWeight="bold">
+            <rect x={CX + R * 0.4} y={CY + 6} width="18" height="16" rx="3" fill="#040914" opacity={radiusDrawProgress} />
+            <text x={CX + R * 0.4 + 9} y={CY + 18} textAnchor="middle" fill="#67E8F9" fontSize="12" fontWeight="bold" opacity={radiusDrawProgress}>
               r
             </text>
 
             {scene === 2 && (
               <>
                 <line x1={CX + R} y1={CY} x2={CX + R} y2={CY - R * progress} stroke="#FBBF24" strokeWidth="6.5" strokeLinecap="round" />
-                <rect x={CX + R - 54} y={CY - R * 0.56} width="50" height="19" rx="4" fill="#040914" stroke="#FBBF24" />
-                <text x={CX + R - 29} y={CY - R * 0.56 + 13} textAnchor="middle" fill="#FDE68A" fontSize="10.5" fontWeight="bold">
+                <rect x={CX + R - 54} y={CY - R * 0.56} width="50" height="19" rx="4" fill="#040914" stroke="#FBBF24" opacity={progress} />
+                <text x={CX + R - 29} y={CY - R * 0.56 + 13} textAnchor="middle" fill="#FDE68A" fontSize="10.5" fontWeight="bold" opacity={progress}>
                   Tali = r
                 </text>
               </>
@@ -577,27 +589,27 @@ export const AsalUsulRadianModule: React.FC<SectorModuleProps> = ({
           </svg>
 
           <div className="mt-2 text-center">
-            <div className="inline-block px-3 py-1 bg-[#082F49] border border-[#22D3EE] font-tech text-xs text-[#FFFFFF] font-bold">
+            <div className="inline-block px-3 py-1 bg-[#082F49] border border-[#22D3EE] font-tech text-xs text-[#FFFFFF] font-bold transition-opacity duration-300" style={{ opacity: Math.min(1, progress * 1.7) }}>
               <EquationText text={meta.caption} />
             </div>
-            <p className="text-xs font-body text-[#E0F2FE] mt-1.5">{meta.subtext}</p>
+            <p className="text-xs font-body text-[#E0F2FE] mt-1.5 transition-opacity duration-300" style={{ opacity: Math.min(1, progress * 1.7) }}>{meta.subtext}</p>
           </div>
         </div>
 
         {/* Panel Penjelasan */}
         <div className="lg:col-span-6 flex flex-col justify-between gap-3">
           <div className="bg-[#081224] border border-[#22D3EE]/40 holo-card p-4 sm:p-5 space-y-3">
-            <div className="flex items-center gap-2 text-[#67E8F9] font-heading font-bold text-base sm:text-lg">
+            <div className="flex items-center gap-2 text-[#67E8F9] font-heading font-bold text-base sm:text-lg transition-all duration-300" style={{ opacity: Math.min(1, progress * 1.8), transform: `translateY(${(1 - progress) * 8}px)` }}>
               <BookOpen className="w-5 h-5 shrink-0" />
               <span>{meta.title}</span>
             </div>
 
-            <div className="font-body text-sm sm:text-base text-[#FFFFFF] leading-relaxed">
+            <div className="font-body text-sm sm:text-base text-[#FFFFFF] leading-relaxed transition-all duration-300" style={{ opacity: Math.min(1, progress * 1.8), transform: `translateY(${(1 - progress) * 8}px)` }}>
               <EquationText text={meta.body} />
             </div>
 
             {meta.formula && (
-              <div className="bg-[#040914] border border-[#E879F9]/70 px-3.5 py-3 font-body text-sm text-[#FFFFFF] text-center">
+              <div className="bg-[#040914] border border-[#E879F9]/70 px-3.5 py-3 font-body text-sm text-[#FFFFFF] text-center transition-all duration-300" style={{ opacity: Math.min(1, progress * 1.8), transform: `translateY(${(1 - progress) * 8}px)` }}>
                 <EquationText text={meta.formula} />
               </div>
             )}
@@ -614,7 +626,9 @@ export const AsalUsulRadianModule: React.FC<SectorModuleProps> = ({
                       type="button"
                       onClick={() => {
                         playSfx('ui-click');
+                        setDemoProgress(0);
                         setDemoIdx(idx);
+                        setDemoNonce((nonce) => nonce + 1);
                       }}
                       className={`cursor-pointer px-2.5 py-1 text-xs font-tech border ${
                         demoIdx === idx
@@ -645,7 +659,7 @@ export const AsalUsulRadianModule: React.FC<SectorModuleProps> = ({
                 disabled={scene === 1}
                 onClick={() => {
                   playSfx('ui-click');
-                  setScene((s) => Math.max(1, s - 1));
+                  changeScene(Math.max(1, scene - 1));
                 }}
                 className="space-btn cursor-pointer disabled:opacity-40 px-3 py-2 bg-[#0B1730] border border-[#22D3EE]/50 text-[#FFFFFF] text-xs font-ui font-bold flex items-center gap-1"
               >
@@ -657,7 +671,7 @@ export const AsalUsulRadianModule: React.FC<SectorModuleProps> = ({
                 type="button"
                 onClick={() => {
                   playSfx('ui-click');
-                  setReplayNonce((n) => n + 1);
+                  changeScene(scene);
                 }}
                 className="space-btn cursor-pointer px-3 py-2 bg-[#0B1730] border border-[#E879F9]/60 text-[#F5D0FE] text-xs font-ui font-bold flex items-center gap-1"
               >
@@ -671,7 +685,7 @@ export const AsalUsulRadianModule: React.FC<SectorModuleProps> = ({
                 type="button"
                 onClick={() => {
                   playSfx('ui-click');
-                  setScene((s) => Math.min(6, s + 1));
+                  changeScene(Math.min(6, scene + 1));
                 }}
                 className="space-btn cursor-pointer px-4 py-2 bg-[#22D3EE] hover:bg-[#FFFFFF] text-[#040914] text-xs sm:text-sm font-ui font-bold flex items-center gap-1.5"
               >
@@ -775,6 +789,15 @@ export const BrankasRadianModule: React.FC<SectorModuleProps> = ({
     }
     return bestDist <= 5 ? best : null;
   }, [angle]);
+  const highlightedMarker = hoveredMarker
+    ? VAULT_MARKERS.find((marker) => marker.id === hoveredMarker) ?? alignedMarker
+    : alignedMarker;
+  const highlightedDegree = highlightedMarker?.deg === 0 ? 360 : highlightedMarker?.deg;
+  const topMarkerId = hoveredMarker ?? alignedMarker?.id;
+  const orderedMarkers = useMemo(
+    () => [...VAULT_MARKERS].sort((a, b) => Number(a.id === topMarkerId) - Number(b.id === topMarkerId)),
+    [topMarkerId]
+  );
 
   // Koordinat lingkaran standar matematika (0° kanan, 90° atas, 180° kiri, 270° bawah)
   const updateAngleFromPointer = (clientX: number, clientY: number) => {
@@ -917,6 +940,7 @@ export const BrankasRadianModule: React.FC<SectorModuleProps> = ({
             onPointerDown={(e) => {
               if (unlocked || lives <= 0) return;
               draggingRef.current = true;
+              setHoveredMarker(null);
               (e.currentTarget as SVGSVGElement).setPointerCapture(e.pointerId);
               updateAngleFromPointer(e.clientX, e.clientY);
             }}
@@ -930,68 +954,6 @@ export const BrankasRadianModule: React.FC<SectorModuleProps> = ({
           >
             <circle cx={CX} cy={CY} r="166" fill="#071124" stroke="rgba(34,211,238,0.45)" strokeWidth="2.5" />
             <circle cx={CX} cy={CY} r="96" fill="#0B1932" stroke="rgba(232,121,249,0.55)" strokeWidth="2" />
-
-            {VAULT_MARKERS.map((m) => {
-              const rad = (m.deg * Math.PI) / 180;
-              const x1 = CX + 96 * Math.cos(rad);
-              const y1 = CY - 96 * Math.sin(rad);
-              const x2 = CX + 116 * Math.cos(rad);
-              const y2 = CY - 116 * Math.sin(rad);
-              const lx = CX + 144 * Math.cos(rad);
-              const ly = CY - 144 * Math.sin(rad);
-              const isSelected = alignedMarker?.id === m.id;
-              const isActive = isSelected || hoveredMarker === m.id;
-              return (
-                <g
-                  key={m.id}
-                  onPointerEnter={() => setHoveredMarker(m.id)}
-                  onPointerLeave={() => setHoveredMarker(null)}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    if (unlocked || lives <= 0) return;
-                    playSfx('angle-tick');
-                    setAngle(m.deg);
-                  }}
-                  className="cursor-pointer"
-                  style={{
-                    transformBox: 'fill-box',
-                    transformOrigin: 'center',
-                    transform: hoveredMarker === m.id ? 'scale(1.12)' : 'scale(1)',
-                    filter: isActive ? 'drop-shadow(0 0 7px rgba(34,211,238,0.8))' : 'none',
-                    transition: 'transform 180ms ease, filter 180ms ease',
-                  }}
-                >
-                  <line
-                    x1={x1}
-                    y1={y1}
-                    x2={x2}
-                    y2={y2}
-                    stroke={isSelected ? '#22D3EE' : '#94A3B8'}
-                    strokeWidth={isSelected ? 3 : 1.5}
-                  />
-                  <rect
-                    x={lx - 22}
-                    y={ly - 15}
-                    width="44"
-                    height="30"
-                    rx="5"
-                    fill={isSelected ? '#22D3EE' : hoveredMarker === m.id ? '#164E63' : '#0D1B36'}
-                    stroke={isActive ? '#FFFFFF' : '#38BDF8'}
-                    strokeWidth={isActive ? '2.5' : '1.2'}
-                  />
-                  <SvgStackedFraction
-                    cx={lx}
-                    cy={ly}
-                    num={m.num}
-                    den={m.den}
-                    suffix={m.suffix}
-                    textColor={isSelected ? '#040914' : '#FFFFFF'}
-                    lineColor={isSelected ? '#040914' : '#67E8F9'}
-                    fontSize={9.5}
-                  />
-                </g>
-              );
-            })}
 
             <g transform={`rotate(${-angle} ${CX} ${CY})`}>
               <line x1={CX} y1={CY} x2={CX + 92} y2={CY} stroke="#E879F9" strokeWidth="4.5" strokeLinecap="round" />
@@ -1018,7 +980,78 @@ export const BrankasRadianModule: React.FC<SectorModuleProps> = ({
             <text x={CX} y={CY + 25} textAnchor="middle" fill="#67E8F9" fontSize="8.5" fontFamily="monospace" fontWeight="bold">
               {alignedMarker ? 'SIAP CEK' : 'PILIH LABEL'}
             </text>
+
+            {orderedMarkers.map((m) => {
+              const rad = (m.deg * Math.PI) / 180;
+              const x1 = CX + 96 * Math.cos(rad);
+              const y1 = CY - 96 * Math.sin(rad);
+              const x2 = CX + 116 * Math.cos(rad);
+              const y2 = CY - 116 * Math.sin(rad);
+              const lx = CX + 144 * Math.cos(rad);
+              const ly = CY - 144 * Math.sin(rad);
+              const isSelected = alignedMarker?.id === m.id;
+              const isHovered = hoveredMarker === m.id;
+              const isActive = isSelected || isHovered;
+              return (
+                <g
+                  key={m.id}
+                  onPointerEnter={() => setHoveredMarker(m.id)}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    if (unlocked || lives <= 0) return;
+                    playSfx('angle-tick');
+                    setAngle(m.deg);
+                  }}
+                  className="cursor-pointer"
+                  style={{
+                    transformBox: 'fill-box',
+                    transformOrigin: 'center',
+                    transform: isHovered ? 'scale(1.12)' : 'scale(1)',
+                    filter: isActive ? 'drop-shadow(0 0 7px rgba(34,211,238,0.8))' : 'none',
+                    transition: 'transform 180ms ease, filter 180ms ease',
+                  }}
+                >
+                  <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={isSelected ? '#22D3EE' : '#94A3B8'} strokeWidth={isSelected ? 3 : 1.5} />
+                  <rect
+                    x={lx - 22}
+                    y={ly - 15}
+                    width="44"
+                    height="30"
+                    rx="5"
+                    fill={isSelected ? '#22D3EE' : isHovered ? '#164E63' : '#0D1B36'}
+                    stroke={isActive ? '#FFFFFF' : '#38BDF8'}
+                    strokeWidth={isActive ? '2.5' : '1.2'}
+                  />
+                  <SvgStackedFraction
+                    cx={lx}
+                    cy={ly}
+                    num={m.num}
+                    den={m.den}
+                    suffix={m.suffix}
+                    textColor={isSelected ? '#040914' : '#FFFFFF'}
+                    lineColor={isSelected ? '#040914' : '#67E8F9'}
+                    fontSize={9.5}
+                  />
+                </g>
+              );
+            })}
           </svg>
+
+          <div
+            className="mt-2 w-full max-w-[345px] min-h-[54px] flex items-center justify-center rounded-md border border-[#22D3EE]/50 bg-[#071124]/95 px-3 py-2 text-center shadow-[0_0_18px_rgba(34,211,238,0.12)] transition-all duration-200"
+            aria-live="polite"
+          >
+            {highlightedMarker ? (
+              <div key={highlightedMarker.id} className="transition-all duration-200">
+                <div className="font-tech text-[10px] tracking-[0.14em] text-[#67E8F9]">NILAI RADIAN · {highlightedDegree}°</div>
+                <div className="font-heading text-base font-bold text-white">
+                  <EquationText text={`${highlightedMarker.eqText} = ${highlightedDegree}° × \\frac{\\pi}{180^{\\circ}}`} />
+                </div>
+              </div>
+            ) : (
+              <span className="font-body text-xs text-[#BAE6FD]">Arahkan ke label radian untuk membaca nilai lengkapnya.</span>
+            )}
+          </div>
 
           <div className="flex items-center gap-2 mt-2">
             <button
@@ -1821,6 +1854,9 @@ const BEAST_SPECS: Record<30 | 45 | 60 | 120, BeastAngleSpec> = {
   },
 };
 
+const BEAST_ANGLE_ORDER = [30, 45, 60, 120] as const;
+type BeastDegree = (typeof BEAST_ANGLE_ORDER)[number];
+
 export const BeastModeModule: React.FC<SectorModuleProps> = ({
   onComplete,
   onContinue,
@@ -1828,15 +1864,20 @@ export const BeastModeModule: React.FC<SectorModuleProps> = ({
 }) => {
   const [selectedDeg, setSelectedDeg] = useState<30 | 45 | 60 | 120>(30);
   const [phase, setPhase] = useState<'rad' | 'mirrorX' | 'mirrorY' | 'done'>('rad');
-  const [calibratedOptional, setCalibratedOptional] = useState<boolean>(initialCompleted);
-  const [calibrated120, setCalibrated120] = useState<boolean>(initialCompleted);
+  const [completedAngles, setCompletedAngles] = useState<Record<BeastDegree, boolean>>({
+    30: initialCompleted,
+    45: initialCompleted,
+    60: initialCompleted,
+    120: initialCompleted,
+  });
   const [pickedCos, setPickedCos] = useState<string>('');
   const [pickedSin, setPickedSin] = useState<string>('');
   const [feedback, setFeedback] = useState<{ ok: boolean; msg: string } | null>(null);
   const [completed, setCompleted] = useState<boolean>(initialCompleted);
 
   const spec = BEAST_SPECS[selectedDeg];
-  const beastUnlocked = calibratedOptional && calibrated120;
+  const nextRequiredDeg = BEAST_ANGLE_ORDER.find((deg) => !completedAngles[deg]);
+  const beastUnlocked = nextRequiredDeg === undefined;
 
   useEffect(() => {
     if (beastUnlocked && !completed) {
@@ -1845,7 +1886,12 @@ export const BeastModeModule: React.FC<SectorModuleProps> = ({
     }
   }, [beastUnlocked, completed, onComplete]);
 
-  const selectAngle = (deg: 30 | 45 | 60 | 120) => {
+  const selectAngle = (deg: BeastDegree) => {
+    if (!completedAngles[deg] && deg !== nextRequiredDeg) {
+      playSfx('error');
+      setFeedback({ ok: false, msg: `Selesaikan sudut ${nextRequiredDeg}° terlebih dahulu agar kalibrasi lingkaran tetap berurutan.` });
+      return;
+    }
     playSfx('ui-click');
     setSelectedDeg(deg);
     setPhase('rad');
@@ -1889,19 +1935,21 @@ export const BeastModeModule: React.FC<SectorModuleProps> = ({
           msg: `Cermin X (${spec.mirrorXDeg}°) terkalibrasi! Terakhir, kalibrasi Cermin Sumbu-Y (${spec.mirrorYDeg}°).`,
         });
       } else {
-        setPhase('done');
-        if (selectedDeg === 120) setCalibrated120(true);
-        else setCalibratedOptional(true);
-        setFeedback({
-          ok: true,
-          msg: `Sudut ${spec.deg}° selesai dikalibrasi! ${
-            selectedDeg !== 120 && !calibrated120
-              ? 'Klik tombol "120° (Kuadran II — Wajib)" di atas untuk menyelesaikan kalibrasi BEAST MODE!'
-              : !calibratedOptional
-                ? 'Sekarang kalibrasikan salah satu sudut Kuadran I (30°, 45°, atau 60°) untuk mengaktifkan BEAST MODE!'
-                : 'Semua kalibrasi tuntas — BEAST MODE AKTIF!'
-          }`,
-        });
+        setCompletedAngles((current) => ({ ...current, [selectedDeg]: true }));
+        const nextAngle = BEAST_ANGLE_ORDER.find((deg) => deg !== selectedDeg && !completedAngles[deg]);
+        setPickedCos('');
+        setPickedSin('');
+        if (nextAngle) {
+          setSelectedDeg(nextAngle);
+          setPhase('rad');
+          setFeedback({
+            ok: true,
+            msg: `Sudut ${spec.deg}° selesai dikalibrasi. Berikutnya lanjutkan sudut ${nextAngle}° sesuai urutan.`,
+          });
+        } else {
+          setPhase('done');
+          setFeedback({ ok: true, msg: 'Semua sudut 30°, 45°, 60°, dan 120° selesai berurutan — BEAST MODE AKTIF!' });
+        }
       }
     } else {
       playSfx('error');
@@ -1947,12 +1995,12 @@ export const BeastModeModule: React.FC<SectorModuleProps> = ({
               : 'bg-[#701A75] border-[#E879F9] text-[#FFFFFF]'
           }`}
         >
-          {beastUnlocked ? 'BEAST MODE AKTIF!' : `PROGRES: ${(calibratedOptional ? 1 : 0) + (calibrated120 ? 1 : 0)}/2`}
+          {beastUnlocked ? 'BEAST MODE AKTIF!' : `PROGRES: ${BEAST_ANGLE_ORDER.filter((deg) => completedAngles[deg]).length}/4`}
         </div>
       </div>
 
       <div className="relative z-10 mb-3 px-3 py-1.5 bg-[#081224] border border-[#22D3EE]/35 text-xs font-body text-[#E0F2FE]">
-        <strong>Langkah:</strong> Pilih <strong>1 sudut Kuadran I</strong> (30°, 45°, atau 60°) dan sudut wajib <strong>120°</strong>, lalu selesaikan 3 tahap kalibrasi tiap sudut.
+        <strong>Urutan wajib:</strong> selesaikan <strong>30° → 45° → 60° → 120°</strong>. Untuk tiap sudut, tuntaskan konversi radian lalu pencerminan sumbu-X dan sumbu-Y.
       </div>
 
       {/* Pilihan Sudut Kalibrasi */}
@@ -1961,26 +2009,36 @@ export const BeastModeModule: React.FC<SectorModuleProps> = ({
           <button
             key={d}
             type="button"
+            disabled={!completedAngles[d] && d !== nextRequiredDeg}
             onClick={() => selectAngle(d)}
             className={`space-btn cursor-pointer px-3 py-1.5 text-xs font-ui font-bold border ${
               selectedDeg === d
                 ? 'bg-[#22D3EE] text-[#040914] border-[#FFFFFF]'
+                : completedAngles[d]
+                  ? 'bg-[#065F46] text-[#FFFFFF] border-[#34D399]'
+                  : d !== nextRequiredDeg
+                    ? 'bg-[#0B1730] text-[#64748B] border-[#334155]/50 opacity-40 disabled:cursor-not-allowed'
                 : 'bg-[#0B1730] text-[#E0F2FE] border-[#22D3EE]/45'
             }`}
           >
-            {d}° (Kuadran I {calibratedOptional ? '✓' : ''})
+            {d}° {completedAngles[d] ? '✓' : ''}
           </button>
         ))}
         <button
           type="button"
+          disabled={!completedAngles[120] && nextRequiredDeg !== 120}
           onClick={() => selectAngle(120)}
           className={`space-btn cursor-pointer px-3 py-1.5 text-xs font-ui font-bold border ${
             selectedDeg === 120
               ? 'bg-[#E879F9] text-[#040914] border-[#FFFFFF]'
+              : completedAngles[120]
+                ? 'bg-[#065F46] text-[#FFFFFF] border-[#34D399]'
+                : nextRequiredDeg !== 120
+                  ? 'bg-[#3B0764] text-[#9D8AA8] border-[#6B4A76]/60 opacity-40 disabled:cursor-not-allowed'
               : 'bg-[#3B0764] text-[#F5D0FE] border-[#E879F9]/60'
           }`}
         >
-          120° (Kuadran II — Wajib {calibrated120 ? '✓' : ''})
+          120° (Kuadran II — Wajib {completedAngles[120] ? '✓' : ''})
         </button>
       </div>
 
