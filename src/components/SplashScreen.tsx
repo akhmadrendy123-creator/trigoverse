@@ -56,6 +56,7 @@ export const SplashScreen: React.FC = () => {
   const navigate = useNavigate();
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
   const [activeAgent, setActiveAgent] = useState<'mikael' | 'kaela' | null>(null);
+  const [introLogoPhase, setIntroLogoPhase] = useState<'word' | 'mark' | 'hidden'>('word');
 
   useEffect(() => {
     initAlarmAudioGuard();
@@ -70,6 +71,15 @@ export const SplashScreen: React.FC = () => {
     return () => {
       document.removeEventListener('fullscreenchange', handleFsChange);
       document.removeEventListener('webkitfullscreenchange', handleFsChange);
+    };
+  }, []);
+
+  useEffect(() => {
+    const markTimer = window.setTimeout(() => setIntroLogoPhase('mark'), 950);
+    const hideTimer = window.setTimeout(() => setIntroLogoPhase('hidden'), 2350);
+    return () => {
+      window.clearTimeout(markTimer);
+      window.clearTimeout(hideTimer);
     };
   }, []);
 
@@ -638,11 +648,32 @@ export const SplashScreen: React.FC = () => {
 
             <Play className="w-5 h-5 fill-cyan-400 text-cyan-400 group-hover:scale-115 transition-transform" />
             <span className="text-white drop-shadow-[0_0_12px_rgba(6,182,212,0.9)]">
-              AYO MULAI
+              START MISSION
             </span>
           </button>
         </div>
       </main>
+
+      {introLogoPhase !== 'hidden' && (
+        <div className="fixed inset-0 z-50 pointer-events-none flex items-center justify-center bg-[#040612]">
+          <style>{`
+            @keyframes trigoverse-word-intro { 0% { opacity: 0; letter-spacing: .7em; transform: scale(1.22); filter: blur(9px); } 28% { opacity: 1; filter: blur(0); } 72% { opacity: 1; transform: scale(1); } 100% { opacity: 0; letter-spacing: .18em; transform: scale(.8); filter: blur(8px); } }
+            @keyframes trigoverse-logo-intro { 0% { opacity: 0; transform: scale(.55) rotate(-12deg); filter: blur(12px) drop-shadow(0 0 0 rgba(34,211,238,0)); } 65% { opacity: 1; transform: scale(1.08) rotate(2deg); filter: blur(0) drop-shadow(0 0 42px rgba(34,211,238,.95)); } 100% { opacity: 1; transform: scale(1) rotate(0); filter: drop-shadow(0 0 28px rgba(34,211,238,.75)); } }
+          `}</style>
+          {introLogoPhase === 'word' ? (
+            <div className="font-heading font-extrabold text-white text-3xl sm:text-6xl tracking-[0.24em] drop-shadow-[0_0_30px_rgba(34,211,238,0.9)]" style={{ animation: 'trigoverse-word-intro 950ms cubic-bezier(.2,.75,.25,1) forwards' }}>
+              TRIGOVERSE
+            </div>
+          ) : (
+            <img
+              src="/assets/logo.png"
+              alt="Logo Trigoverse"
+              className="w-28 h-28 sm:w-40 sm:h-40 object-contain"
+              style={{ animation: 'trigoverse-logo-intro 1250ms cubic-bezier(.2,.75,.25,1) both' }}
+            />
+          )}
+        </div>
+      )}
     </div>
   );
 };
