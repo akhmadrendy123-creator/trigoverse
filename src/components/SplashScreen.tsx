@@ -668,7 +668,7 @@ export const SplashScreen: React.FC = () => {
             <img
               src="/assets/logo.png"
               alt="Logo Trigoverse"
-              className="w-48 h-48 sm:w-72 sm:h-72 lg:w-[22rem] lg:h-[22rem] object-contain"
+              className="w-[92vw] h-[92vw] max-w-[56rem] max-h-[88vh] object-contain"
               style={{ animation: 'trigoverse-logo-intro 3100ms cubic-bezier(.2,.75,.25,1) both' }}
             />
           )}
