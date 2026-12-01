@@ -47,6 +47,12 @@ const SFX_VOLUMES: Partial<Record<SfxName, number>> = {
 
 let isMuted = false;
 let lastTickTime = 0;
+let bgmAudio: HTMLAudioElement | null = null;
+let bgmSource: string | null = null;
+let bgmVolume = 0.24;
+const activeSfx = new Set<HTMLAudioElement>();
+let endingSoundLastPlayed = 0;
+let endingAudioContext: AudioContext | null = null;
 
 // Kontrol khusus agar efek ketikan tidak bertumpuk
 let typewriterAudio: HTMLAudioElement | null = null;
@@ -75,6 +81,10 @@ const stopCommOpen = () => {
 
 export const playSfx = (name: SfxName) => {
   if (isMuted || typeof window === 'undefined') return;
+  if (bgmAudio?.paused && bgmSource) {
+    bgmAudio.volume = bgmVolume;
+    bgmAudio.play().catch(() => {});
+  }
 
   // sfx-radar-scan dinonaktifkan
   if (name === 'radar-scan') return;
@@ -132,19 +142,89 @@ export const playSfx = (name: SfxName) => {
   try {
     const audio = new Audio(SFX_PATHS[name]);
     audio.volume = SFX_VOLUMES[name] ?? 0.55;
-    audio.play().catch(() => {});
+    activeSfx.add(audio);
+    audio.addEventListener('ended', () => activeSfx.delete(audio), { once: true });
+    audio.addEventListener('error', () => activeSfx.delete(audio), { once: true });
+    audio.play().catch(() => activeSfx.delete(audio));
   } catch {
     // Abaikan error pemutaran audio
   }
 };
 
-// Musik latar dinonaktifkan sementara hingga file musik buatan sendiri ditambahkan
-export const playBgm = (_src?: string, _volume?: number) => {
-  return;
+export const playBgm = (src?: string, volume = 0.24) => {
+  if (!src || typeof window === 'undefined') return;
+  // Berkas eksplorasi belum tersedia; jangan mengganti musik aktif dengan URL yang 404.
+  if (src.endsWith('/bgm-exploration.mp3')) return;
+  bgmVolume = Math.max(0, Math.min(1, volume));
+
+  if (bgmAudio && bgmSource === src) {
+    bgmAudio.volume = bgmVolume;
+    if (!isMuted && bgmAudio.paused) bgmAudio.play().catch(() => {});
+    return;
+  }
+
+  const nextAudio = new Audio(src);
+  nextAudio.loop = true;
+  nextAudio.volume = bgmVolume;
+  nextAudio.preload = 'auto';
+  const previousAudio = bgmAudio;
+  bgmAudio = nextAudio;
+  bgmSource = src;
+  if (previousAudio) {
+    previousAudio.pause();
+    previousAudio.currentTime = 0;
+  }
+  if (!isMuted) nextAudio.play().catch(() => {});
 };
 
 export const stopBgm = () => {
-  return;
+  if (bgmAudio) {
+    bgmAudio.pause();
+    bgmAudio.currentTime = 0;
+  }
+  bgmAudio = null;
+  bgmSource = null;
+};
+
+export const playEndingSound = () => {
+  if (isMuted || typeof window === 'undefined' || !window.AudioContext) return;
+  const now = Date.now();
+  if (now - endingSoundLastPlayed < 1800) return;
+  endingSoundLastPlayed = now;
+
+  try {
+    const context = new window.AudioContext();
+    endingAudioContext = context;
+    if (context.state === 'suspended') context.resume().catch(() => {});
+    const master = context.createGain();
+    const startAt = context.currentTime;
+    master.gain.setValueAtTime(0.0001, startAt);
+    master.gain.exponentialRampToValueAtTime(0.12, startAt + 0.12);
+    master.gain.exponentialRampToValueAtTime(0.0001, startAt + 2.6);
+    master.connect(context.destination);
+
+    [523.25, 659.25, 783.99, 1046.5].forEach((frequency, index) => {
+      const oscillator = context.createOscillator();
+      const voice = context.createGain();
+      const noteStart = startAt + index * 0.16;
+      oscillator.type = 'sine';
+      oscillator.frequency.setValueAtTime(frequency, noteStart);
+      voice.gain.setValueAtTime(0.0001, noteStart);
+      voice.gain.exponentialRampToValueAtTime(0.42, noteStart + 0.07);
+      voice.gain.exponentialRampToValueAtTime(0.0001, noteStart + 1.45);
+      oscillator.connect(voice);
+      voice.connect(master);
+      oscillator.start(noteStart);
+      oscillator.stop(noteStart + 1.5);
+    });
+
+    window.setTimeout(() => {
+      context.close().catch(() => {});
+      if (endingAudioContext === context) endingAudioContext = null;
+    }, 3000);
+  } catch {
+    // Abaikan jika Web Audio tidak tersedia di perangkat ini.
+  }
 };
 
 export const toggleMute = (): boolean => {
@@ -152,6 +232,19 @@ export const toggleMute = (): boolean => {
   if (isMuted) {
     stopTypewriter();
     stopCommOpen();
+    activeSfx.forEach((audio) => {
+      audio.pause();
+      audio.currentTime = 0;
+    });
+    activeSfx.clear();
+    bgmAudio?.pause();
+    endingAudioContext?.suspend().catch(() => {});
+  } else if (bgmAudio) {
+    bgmAudio.volume = bgmVolume;
+    bgmAudio.play().catch(() => {});
+    endingAudioContext?.resume().catch(() => {});
+  } else {
+    endingAudioContext?.resume().catch(() => {});
   }
   return isMuted;
 };
