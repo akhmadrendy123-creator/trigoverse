@@ -51,7 +51,6 @@ let bgmAudio: HTMLAudioElement | null = null;
 let bgmSource: string | null = null;
 let bgmVolume = 0.24;
 const activeSfx = new Set<HTMLAudioElement>();
-let endingSoundLastPlayed = 0;
 let endingAudio: HTMLAudioElement | null = null;
 
 // Kontrol khusus agar efek ketikan tidak bertumpuk
@@ -72,6 +71,14 @@ const stopCommOpen = () => {
     commOpenAudio.pause();
     commOpenAudio.currentTime = 0;
   }
+};
+
+const stopActiveSfx = () => {
+  activeSfx.forEach((audio) => {
+    audio.pause();
+    audio.currentTime = 0;
+  });
+  activeSfx.clear();
 };
 
 export const playSfx = (name: SfxName) => {
@@ -122,6 +129,7 @@ export const playSfx = (name: SfxName) => {
   if (name === 'dialogue-next' || name === 'ui-click') {
     stopCommOpen();
     stopTypewriter();
+    stopActiveSfx();
   }
 
   // Batasi frekuensi suara geser slider sudut agar tidak bertumpuk
@@ -178,11 +186,19 @@ export const stopBgm = () => {
   bgmSource = null;
 };
 
+export const stopAllAudio = () => {
+  stopTypewriter();
+  stopCommOpen();
+  stopActiveSfx();
+  stopBgm();
+  if (endingAudio) {
+    endingAudio.pause();
+    endingAudio.currentTime = 0;
+  }
+};
+
 export const playEndingSound = () => {
   if (isMuted || typeof window === 'undefined') return;
-  const now = Date.now();
-  if (now - endingSoundLastPlayed < 1800) return;
-  endingSoundLastPlayed = now;
 
   try {
     if (!endingAudio) {
@@ -190,6 +206,7 @@ export const playEndingSound = () => {
       endingAudio.preload = 'auto';
       endingAudio.loop = false;
     }
+    if (!endingAudio.paused && !endingAudio.ended) return;
     endingAudio.currentTime = 0;
     endingAudio.volume = 0.8;
     endingAudio.play().catch(() => {});
