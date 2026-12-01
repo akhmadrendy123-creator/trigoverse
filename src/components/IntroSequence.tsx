@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FastForward, ArrowLeft, Volume2, VolumeX, Maximize2, Minimize2 } from 'lucide-react';
-import { playSfx, playBgm, toggleMute, getIsMuted } from '../utils/soundEffects';
+import { playSfx, playBgm, stopTypewriter, toggleMute, getIsMuted } from '../utils/soundEffects';
 
 export const IntroSequence: React.FC = () => {
   const navigate = useNavigate();
@@ -154,6 +154,7 @@ export const IntroSequence: React.FC = () => {
 
   useEffect(() => {
     if (currentSlide.type === "full-image") {
+      stopTypewriter();
       setIsTyping(false);
       return;
     }
@@ -171,6 +172,7 @@ export const IntroSequence: React.FC = () => {
         }
         typewriterTimeoutRef.current = setTimeout(typeNextChar, speed);
       } else {
+        stopTypewriter();
         setIsTyping(false);
       }
     };
@@ -178,6 +180,7 @@ export const IntroSequence: React.FC = () => {
     typewriterTimeoutRef.current = setTimeout(typeNextChar, speed);
     return () => {
       if (typewriterTimeoutRef.current) clearTimeout(typewriterTimeoutRef.current);
+      stopTypewriter();
     };
   }, [currentDialogIndex, fullText, currentSlide.type]);
 
