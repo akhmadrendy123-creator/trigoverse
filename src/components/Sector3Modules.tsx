@@ -1908,13 +1908,13 @@ export const BeastModeModule: React.FC<SectorModuleProps> = ({
       setPickedSin('');
       setFeedback({
         ok: true,
-        msg: `Benar! ${spec.deg}° = ${spec.radId} rad. Sekarang kalibrasi Cermin Sumbu-X (${spec.mirrorXDeg}°)!`,
+        msg: `Benar! θ = ${spec.deg}° = ${spec.radId} rad. Sekarang kalibrasi hasil cermin pada θ′ = ${spec.mirrorXDeg}°!`,
       });
     } else {
       playSfx('error');
       setFeedback({
         ok: false,
-        msg: `Belum tepat! Hitung ${spec.deg}° × \\frac{\\pi}{180^{\\circ}}.`,
+        msg: `Belum tepat! Gunakan θ × \\frac{\\pi}{180^{\\circ}} dengan θ = ${spec.deg}°.`,
       });
     }
   };
@@ -1932,7 +1932,7 @@ export const BeastModeModule: React.FC<SectorModuleProps> = ({
         setPickedSin('');
         setFeedback({
           ok: true,
-          msg: `Cermin X (${spec.mirrorXDeg}°) terkalibrasi! Terakhir, kalibrasi Cermin Sumbu-Y (${spec.mirrorYDeg}°).`,
+          msg: `Cermin X (θ′ = ${spec.mirrorXDeg}°) terkalibrasi! Terakhir, kalibrasi Cermin Sumbu-Y (θ′ = ${spec.mirrorYDeg}°).`,
         });
       } else {
         setCompletedAngles((current) => ({ ...current, [selectedDeg]: true }));
@@ -1965,6 +1965,10 @@ export const BeastModeModule: React.FC<SectorModuleProps> = ({
   const CY = 135;
   const R = 92;
   const drawDeg = phase === 'mirrorX' ? spec.mirrorXDeg : phase === 'mirrorY' ? spec.mirrorYDeg : spec.deg;
+  const mirrorTargetDeg = phase === 'mirrorX' ? spec.mirrorXDeg : spec.mirrorYDeg;
+  const mirrorRule = phase === 'mirrorX'
+    ? `Cermin sumbu-X: θ′ = −θ = ${spec.mirrorXDeg}°`
+    : `Cermin sumbu-Y: θ′ = 180° − θ = ${spec.mirrorYDeg}°`;
   const rad = (drawDeg * Math.PI) / 180;
   const px = CX + R * Math.cos(rad);
   const py = CY - R * Math.sin(rad);
@@ -2077,10 +2081,10 @@ export const BeastModeModule: React.FC<SectorModuleProps> = ({
           {phase === 'rad' && (
             <div className="bg-[#081224] border border-[#22D3EE]/45 holo-card p-4 space-y-3">
               <div className="font-tech text-xs text-[#67E8F9] font-bold">
-                TAHAP 1 dari 3: KONVERSI {spec.deg}° KE RADIAN ({spec.quadrant})
+                TAHAP 1 dari 3: KONVERSI θ = {spec.deg}° KE RADIAN ({spec.quadrant})
               </div>
               <p className="text-xs sm:text-sm font-body text-[#FFFFFF]">
-                Pilih bentuk radian yang tepat untuk sudut <strong>{spec.deg}°</strong>:
+                Pilih hasil konversi radian untuk <strong>θ = {spec.deg}°</strong>:
               </p>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 {spec.radOptions.map((opt) => (
@@ -2101,18 +2105,19 @@ export const BeastModeModule: React.FC<SectorModuleProps> = ({
             <div className="bg-[#081224] border border-[#E879F9]/55 holo-card p-4 space-y-3">
               <div className="font-tech text-xs text-[#F5D0FE] font-bold">
                 {phase === 'mirrorX'
-                  ? `TAHAP 2 dari 3: CERMIN SUMBU-X (${spec.mirrorXDeg}°)`
-                  : `TAHAP 3 dari 3: CERMIN SUMBU-Y (${spec.mirrorYDeg}°)`}
+                  ? `TAHAP 2 dari 3: CERMIN SUMBU-X (θ′ = ${spec.mirrorXDeg}°)`
+                  : `TAHAP 3 dari 3: CERMIN SUMBU-Y (θ′ = ${spec.mirrorYDeg}°)`}
               </div>
               <div className="text-xs sm:text-sm font-body text-[#E2E8F0]">
-                Nilai dasar {spec.deg}° adalah cos = <EquationText text={spec.cosVal} />, sin ={' '}
-                <EquationText text={spec.sinVal} />. Tentukan nilai cos &amp; sin setelah dicerminkan:
+                Sudut acuan <strong>θ = {spec.deg}°</strong> memiliki <strong>cos θ =</strong>{' '}
+                <EquationText text={spec.cosVal} />, <strong>sin θ =</strong> <EquationText text={spec.sinVal} />.
+                {' '}<strong>{mirrorRule}</strong>. Tentukan pasangan <strong>cos θ′</strong> dan <strong>sin θ′</strong> untuk sudut tersebut.
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <div className="text-xs font-tech text-[#38BDF8] font-bold mb-1.5">
-                    Pilih cos({phase === 'mirrorX' ? spec.mirrorXDeg : spec.mirrorYDeg}°):
+                    Pilih nilai cos θ′ untuk θ′ = {mirrorTargetDeg}°:
                   </div>
                   <div className="grid grid-cols-2 gap-1.5">
                     {spec.chips.map((c) => (
@@ -2137,7 +2142,7 @@ export const BeastModeModule: React.FC<SectorModuleProps> = ({
 
                 <div>
                   <div className="text-xs font-tech text-[#FBBF24] font-bold mb-1.5">
-                    Pilih sin({phase === 'mirrorX' ? spec.mirrorXDeg : spec.mirrorYDeg}°):
+                    Pilih nilai sin θ′ untuk θ′ = {mirrorTargetDeg}°:
                   </div>
                   <div className="grid grid-cols-2 gap-1.5">
                     {spec.chips.map((c) => (
