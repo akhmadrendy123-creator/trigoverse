@@ -5,7 +5,7 @@ import {
   ChevronRight, Terminal, ScanFace, LineChart, Target, Factory, Sparkles, Activity, Compass, HelpCircle,
   Volume2, VolumeX, Maximize2, Minimize2
 } from 'lucide-react';
-import { playEndingSound, playSfx, playBgm, stopBgm, toggleMute, getIsMuted } from '../utils/soundEffects';
+import { playEndingSound, playSfx, playBgm, stopBgm, stopTypewriter, toggleMute, getIsMuted } from '../utils/soundEffects';
 import { SectorThreeStory, BossStage, SECTOR3_STORAGE_KEYS, BOSS_STORAGE_KEYS } from './Sector3AndBoss';
 
 export { BossStage };
@@ -3001,6 +3001,7 @@ const SectorTwoStory: React.FC = () => {
   }, [completedModules]);
 
   useEffect(() => {
+    stopTypewriter();
     if (scene.type === 'module') {
       playSfx('holo-open');
       return;
@@ -3026,6 +3027,7 @@ const SectorTwoStory: React.FC = () => {
         setDisplayedText(fullText.slice(0, idx));
         typewriterRef.current = setTimeout(typeNext, 20);
       } else {
+        stopTypewriter();
         setIsTyping(false);
       }
     };
@@ -3033,6 +3035,7 @@ const SectorTwoStory: React.FC = () => {
     typewriterRef.current = setTimeout(typeNext, 20);
     return () => {
       if (typewriterRef.current) clearTimeout(typewriterRef.current);
+      stopTypewriter();
     };
   }, [currentStep, scene]);
 
@@ -3520,6 +3523,7 @@ export const StoryLevel: React.FC = () => {
   }, [isSectorOne, currentStep, currentScene.type]);
 
   useEffect(() => {
+    stopTypewriter();
     if (!isSectorOne || currentScene.type !== 'dialogue') return;
     setIsTyping(true);
     setDisplayedText('');
@@ -3541,6 +3545,7 @@ export const StoryLevel: React.FC = () => {
         setDisplayedText(fullText.slice(0, charIndex));
         typewriterTimeoutRef.current = setTimeout(typeNextChar, speed);
       } else {
+        stopTypewriter();
         setIsTyping(false);
       }
     };
@@ -3548,6 +3553,7 @@ export const StoryLevel: React.FC = () => {
     typewriterTimeoutRef.current = setTimeout(typeNextChar, speed);
     return () => {
       if (typewriterTimeoutRef.current) clearTimeout(typewriterTimeoutRef.current);
+      stopTypewriter();
     };
   }, [isSectorOne, currentStep, currentScene]);
 
