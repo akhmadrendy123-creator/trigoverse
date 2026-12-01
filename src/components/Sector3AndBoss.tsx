@@ -12,7 +12,7 @@ import {
   Swords,
   Zap,
 } from 'lucide-react';
-import { playBgm, playEndingSound, playSfx } from '../utils/soundEffects';
+import { playBgm, playEndingSound, playSfx, stopBgm } from '../utils/soundEffects';
 import {
   AudioToggleButton,
   HoloPanelFX,
@@ -328,7 +328,7 @@ export const SectorThreeStory: React.FC = () => {
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
-    playBgm('/assets/bgm-boss.wav');
+    stopBgm();
   }, []);
 
   useEffect(() => {
