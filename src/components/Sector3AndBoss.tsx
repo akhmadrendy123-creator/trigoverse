@@ -12,14 +12,13 @@ import {
   Swords,
   Zap,
 } from 'lucide-react';
-import { playBgm, playSfx } from '../utils/soundEffects';
+import { playBgm, playEndingSound, playSfx } from '../utils/soundEffects';
 import {
   AudioToggleButton,
   HoloPanelFX,
   HudCorners,
   SpaceBackground,
   SpaceCyberStyles,
-  clearStorageKeys,
   readStorageJson,
   readStorageStep,
   writeStorageValue,
@@ -312,7 +311,17 @@ export const SectorThreeStory: React.FC = () => {
     readStorageStep('trigoverse_s3_step', SECTOR3_STEPS.length)
   );
   const [completedModules, setCompletedModules] = useState<Record<string, boolean>>(() =>
-    readStorageJson<Record<string, boolean>>('trigoverse_s3_completed', {})
+    (() => {
+      let campaignProgress = 1;
+      try {
+        campaignProgress = Number(localStorage.getItem('trigoverse_progress')) || 1;
+      } catch {
+        // Gunakan progres tersimpan per modul jika localStorage tidak tersedia.
+      }
+      return campaignProgress >= 4
+        ? { radian: true, brankas: true, perisai: true, beast: true }
+        : readStorageJson<Record<string, boolean>>('trigoverse_s3_completed', {});
+    })()
   );
   const [displayedText, setDisplayedText] = useState<string>('');
   const [isTyping, setIsTyping] = useState<boolean>(false);
@@ -347,8 +356,6 @@ export const SectorThreeStory: React.FC = () => {
       playSfx('holo-open');
     } else if (step.speaker === 'SISTEM' && /ALARM|JEBAKAN AKTIF/i.test(step.text ?? '')) {
       playSfx('alarm-alert');
-    } else if (step.kind === 'story' && step.text) {
-      playSfx('comm-open');
     }
   }, [currentStep, step]);
 
@@ -388,7 +395,7 @@ export const SectorThreeStory: React.FC = () => {
     if (saved < 4) {
       localStorage.setItem('trigoverse_progress', '4');
     }
-    clearStorageKeys(SECTOR3_STORAGE_KEYS);
+    writeStorageValue('trigoverse_s3_step', '0');
     navigate('/map');
   };
 
@@ -965,10 +972,10 @@ const BOSS_BATTLES: BossBattleChallenge[] = [
         slots: [
           { key: 'sinv', label: '2 sin θ = 1 ⇒ sin θ = [ ? ]', options: ['\\frac{1}{2}', '\\frac{1}{2}\\sqrt{2}', '\\frac{1}{2}\\sqrt{3}'], correct: '\\frac{1}{2}' },
           { key: 't1', label: 'Robot 1 (Kuadran I): θ_{1} = [ ? ]', options: ['30°', '45°', '60°'], correct: '30°' },
-          { key: 't2', label: 'Robot 2 (180° − 30°): θ_{2} = [ ? ]', options: ['120°', '135°', '150°'], correct: '150°' },
+          { key: 't2', label: 'Robot 2 (Kuadran II): θ_{2} = [ ? ]', options: ['120°', '135°', '150°'], correct: '150°' },
         ],
-        hint: 'sin 30° = \\frac{1}{2}. Maka sudut keduanya di Kuadran II adalah 180° − 30° = 150°.',
-        successMsg: 'Posisi terdeteksi di 30° dan 150°.',
+        hint: 'Nilai sinus yang sama muncul pada pasangan sudut di Kuadran I dan II. Gunakan cermin sumbu-Y, lalu hitung kedua sudut dari persamaan.',
+        successMsg: 'Kedua posisi radar berhasil dikunci di Kuadran I dan II.',
       },
       {
         title: 'Langkah 3 dari 4 // Konversi Kedua Sudut ke Radian',
@@ -1179,7 +1186,7 @@ const BossBattlePanel: React.FC<{
             <button
               type="button"
               onClick={() => {
-                playSfx(battle.id === 5 ? 'victory' : 'boss-hit');
+                playSfx('boss-hit');
                 setFired(true);
               }}
               className="space-btn cursor-pointer w-full py-3.5 bg-[#D946EF] hover:bg-[#22D3EE] text-[#FFFFFF] hover:text-[#040914] font-heading font-extrabold text-sm sm:text-base tracking-widest flex items-center justify-center gap-2 shadow-[0_0_25px_rgba(217,70,239,0.65)] animate-pulse"
@@ -1384,6 +1391,10 @@ export const BossStage: React.FC = () => {
   }, []);
 
   useEffect(() => {
+    if (prisonActivated) playSfx('victory');
+  }, [prisonActivated]);
+
+  useEffect(() => {
     if (stepIdx > 0) {
       const nextBest = Math.max(stepIdx, resumeStep);
       writeStorageValue('trigoverse_boss_step', String(nextBest));
@@ -1397,8 +1408,6 @@ export const BossStage: React.FC = () => {
   useEffect(() => {
     if (current.kind === 'battle' || current.kind === 'prison_button' || current.pureImage) {
       playSfx('holo-open');
-    } else if (current.kind === 'scene' && current.text) {
-      playSfx('comm-open');
     }
   }, [stepIdx, current]);
 
@@ -1449,7 +1458,8 @@ export const BossStage: React.FC = () => {
       setStepIdx((i) => i + 1);
     } else {
       localStorage.setItem('trigoverse_progress', '5');
-      clearStorageKeys(BOSS_STORAGE_KEYS);
+      writeStorageValue('trigoverse_boss_step', '0');
+      playEndingSound();
       navigate('/quotes');
     }
   };
@@ -1552,7 +1562,6 @@ export const BossStage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => {
-                    playSfx('target-locked');
                     setPrisonActivated(true);
                   }}
                   className="space-btn cursor-pointer w-full py-4 bg-[#2563EB] hover:bg-[#22D3EE] text-[#FFFFFF] hover:text-[#040914] font-heading font-extrabold text-sm sm:text-base tracking-widest flex items-center justify-center gap-2 shadow-[0_0_30px_rgba(37,99,235,0.85)]"
