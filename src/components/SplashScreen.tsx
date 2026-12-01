@@ -75,8 +75,8 @@ export const SplashScreen: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    const markTimer = window.setTimeout(() => setIntroLogoPhase('mark'), 950);
-    const hideTimer = window.setTimeout(() => setIntroLogoPhase('hidden'), 2350);
+    const markTimer = window.setTimeout(() => setIntroLogoPhase('mark'), 1250);
+    const hideTimer = window.setTimeout(() => setIntroLogoPhase('hidden'), 4550);
     return () => {
       window.clearTimeout(markTimer);
       window.clearTimeout(hideTimer);
@@ -668,8 +668,8 @@ export const SplashScreen: React.FC = () => {
             <img
               src="/assets/logo.png"
               alt="Logo Trigoverse"
-              className="w-28 h-28 sm:w-40 sm:h-40 object-contain"
-              style={{ animation: 'trigoverse-logo-intro 1250ms cubic-bezier(.2,.75,.25,1) both' }}
+              className="w-48 h-48 sm:w-72 sm:h-72 lg:w-[22rem] lg:h-[22rem] object-contain"
+              style={{ animation: 'trigoverse-logo-intro 3100ms cubic-bezier(.2,.75,.25,1) both' }}
             />
           )}
         </div>
