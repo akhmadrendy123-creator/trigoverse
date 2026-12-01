@@ -12,7 +12,7 @@ import {
   Swords,
   Zap,
 } from 'lucide-react';
-import { playEndingSound, playSfx, stopBgm, stopTypewriter } from '../utils/soundEffects';
+import { playSfx, stopBgm, stopTypewriter } from '../utils/soundEffects';
 import {
   AudioToggleButton,
   HoloPanelFX,
@@ -1012,19 +1012,27 @@ const BossBattlePanel: React.FC<{
   battle: BossBattleChallenge;
   totalBattles: number;
   onBattleVictory: () => void;
-}> = ({ battle, totalBattles, onBattleVictory }) => {
+  onBattleDefeated: () => void;
+}> = ({ battle, totalBattles, onBattleVictory, onBattleDefeated }) => {
   const [subStep, setSubStep] = useState<number>(0);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [feedback, setFeedback] = useState<{ ok: boolean; msg: string; warningPopup?: boolean } | null>(null);
   const [allStepsDone, setAllStepsDone] = useState<boolean>(false);
   const [fired, setFired] = useState<boolean>(false);
+  const [hpDrained, setHpDrained] = useState<boolean>(false);
+  const defeatTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
+    if (defeatTimerRef.current !== null) window.clearTimeout(defeatTimerRef.current);
     setSubStep(0);
     setAnswers({});
     setFeedback(null);
     setAllStepsDone(false);
     setFired(false);
+    setHpDrained(false);
+    return () => {
+      if (defeatTimerRef.current !== null) window.clearTimeout(defeatTimerRef.current);
+    };
   }, [battle.id]);
 
   const activeStep = battle.steps[subStep];
@@ -1110,6 +1118,19 @@ const BossBattlePanel: React.FC<{
         ))}
       </div>
 
+      <div className="relative z-10 mb-3 border border-[#FB7185]/45 bg-[#1A0B18]/85 px-3 py-2">
+        <div className="flex items-center justify-between gap-2 font-tech text-[10px] sm:text-xs font-bold text-[#FBCFE8]">
+          <span>HP TARGET // PERTARUNGAN {battle.id}</span>
+          <span>{fired ? '0%' : '100%'}</span>
+        </div>
+        <div className="mt-1.5 h-2 overflow-hidden rounded-full border border-[#FB7185]/50 bg-[#040914]">
+          <div
+            className="h-full bg-gradient-to-r from-[#FB7185] to-[#E879F9] transition-[width] duration-700 ease-out"
+            style={{ width: fired ? '0%' : '100%' }}
+          />
+        </div>
+      </div>
+
       {!fired ? (
         <div className="relative z-10 space-y-3">
           <div className="bg-[#081224]/85 border border-[#E879F9]/45 p-3.5 sm:p-4 space-y-3">
@@ -1191,6 +1212,8 @@ const BossBattlePanel: React.FC<{
               onClick={() => {
                 playSfx('boss-hit');
                 setFired(true);
+                onBattleDefeated();
+                defeatTimerRef.current = window.setTimeout(() => setHpDrained(true), 720);
               }}
               className="space-btn cursor-pointer w-full py-3.5 bg-[#D946EF] hover:bg-[#22D3EE] text-[#FFFFFF] hover:text-[#040914] font-heading font-extrabold text-sm sm:text-base tracking-widest flex items-center justify-center gap-2 shadow-[0_0_25px_rgba(217,70,239,0.65)] animate-pulse"
             >
@@ -1201,17 +1224,24 @@ const BossBattlePanel: React.FC<{
         </div>
       ) : (
         <div className="relative z-10 bg-[#064E3B] border border-[#34D399] p-4 sm:p-5 text-center space-y-3">
+          <div className="font-tech text-xs sm:text-sm font-bold tracking-wider text-[#A7F3D0]">
+            TARGET PERTARUNGAN {battle.id} DIKALAHKAN — HP 0%
+          </div>
           <div className="font-heading font-bold text-sm sm:text-lg text-[#FFFFFF]">
             <EquationText text={battle.victoryText} />
           </div>
-          <button
-            type="button"
-            onClick={onBattleVictory}
-            className="space-btn cursor-pointer px-6 py-2.5 bg-[#10B981] hover:bg-[#FFFFFF] text-[#040914] font-ui font-bold text-xs sm:text-sm tracking-wider inline-flex items-center gap-1.5"
-          >
-            <span>LANJUTKAN CERITA</span>
-            <ChevronRight className="w-4 h-4" />
-          </button>
+          {hpDrained ? (
+            <button
+              type="button"
+              onClick={onBattleVictory}
+              className="space-btn cursor-pointer px-6 py-2.5 bg-[#10B981] hover:bg-[#FFFFFF] text-[#040914] font-ui font-bold text-xs sm:text-sm tracking-wider inline-flex items-center gap-1.5 animate-pulse"
+            >
+              <span>LANJUTKAN CERITA</span>
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          ) : (
+            <div className="font-tech text-[10px] text-[#A7F3D0]">MEMASTIKAN HP TARGET TELAH KOSONG…</div>
+          )}
         </div>
       )}
     </div>
@@ -1381,6 +1411,7 @@ const readBossResumeStep = () => {
 export const BossStage: React.FC = () => {
   const navigate = useNavigate();
   const [stepIdx, setStepIdx] = useState<number>(0);
+  const [currentBattleDefeated, setCurrentBattleDefeated] = useState<boolean>(false);
   const [resumeStep, setResumeStep] = useState<number>(() =>
     readBossResumeStep()
   );
@@ -1404,6 +1435,10 @@ export const BossStage: React.FC = () => {
       if (nextBest > resumeStep) setResumeStep(nextBest);
     }
   }, [stepIdx, resumeStep]);
+
+  useEffect(() => {
+    setCurrentBattleDefeated(false);
+  }, [stepIdx]);
 
   const current = BOSS_STEPS[stepIdx] ?? BOSS_STEPS[0];
   const currentBg = current.kind === 'battle' ? current.battle.bg : current.bg;
@@ -1450,7 +1485,8 @@ export const BossStage: React.FC = () => {
 
   const completedBattles = BOSS_STEPS.slice(0, stepIdx).filter((s) => s.kind === 'battle').length;
   const totalBattles = BOSS_BATTLES.length;
-  const bossHp = Math.max(0, Math.round(((totalBattles - completedBattles) / totalBattles) * 100));
+  const currentBattleDamage = current.kind === 'battle' && currentBattleDefeated ? 1 : 0;
+  const bossHp = Math.max(0, Math.round(((totalBattles - completedBattles - currentBattleDamage) / totalBattles) * 100));
 
   const goNext = () => {
     playSfx('dialogue-next');
@@ -1465,7 +1501,6 @@ export const BossStage: React.FC = () => {
     } else {
       localStorage.setItem('trigoverse_progress', '5');
       writeStorageValue('trigoverse_boss_step', '0');
-      playEndingSound();
       navigate('/quotes');
     }
   };
@@ -1552,6 +1587,7 @@ export const BossStage: React.FC = () => {
             battle={current.battle}
             totalBattles={totalBattles}
             onBattleVictory={goNext}
+            onBattleDefeated={() => setCurrentBattleDefeated(true)}
           />
         ) : current.kind === 'prison_button' ? (
           <div className="min-h-[64vh] flex flex-col items-center justify-end gap-4 pb-6">
