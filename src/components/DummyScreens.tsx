@@ -122,6 +122,7 @@ export const AudioToggleButton: React.FC<{ className?: string }> = ({ className 
           e.stopPropagation();
           const next = toggleMute();
           setMuted(next);
+          if (!next) playSfx('ui-click');
         }}
         title={muted ? 'Nyalakan Suara' : 'Bisukan Suara'}
         className="space-btn p-2 bg-[#111D32]/95 border border-[#48DFFF]/50 text-[#48DFFF] hover:bg-[#48DFFF] hover:text-[#070E1C] cursor-pointer backdrop-blur-md flex items-center justify-center"
@@ -903,12 +904,6 @@ export const LevelMap: React.FC = () => {
            <span className="font-tech text-[11px] lg:text-xs text-[#CBD5E1] tracking-widest">KEMAJUAN DEKRIPSI SEKTOR</span>
         </div>
 
-        <div className={`relative font-tech text-[11px] lg:text-xs px-3 py-1.5 lg:px-4 lg:py-2 border holo-card backdrop-blur-md text-center sm:text-right
-          ${progress === 4 ? 'bg-[#D946EF]/20 border-[#D946EF]/60 text-[#F5D0FE]' : 'bg-[#111D32]/95 border-[#48DFFF]/50 text-[#48DFFF]'}
-        `}>
-          <HudCorners color={progress === 4 ? 'magenta' : 'cyan'} />
-          {progress === 4 ? 'SINYAL INTI KASTOLAN TERDETEKSI' : 'STATUS: MENUNGGU PENYELESAIAN SEKTOR'}
-        </div>
       </div>
     </div>
   );
@@ -3070,6 +3065,9 @@ const SectorTwoStory: React.FC = () => {
       >
         <SpaceCyberStyles />
 
+        <img src={scene.bg} alt="" className="fixed inset-0 z-0 h-full w-full object-cover pointer-events-none" />
+        <div className="fixed inset-0 z-0 bg-[#070E1C]/10 pointer-events-none" />
+
         {/* HEADER ATAS */}
         <div className="relative z-50 shrink-0 w-full px-3 pt-[max(0.65rem,env(safe-area-inset-top))] pb-2 lg:px-5 lg:pt-4 flex items-center justify-between pointer-events-none">
           <button
@@ -3107,13 +3105,7 @@ const SectorTwoStory: React.FC = () => {
         </div>
 
         {/* GAMBAR BUKU PENUH TANPA DIALOG */}
-        <div className="relative z-10 flex-1 w-full min-h-0 flex items-center justify-center px-2 sm:px-6 pb-2">
-          <img
-            src={scene.bg}
-            alt="Lembaran Buku Kuno Sektor 2"
-            className="max-w-full max-h-full w-auto h-auto object-contain rounded border border-[#48DFFF]/45 shadow-[0_0_40px_rgba(72,223,255,0.2)]"
-          />
-        </div>
+        <div className="relative z-10 flex-1 w-full min-h-0" aria-hidden="true" />
 
         <div className="relative z-40 shrink-0 pb-[max(0.65rem,env(safe-area-inset-bottom))] lg:pb-4 pt-1 flex justify-center pointer-events-none">
           <span className="text-white/95 bg-[#070E1C]/90 border border-[#48DFFF]/45 px-4 py-1 holo-card text-[10px] lg:text-xs font-tech tracking-widest animate-pulse">
@@ -3147,7 +3139,7 @@ const SectorTwoStory: React.FC = () => {
               className="space-btn shrink-0 px-2.5 py-1.5 bg-[#111D32] border border-[#48DFFF]/50 text-[#48DFFF] hover:bg-[#48DFFF] hover:text-[#070E1C] text-xs font-bold font-ui flex items-center gap-1 cursor-pointer"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">PETA</span>
+              <span className="hidden sm:inline">PETA SEKTOR</span>
             </button>
             <div className="min-w-0">
               <div className="flex items-center gap-2">
@@ -5987,8 +5979,7 @@ export const EndQuotes: React.FC = () => {
   const [activeImage, setActiveImage] = useState(0);
 
   useEffect(() => {
-    playBgm('/assets/bgm-exploration.mp3');
-    playSfx('victory');
+    playBgm('/assets/bgm-boss.wav');
   }, []);
 
   useEffect(() => {
@@ -6022,7 +6013,7 @@ export const EndQuotes: React.FC = () => {
         ))}
         <div className="absolute inset-0 bg-gradient-to-b from-[#030714]/35 via-[#030714]/30 to-[#030714]/65" />
       </div>
-      <style>{`@keyframes trigoverseCreditsRoll { from { transform: translateY(100%); } to { transform: translateY(-110%); } } .trigoverse-credits-roll { animation: trigoverseCreditsRoll 36s linear infinite; }`}</style>
+      <style>{`@keyframes trigoverseCreditsRoll { from { transform: translateY(8%); } to { transform: translateY(-110%); } } .trigoverse-credits-roll { animation: trigoverseCreditsRoll 21s linear infinite; }`}</style>
 
       <header className="relative z-20 shrink-0 flex items-center justify-between gap-2 border-b border-[#48DFFF]/30 pb-3">
         <div className="flex items-center gap-2 text-[#48DFFF] font-heading text-xs sm:text-sm truncate">
@@ -6056,6 +6047,10 @@ export const EndQuotes: React.FC = () => {
             <div className="space-y-2">
               <h2 className="font-tech text-xs sm:text-sm tracking-[0.28em] text-[#67E8F9]">VIBE CODER</h2>
               <p className="font-heading text-lg sm:text-2xl font-bold text-white">Akhmad Rendy Ramadan</p>
+            </div>
+            <div className="space-y-2">
+              <h2 className="font-tech text-xs sm:text-sm tracking-[0.18em] text-[#F0ABFC]">DOSEN PENGAMPU MATA KULIAH</h2>
+              <p className="font-heading text-lg sm:text-2xl font-bold text-white">Yuni Arrifadah, M.Pd.</p>
             </div>
             <p className="pt-6 font-heading text-2xl sm:text-4xl font-extrabold tracking-[0.3em] text-white">TAMAT</p>
           </div>
