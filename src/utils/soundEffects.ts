@@ -52,20 +52,15 @@ let bgmSource: string | null = null;
 let bgmVolume = 0.24;
 const activeSfx = new Set<HTMLAudioElement>();
 let endingSoundLastPlayed = 0;
-let endingAudioContext: AudioContext | null = null;
+let endingAudio: HTMLAudioElement | null = null;
 
 // Kontrol khusus agar efek ketikan tidak bertumpuk
 let typewriterAudio: HTMLAudioElement | null = null;
-let typewriterStopTimer: ReturnType<typeof setTimeout> | null = null;
 
 // Kontrol khusus agar comm-open tidak bertumpuk atau berkepanjangan
 let commOpenAudio: HTMLAudioElement | null = null;
 
 const stopTypewriter = () => {
-  if (typewriterStopTimer) {
-    clearTimeout(typewriterStopTimer);
-    typewriterStopTimer = null;
-  }
   if (typewriterAudio) {
     typewriterAudio.pause();
     typewriterAudio.currentTime = 0;
@@ -94,18 +89,14 @@ export const playSfx = (name: SfxName) => {
     try {
       if (!typewriterAudio) {
         typewriterAudio = new Audio(SFX_PATHS['typewriter']);
-        typewriterAudio.loop = true;
+        typewriterAudio.loop = false;
         typewriterAudio.volume = SFX_VOLUMES['typewriter'] ?? 0.12;
       }
 
       if (typewriterAudio.paused) {
+        typewriterAudio.currentTime = 0;
         typewriterAudio.play().catch(() => {});
       }
-
-      if (typewriterStopTimer) clearTimeout(typewriterStopTimer);
-      typewriterStopTimer = setTimeout(() => {
-        stopTypewriter();
-      }, 180);
     } catch {
       // Abaikan error audio
     }
@@ -187,43 +178,22 @@ export const stopBgm = () => {
 };
 
 export const playEndingSound = () => {
-  if (isMuted || typeof window === 'undefined' || !window.AudioContext) return;
+  if (isMuted || typeof window === 'undefined') return;
   const now = Date.now();
   if (now - endingSoundLastPlayed < 1800) return;
   endingSoundLastPlayed = now;
 
   try {
-    const context = new window.AudioContext();
-    endingAudioContext = context;
-    if (context.state === 'suspended') context.resume().catch(() => {});
-    const master = context.createGain();
-    const startAt = context.currentTime;
-    master.gain.setValueAtTime(0.0001, startAt);
-    master.gain.exponentialRampToValueAtTime(0.12, startAt + 0.12);
-    master.gain.exponentialRampToValueAtTime(0.0001, startAt + 2.6);
-    master.connect(context.destination);
-
-    [523.25, 659.25, 783.99, 1046.5].forEach((frequency, index) => {
-      const oscillator = context.createOscillator();
-      const voice = context.createGain();
-      const noteStart = startAt + index * 0.16;
-      oscillator.type = 'sine';
-      oscillator.frequency.setValueAtTime(frequency, noteStart);
-      voice.gain.setValueAtTime(0.0001, noteStart);
-      voice.gain.exponentialRampToValueAtTime(0.42, noteStart + 0.07);
-      voice.gain.exponentialRampToValueAtTime(0.0001, noteStart + 1.45);
-      oscillator.connect(voice);
-      voice.connect(master);
-      oscillator.start(noteStart);
-      oscillator.stop(noteStart + 1.5);
-    });
-
-    window.setTimeout(() => {
-      context.close().catch(() => {});
-      if (endingAudioContext === context) endingAudioContext = null;
-    }, 3000);
+    if (!endingAudio) {
+      endingAudio = new Audio('/assets/soundpenutup.mpeg');
+      endingAudio.preload = 'auto';
+      endingAudio.loop = false;
+    }
+    endingAudio.currentTime = 0;
+    endingAudio.volume = 0.8;
+    endingAudio.play().catch(() => {});
   } catch {
-    // Abaikan jika Web Audio tidak tersedia di perangkat ini.
+    // Abaikan jika pemutar audio tidak tersedia di perangkat ini.
   }
 };
 
@@ -238,13 +208,13 @@ export const toggleMute = (): boolean => {
     });
     activeSfx.clear();
     bgmAudio?.pause();
-    endingAudioContext?.suspend().catch(() => {});
+    endingAudio?.pause();
   } else if (bgmAudio) {
     bgmAudio.volume = bgmVolume;
     bgmAudio.play().catch(() => {});
-    endingAudioContext?.resume().catch(() => {});
-  } else {
-    endingAudioContext?.resume().catch(() => {});
+    if (endingAudio && !endingAudio.ended && endingAudio.currentTime > 0) endingAudio.play().catch(() => {});
+  } else if (endingAudio && !endingAudio.ended && endingAudio.currentTime > 0) {
+    endingAudio.play().catch(() => {});
   }
   return isMuted;
 };
