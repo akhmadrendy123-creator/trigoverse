@@ -1,5 +1,6 @@
-import React from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import React, { useEffect } from 'react';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { stopAllAudio } from './utils/soundEffects';
 import OrientationLock from './components/OrientationLock';
 import SplashScreen from './components/SplashScreen';
 import IntroSequence from './components/IntroSequence';
@@ -12,6 +13,14 @@ import {
   MainMenu
 } from './components/DummyScreens';
 
+const RouteAudioCleanup: React.FC = () => {
+  const location = useLocation();
+
+  useEffect(() => () => stopAllAudio(), [location.key]);
+
+  return null;
+};
+
 /**
  * Trigoverse Main Application Component
  * Implements complete routing system with full-screen landscape layout
@@ -20,6 +29,7 @@ import {
 export default function App(): React.ReactElement {
   return (
     <BrowserRouter>
+      <RouteAudioCleanup />
       {/* Global Landscape Enforcement Guard */}
       <OrientationLock />
 
