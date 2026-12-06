@@ -56,7 +56,8 @@ export const SplashScreen: React.FC = () => {
   const navigate = useNavigate();
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
   const [activeAgent, setActiveAgent] = useState<'mikael' | 'kaela' | null>(null);
-  const [introLogoPhase, setIntroLogoPhase] = useState<'word' | 'mark' | 'hidden'>('word');
+  const [introLogoPhase, setIntroLogoPhase] = useState<'word' | 'mark' | 'hidden'>('hidden');
+  const [isLogoAnimating, setIsLogoAnimating] = useState(false);
 
   useEffect(() => {
     initAlarmAudioGuard();
@@ -75,13 +76,19 @@ export const SplashScreen: React.FC = () => {
   }, []);
 
   useEffect(() => {
+    if (!isLogoAnimating) return;
+
     const markTimer = window.setTimeout(() => setIntroLogoPhase('mark'), 1250);
-    const hideTimer = window.setTimeout(() => setIntroLogoPhase('hidden'), 4550);
+    const finishTimer = window.setTimeout(() => {
+      setIntroLogoPhase('hidden');
+      setIsLogoAnimating(false);
+      navigate('/intro');
+    }, 4550);
     return () => {
       window.clearTimeout(markTimer);
-      window.clearTimeout(hideTimer);
+      window.clearTimeout(finishTimer);
     };
-  }, []);
+  }, [isLogoAnimating, navigate]);
 
   const handleToggleFullscreen = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -105,9 +112,11 @@ export const SplashScreen: React.FC = () => {
   };
 
   const handleStart = () => {
+    if (isLogoAnimating) return;
     playSfx('ui-click');
     playSfx('holo-open');
-    navigate('/intro');
+    setIntroLogoPhase('word');
+    setIsLogoAnimating(true);
   };
 
   const handleAgentPointerEnter = (e: React.PointerEvent, agent: 'mikael' | 'kaela') => {
@@ -643,6 +652,7 @@ export const SplashScreen: React.FC = () => {
 
           <button
             onClick={handleStart}
+            disabled={isLogoAnimating}
             className="relative px-8 sm:px-14 py-3.5 sm:py-4 rounded-full bg-slate-950/95 hover:bg-cyan-950/90 text-white font-orbitron font-bold text-sm sm:text-lg tracking-[0.2em] uppercase flex items-center justify-center gap-3 border-2 border-cyan-400 shadow-[0_0_25px_rgba(6,182,212,0.7)] hover:shadow-[0_0_40px_rgba(6,182,212,1)] hover:border-cyan-300 active:scale-95 transition-all cursor-pointer overflow-hidden backdrop-blur-md"
           >
             <span className="absolute inset-0 w-1/4 bg-gradient-to-r from-transparent via-cyan-300/35 to-transparent -skew-x-12 group-hover:translate-x-[400%] transition-transform duration-1000 ease-in-out" />
@@ -655,7 +665,7 @@ export const SplashScreen: React.FC = () => {
         </div>
       </main>
 
-      {introLogoPhase !== 'hidden' && (
+      {isLogoAnimating && introLogoPhase !== 'hidden' && (
         <div className="fixed inset-0 z-50 pointer-events-none flex items-center justify-center bg-[#040612]">
           <style>{`
             @keyframes trigoverse-word-intro { 0% { opacity: 0; letter-spacing: .7em; transform: scale(1.22); filter: blur(9px); } 28% { opacity: 1; filter: blur(0); } 72% { opacity: 1; transform: scale(1); } 100% { opacity: 0; letter-spacing: .18em; transform: scale(.8); filter: blur(8px); } }
